@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "release": "3.2-foundation",
+  "modules": [
+    {"id":"core","name":"Assistant Core","status":"present","scope":"Local assistant routing and Android/web entry points"},
+    {"id":"memory","name":"Local Memory","status":"partial","scope":"Android and browser-local memory; no unified cross-device sync"},
+    {"id":"voice","name":"Voice","status":"partial","scope":"User-triggered speech recognition and text-to-speech"},
+    {"id":"sentinel","name":"Sentinel Diagnostics","status":"partial","scope":"Local diagnostics; no covert monitoring"},
+    {"id":"network-discovery","name":"Network Discovery","status":"partial","scope":"Opt-in Wi-Fi service discovery and paired Bluetooth visibility"},
+    {"id":"device-nexus","name":"Device Nexus","status":"planned","scope":"Authenticated pairing, key management, revocation and TLS"},
+    {"id":"google-assistant","name":"Google Assistant Bridge","status":"foundation","scope":"Explicit Android assistant and speech-recognition intents; App Actions require separate Play review"},
+    {"id":"web-dashboard","name":"Web Dashboard","status":"present","scope":"Static GitHub Pages interface with browser-local chat history"},
+    {"id":"ruview-adapter","name":"RuView Adapter","status":"planned","scope":"Separate opt-in research integration; no sensing capability is claimed"}
+  ]
+}

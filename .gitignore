@@ -7,3 +7,11 @@ local.properties
 *.bak.*
 *.before-*
 *.skynet-backup
+
+skynet_memory.db
+*.sqlite
+*.sqlite3
+__pycache__/
+*.py[cod]
+.env
+.env.*

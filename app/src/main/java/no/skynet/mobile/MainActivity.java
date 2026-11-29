@@ -64,6 +64,7 @@ public class MainActivity extends Activity {
     root.addView(btn("▦  Finn installerte apper",()->searchApps()));
     root.addView(btn("▤  Søk i lokal logg",()->searchLocal()));
     root.addView(btn("🎙  Stemmesøk",this::listen));
+    root.addView(btn("🗣  Åpne systemassistent (Hey Google)",()->{boolean ok=GoogleAssistantBridge.openSystemAssistant(this);audit("assistant_launch:"+ok);if(!ok)reply("Fant ingen tilgjengelig systemassistent.");}));
     root.addView(btn("📡  Wi-Fi + Bluetooth-analyse",this::deviceIntel));
     root.addView(btn("🌐  SKYNET nettverksnoder",()->startActivity(new Intent(this,NetworkNodesActivity.class))));
     root.addView(btn("GOD'S EYE VIEW",()->startActivity(new Intent(this,GodsEyeActivity.class))));
