@@ -33,11 +33,13 @@ def iter_media(roots: Iterable[Path]):
         else:
             def walk_error(_error):
                 return None
-            candidates = (
-                Path(base) / name
-                for base, dirs, files in os.walk(root, followlinks=False, onerror=walk_error)
-                for name in files
-            )
+            def ordered_files():
+                for base, dirs, files in os.walk(root, followlinks=False, onerror=walk_error):
+                    dirs.sort()
+                    files.sort()
+                    for name in files:
+                        yield Path(base) / name
+            candidates = ordered_files()
         for path in candidates:
             try:
                 if path.is_symlink() or not path.is_file():
