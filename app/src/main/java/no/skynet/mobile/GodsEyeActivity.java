@@ -111,7 +111,8 @@ public final class GodsEyeActivity extends Activity {
         root.addView(subtitle);
 
         radar = new Radar(this);
-        root.addView(radar, new LinearLayout.LayoutParams(-1, 0, 1));
+        // Fixed height keeps the information and controls usable on small screens.
+        root.addView(radar, new LinearLayout.LayoutParams(-1, dp(280)));
 
         info = new TextView(this);
         info.setTextColor(Color.WHITE);
@@ -142,7 +143,14 @@ public final class GodsEyeActivity extends Activity {
         back.setOnClickListener(v -> finish());
         root.addView(back);
 
-        setContentView(root);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setClipToPadding(false);
+        scroll.addView(root, new ScrollView.LayoutParams(
+            ScrollView.LayoutParams.MATCH_PARENT,
+            ScrollView.LayoutParams.WRAP_CONTENT
+        ));
+        setContentView(scroll);
     }
 
     @Override protected void onResume() {
@@ -193,6 +201,14 @@ public final class GodsEyeActivity extends Activity {
         @Override protected void onDetachedFromWindow() {
             handler.removeCallbacks(animation);
             super.onDetachedFromWindow();
+        }
+
+        @Override protected void onWindowVisibilityChanged(int visibility) {
+            super.onWindowVisibilityChanged(visibility);
+            handler.removeCallbacks(animation);
+            if (visibility == VISIBLE && isAttachedToWindow()) {
+                handler.post(animation);
+            }
         }
 
         @Override protected void onDraw(Canvas c) {
