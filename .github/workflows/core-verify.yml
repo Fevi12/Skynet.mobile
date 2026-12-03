@@ -1,0 +1,35 @@
+name: SKYNET Core Verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skynet_core/**"
+      - "tests/**"
+      - ".github/workflows/core-verify.yml"
+      - "docs/SKYNET_UNIFIED_3_3.md"
+  pull_request:
+    branches: [main]
+    paths:
+      - "skynet_core/**"
+      - "tests/**"
+      - ".github/workflows/core-verify.yml"
+      - "docs/SKYNET_UNIFIED_3_3.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate module registry and run tests
+        run: |
+          set -euo pipefail
+          python -m json.tool skynet_core/module_registry.json >/dev/null
+          python -m unittest discover -s tests -v
