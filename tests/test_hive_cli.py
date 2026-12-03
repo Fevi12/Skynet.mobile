@@ -9,6 +9,7 @@ from skynet_core.hive_cli import run
 
 
 class HiveCliTests(unittest.TestCase):
+    """Verify local CLI output keeps source provenance and omits private paths."""
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
