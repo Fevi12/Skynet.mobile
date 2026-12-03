@@ -11,6 +11,7 @@ SCRIPT = ROOT / "tools" / "skynet_media_catalog.py"
 
 
 class MediaCatalogTests(unittest.TestCase):
+    """Ensure the catalog stores metadata only and avoids symlink traversal."""
     def test_catalog_indexes_metadata_only_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "media"
