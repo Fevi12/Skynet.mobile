@@ -29,7 +29,7 @@ See `docs/SKYNET_HIVE_SEARCH.md` for local search commands, `docs/SKYNET_ANDROID
 The Python module registry is validated by automated tests in GitHub Actions. Registry status is explicit: `present`, `partial`, `foundation` and `planned` are distinct. Planned and foundation modules are not complete capabilities. The self-model reports software state; it does not claim subjective consciousness, feelings or independent will.
 
 ## Build
-GitHub Actions builds and verifies a debug APK and uploads it as a temporary workflow artifact. This PR does not publish a GitHub Release or a production-signed APK.
+GitHub Actions builds the SKYNET 3.3 debug APK, verifies its package identity and APK signature, uploads a workflow artifact, and publishes the APK as a GitHub Release. The APK is a debug build for testing, not a production-signed release.
 
 ## Privacy
 The static website does not send chat history to a SKYNET backend. If Gemini is configured, the current conversation context is sent directly from the browser to Google's API. Local media indexing is opt-in and bounded; source PDFs and recordings are not uploaded to GitHub or GitHub Pages. HIVE may contain private excerpts and must remain on the user's device; never commit its database. Do not paste secrets into public chats or commit them to Git.
