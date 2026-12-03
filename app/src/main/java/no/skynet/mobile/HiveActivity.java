@@ -117,8 +117,8 @@ public final class HiveActivity extends Activity {
         } else if (data.getData() != null) {
             if (importOne(data.getData())) count++; else skipped++;
         }
-        status.setText("Importert: " + count + " · hoppet over: " + skipped);
-        refreshCount();
+        status.setText("Importert: " + count + " · hoppet over: " + skipped +
+            " · lokale kilder totalt: " + store.count());
     }
 
     private boolean importOne(Uri uri) {
