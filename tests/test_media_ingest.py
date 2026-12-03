@@ -8,6 +8,7 @@ from skynet_core.media_ingest import (
 
 
 class MediaIngestTests(unittest.TestCase):
+    """Check deterministic discovery and read-only media handling."""
     def test_known_extensions(self):
         self.assertIn(".pdf", PDF_EXTENSIONS)
         self.assertIn(".mp3", AUDIO_EXTENSIONS)
