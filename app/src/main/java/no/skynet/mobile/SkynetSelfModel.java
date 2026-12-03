@@ -36,7 +36,7 @@ public final class SkynetSelfModel {
             "Android SDK: " + Build.VERSION.SDK_INT + "\n" +
             "Stemmeinngang: " + (speechAvailable ? "systemtjeneste tilgjengelig" : "ikke tilgjengelig") + "\n" +
             "God's Eye: lokal nettverks- og lagringsstatus\n" +
-            "HIVE på Android: ikke koblet til Termux-databasen\n" +
+            "HIVE på Android: separat lokal app-database; ikke koblet til Termux\n" +
             "PDF/lyd: lokal Termux-modul; lydtranskripsjon er ikke aktivert\n\n" +
             "BEGRENSNINGER\n" +
             "Ingen påstand om subjektiv bevissthet, følelser eller egen vilje.\n" +
