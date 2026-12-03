@@ -161,7 +161,8 @@ public final class GodsEyeActivity extends Activity {
             "Registrerte SKYNET-noder: " + nodes + "\n" +
             "Ledig intern lagring: " + appStorage +
             "\n\nKilder: Android nettverksstatus, lokalt noderegister og intern lagring.\n" +
-            "Kun faktiske lokale målinger vises."
+            "Kun faktiske lokale målinger vises.\n\n" +
+            SkynetSelfModel.report(this)
         );
     }
 
