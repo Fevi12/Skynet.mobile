@@ -176,7 +176,7 @@ public final class HiveActivity extends Activity {
         StringBuilder out = new StringBuilder();
         int hits = 0;
         for (Store.Source source : store.all()) {
-            String[] lines = source.content.split("\\R");
+            String[] lines = source.content.split("\\r?\\n");
             for (int i = 0; i < lines.length && hits < 50; i++) {
                 if (lines[i].toLowerCase(Locale.ROOT).contains(q)) {
                     out.append("[").append(source.name).append("] linje ")
