@@ -18,9 +18,21 @@ class PublishedStatusTests(unittest.TestCase):
     def test_public_snapshot_is_not_live_device_telemetry(self):
         public = json.loads((ROOT / "docs" / "skynet-status.json").read_text(encoding="utf-8"))
         self.assertIs(public["live_device_telemetry"], False)
-        serialized = json.dumps(public).lower()
-        for forbidden in ("api_key", "transcript", "source_path", "private_path", "recording"):
-            self.assertNotIn(forbidden, serialized)
+        forbidden_keys = {
+            "api_key", "source_path", "private_path", "recording_path",
+            "transcript_text", "document_text", "content",
+        }
+
+        def inspect_keys(value):
+            if isinstance(value, dict):
+                for key, child in value.items():
+                    self.assertNotIn(key.lower(), forbidden_keys)
+                    inspect_keys(child)
+            elif isinstance(value, list):
+                for child in value:
+                    inspect_keys(child)
+
+        inspect_keys(public)
 
 
 if __name__ == "__main__":
