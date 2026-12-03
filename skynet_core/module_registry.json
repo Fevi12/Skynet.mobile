@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "3.2-foundation",
+  "release": "3.3-media-foundation",
   "modules": [
     {
       "id": "core",
@@ -61,6 +61,12 @@
       "name": "RuView Adapter",
       "status": "planned",
       "scope": "Separate opt-in research integration; no sensing capability is claimed"
+    },
+    {
+      "id": "media-intelligence",
+      "name": "PDF and Audio Intelligence",
+      "status": "foundation",
+      "scope": "Local PDF text extraction into HIVE with page markers and bounded batches; audio discovery only, transcription not yet implemented"
     }
   ]
 }
