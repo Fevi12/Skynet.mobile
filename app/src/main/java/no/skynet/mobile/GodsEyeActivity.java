@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.StatFs;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Color;
@@ -16,11 +17,13 @@ import android.net.NetworkCapabilities;
 import android.net.LinkProperties;
 import android.net.LinkAddress;
 import java.net.InetAddress;
+import java.util.Locale;
 
 public final class GodsEyeActivity extends Activity {
     int nodes;
     String network = "Ukjent";
     String ip = "Ikke tilgjengelig";
+    String appStorage = "Ikke tilgjengelig";
     TextView info;
     Radar radar;
 
@@ -31,6 +34,12 @@ public final class GodsEyeActivity extends Activity {
     void refreshData() {
         nodes = getSharedPreferences("skynet_nodes", MODE_PRIVATE)
             .getAll().size();
+        try {
+            StatFs stats = new StatFs(getFilesDir().getAbsolutePath());
+            appStorage = formatBytes(stats.getAvailableBytes()) + " ledig";
+        } catch (Exception ignored) {
+            appStorage = "Ikke tilgjengelig";
+        }
 
         network = "Ikke bekreftet";
         ip = "Ikke tilgjengelig";
@@ -75,6 +84,12 @@ public final class GodsEyeActivity extends Activity {
         } catch (Exception ignored) {}
     }
 
+    private String formatBytes(long bytes) {
+        if (bytes >= (1L << 30)) return String.format(Locale.ROOT, "%.1f GB", bytes / (double)(1L << 30));
+        if (bytes >= (1L << 20)) return String.format(Locale.ROOT, "%.0f MB", bytes / (double)(1L << 20));
+        return String.format(Locale.ROOT, "%.0f KB", bytes / 1024.0);
+    }
+
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
         refreshData();
@@ -85,13 +100,13 @@ public final class GodsEyeActivity extends Activity {
         root.setBackgroundColor(Color.rgb(5, 12, 22));
 
         TextView title = new TextView(this);
-        title.setText("GOD'S EYE VIEW");
+        title.setText("GOD'S EYE VIEW // SKYNET 3.3");
         title.setTextColor(Color.WHITE);
         title.setTextSize(25);
         root.addView(title);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("SKYNET 2.1 • LOCAL NETWORK INTELLIGENCE");
+        subtitle.setText("LOCAL DEVICE STATUS • MANUAL REFRESH");
         subtitle.setTextColor(Color.CYAN);
         root.addView(subtitle);
 
@@ -140,11 +155,13 @@ public final class GodsEyeActivity extends Activity {
     void updateInfo() {
         if (info == null) return;
         info.setText(
-            "SYSTEM STATUS: ACTIVE\n\n" +
+            "APP STATUS: RUNNING\n\n" +
             "Nettverk: " + network + "\n" +
             "Lokal IP: " + ip + "\n" +
-            "Registrerte SKYNET-noder: " + nodes +
-            "\n\nKun faktiske lokale målinger vises."
+            "Registrerte SKYNET-noder: " + nodes + "\n" +
+            "Ledig app-lagring: " + appStorage +
+            "\n\nKilder: Android nettverksstatus, lokalt noderegister og app-lagring.\n" +
+            "Kun faktiske lokale målinger vises."
         );
     }
 
