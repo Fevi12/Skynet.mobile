@@ -1,12 +1,15 @@
 # SKYNET Mobile
 
-SKYNET combines a native Android assistant shell with a static JARVIS-inspired web interface.
+SKYNET combines a native Android assistant shell with the SKYNET web dashboard.
 
 ## Website
 The GitHub Pages site in `docs/` includes a multi-chat interface, browser speech input/output, local conversation history, APK downloads, and optional Google Gemini API integration. A Gemini API key is created by the user and stored only in browser local storage. Google free-tier limits and availability may change. Without a key, the website runs in a limited local mode; it is not a full language model.
 
 ## Android
 The Android app includes native search, app discovery, manual speech input, text-to-speech, local AI modules, device/network status, and optional local audit logs. No always-on microphone or hidden device control.
+
+## Core and roadmap
+The Python module registry is validated by automated tests in GitHub Actions. See `docs/SKYNET_UNIFIED_3_3.md` for the secure Device Nexus design and the implementation boundaries. Registry status is explicit: planned features are not represented as completed.
 
 ## Build
 GitHub Actions builds and verifies a debug APK and publishes it to GitHub Releases. Debug APKs are for testing, not production signing.
