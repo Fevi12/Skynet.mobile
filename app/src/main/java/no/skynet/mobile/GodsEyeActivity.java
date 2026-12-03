@@ -159,8 +159,8 @@ public final class GodsEyeActivity extends Activity {
             "Nettverk: " + network + "\n" +
             "Lokal IP: " + ip + "\n" +
             "Registrerte SKYNET-noder: " + nodes + "\n" +
-            "Ledig app-lagring: " + appStorage +
-            "\n\nKilder: Android nettverksstatus, lokalt noderegister og app-lagring.\n" +
+            "Ledig intern lagring: " + appStorage +
+            "\n\nKilder: Android nettverksstatus, lokalt noderegister og intern lagring.\n" +
             "Kun faktiske lokale målinger vises."
         );
     }
