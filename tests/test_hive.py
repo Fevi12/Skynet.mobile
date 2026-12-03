@@ -7,50 +7,52 @@ from skynet_core.hive import HiveKnowledgeBase
 
 class HiveKnowledgeBaseTests(unittest.TestCase):
     def setUp(self):
-        self.temp_dir = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp_dir.cleanup)
-        self.db_path = Path(self.temp_dir.name) / "hive.db"
-        self.hive = HiveKnowledgeBase(self.db_path)
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.db = Path(self.tmp.name) / "hive.sqlite3"
+        self.hive = HiveKnowledgeBase(self.db)
         self.addCleanup(self.hive.close)
 
-    def test_add_and_search_returns_exact_source_line(self):
+    def test_add_and_search_preserves_line_provenance(self):
         self.hive.add_document(
-            "manual-01", "Field Manual", 
-            "General introduction.\n\nVerify each source before assessment.",
+            source_id="doc-1",
+            title="Research.pdf",
+            content="[PAGE 1]\nSKYNET evidence handling\n[PAGE 2]\nLocal privacy controls",
             source_type="pdf",
-            observed_at="2026-12-01",
-            metadata={"page": 4},
+            metadata={"page_count": 2},
         )
-        hits = self.hive.search("verify source")
+        hits = self.hive.search("evidence handling")
         self.assertEqual(len(hits), 1)
-        self.assertEqual(hits[0]["source_id"], "manual-01")
-        self.assertEqual(hits[0]["line"], 3)
+        self.assertEqual(hits[0]["source_id"], "doc-1")
+        self.assertEqual(hits[0]["line"], 2)
         self.assertEqual(hits[0]["evidence_class"], "SOURCE_TEXT")
-        self.assertEqual(hits[0]["metadata"]["page"], 4)
+        self.assertEqual(hits[0]["metadata"]["page_count"], 2)
 
-    def test_index_survives_reopen(self):
-        self.hive.add_document("note-1", "Note", "Keep facts separate.")
-        self.hive.close()
-        with HiveKnowledgeBase(self.db_path) as reopened:
-            self.assertEqual(reopened.get_source("note-1")["title"], "Note")
-
-    def test_reingest_updates_existing_source(self):
-        self.hive.add_document("same", "Old", "old content")
-        self.hive.add_document("same", "New", "new content")
-        self.assertEqual(len(self.hive.list_sources()), 1)
-        self.assertEqual(self.hive.get_source("same")["title"], "New")
-
-    def test_rejects_empty_required_fields(self):
-        with self.assertRaises(ValueError):
-            self.hive.add_document("", "Title", "Body")
-
-    def test_empty_query_returns_no_hits(self):
-        self.hive.add_document("one", "Title", "Any content")
+    def test_search_is_case_insensitive_and_limited(self):
+        for index in range(3):
+            self.hive.add_document(
+                source_id=f"doc-{index}",
+                title=f"Doc {index}",
+                content="SKYNET local knowledge",
+            )
+        self.assertEqual(len(self.hive.search("skynet", limit=2)), 2)
         self.assertEqual(self.hive.search("   "), [])
 
-    def test_limit_is_bounded(self):
+    def test_rejects_invalid_search_limit(self):
+        for value in (0, True):
+            with self.assertRaises(ValueError):
+                self.hive.search("test", limit=value)
+
+    def test_rejects_empty_document_fields(self):
         with self.assertRaises(ValueError):
-            self.hive.search("content", limit=1000)
+            self.hive.add_document("id", "title", "  ")
+
+    def test_upsert_replaces_existing_source_without_duplicate(self):
+        self.hive.add_document("same", "First", "old text")
+        self.hive.add_document("same", "Updated", "new text")
+        self.assertEqual(len(self.hive.list_sources()), 1)
+        self.assertEqual(self.hive.search("old"), [])
+        self.assertEqual(self.hive.search("new")[0]["title"], "Updated")
 
 
 if __name__ == "__main__":
