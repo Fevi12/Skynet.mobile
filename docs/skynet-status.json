@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "release": "3.3-self-model-foundation",
+  "published_at": "2026-12-04",
+  "source": "SKYNET module registry snapshot",
+  "live_device_telemetry": false,
+  "modules": [
+    {"id":"core","name":"Assistant Core","status":"present"},
+    {"id":"hive","name":"HIVE Knowledge Engine","status":"foundation"},
+    {"id":"memory","name":"Local Memory","status":"partial"},
+    {"id":"voice","name":"Voice","status":"partial"},
+    {"id":"sentinel","name":"Sentinel Diagnostics","status":"partial"},
+    {"id":"network-discovery","name":"Network Discovery","status":"partial"},
+    {"id":"device-nexus","name":"Device Nexus","status":"planned"},
+    {"id":"google-assistant","name":"Google Assistant Bridge","status":"foundation"},
+    {"id":"web-dashboard","name":"Web Dashboard","status":"present"},
+    {"id":"ruview-adapter","name":"RuView Adapter","status":"planned"},
+    {"id":"media-intelligence","name":"PDF and Audio Intelligence","status":"foundation"},
+    {"id":"self-model","name":"Functional Self-Model","status":"foundation"}
+  ],
+  "notes": [
+    "This is a published capability snapshot, not live phone or server telemetry.",
+    "Foundation and planned modules are not complete capabilities.",
+    "Private files, paths, transcripts and user data are never included."
+  ]
+}
