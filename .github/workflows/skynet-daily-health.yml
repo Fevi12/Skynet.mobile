@@ -1,0 +1,56 @@
+name: SKYNET Daily Health Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '20 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skynet-health-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  health:
+    name: Core and website checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out SKYNET
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Compile core and tests
+        run: python -m compileall -q skynet_core tests
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Check website entry point
+        run: |
+          set -euo pipefail
+          test -s docs/index.html
+          grep -qi '<html' docs/index.html
+          grep -qi '<title>SKYNET' docs/index.html
+          grep -q 'id="prompt"' docs/index.html
+          grep -q 'id="send"' docs/index.html
+          grep -q 'id="selfPanel"' docs/index.html
+          echo "SKYNET website entry point: OK"
+
+      - name: Check required project documentation
+        run: |
+          set -euo pipefail
+          test -s README.md
+          test -s docs/ARCHITECTURE.md
+          test -s docs/SKYNET_UNIFIED_3_2.md
+          echo "Required documentation: OK"
