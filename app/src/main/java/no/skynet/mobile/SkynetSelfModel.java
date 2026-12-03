@@ -12,6 +12,7 @@ import android.os.Build;
  * availability. It does not claim subjective consciousness or hidden access.
  */
 public final class SkynetSelfModel {
+    // Runtime facts only; module gaps are stated explicitly.
     private SkynetSelfModel() {}
 
     public static String report(Context context) {
