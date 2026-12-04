@@ -1,7 +1,7 @@
 # SKYNET Completion Blueprint
 
 **Status:** implementation and verification plan  
-**Baseline:** SKYNET 3.4 / Android package `no.skynet.mobile` (repository main, 2026-12-04)  
+**Baseline:** SKYNET 3.5 / Android package `no.skynet.mobile` (versionCode 8; repository main, 2026-12-04)  
 **Rule:** a capability is complete only when implementation, automated tests, device tests, privacy review, failure handling, and user documentation all pass.
 
 This document is an engineering control plan, not a claim that every item is already implemented.
@@ -142,6 +142,16 @@ Known boundaries that must remain visible:
 - [ ] Verify release links and checksum information after every release.
 
 **Done when:** the website's claims match the deployed system and no private device data is exposed.
+
+### I. Device identity and pairing
+
+- [ ] Implement the reviewed protocol in `docs/SKYNET_DEVICE_PAIRING_PROTOCOL.md` only after cryptographic/platform compatibility review.
+- [ ] Generate per-install device keys in platform-protected storage; never commit private keys.
+- [ ] Add explicit QR/fingerprint verification and mutual authentication.
+- [ ] Add one-time challenges, replay protection, rate limits, scoped consent, revocation, and audit events.
+- [ ] Add cross-platform Android/Termux interoperability tests and negative tests before enabling publication.
+
+**Done when:** two real devices complete verified mutual pairing, reject spoofed/replayed/expired requests, and can revoke trust without losing local knowledge stores.
 
 ## 4. Required phone-side evidence
 

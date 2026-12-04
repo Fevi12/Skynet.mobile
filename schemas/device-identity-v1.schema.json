@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fevi12.github.io/Skynet.mobile/schemas/device-identity-v1.schema.json",
+  "title": "SKYNET public device identity v1",
+  "description": "Public, non-secret identity metadata only. This schema does not implement or authenticate pairing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "device_id",
+    "display_name",
+    "platform",
+    "protocol_version",
+    "public_key_fingerprint",
+    "created_at",
+    "capabilities"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "device_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48
+    },
+    "platform": {
+      "enum": [
+        "android",
+        "termux"
+      ]
+    },
+    "protocol_version": {
+      "type": "string",
+      "pattern": "^skynet-device/[0-9]+$",
+      "maxLength": 32
+    },
+    "public_key_fingerprint": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 40
+    },
+    "capabilities": {
+      "type": "array",
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,31}$"
+      }
+    }
+  }
+}
