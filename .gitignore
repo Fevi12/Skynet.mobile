@@ -15,3 +15,17 @@ __pycache__/
 *.py[cod]
 .env
 .env.*
+# Local knowledge stores and device databases (never commit private data)
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+
+# Signing keys and private certificates
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
