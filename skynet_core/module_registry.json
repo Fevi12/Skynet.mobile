@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "3.5-security-baseline",
+  "release": "3.6-device-nexus-foundation",
   "modules": [
     {
       "id": "core",
@@ -41,8 +41,8 @@
     {
       "id": "device-nexus",
       "name": "Device Nexus",
-      "status": "planned",
-      "scope": "Planned authenticated pairing, key management, revocation and TLS; current code validates public identity metadata only"
+      "status": "foundation",
+      "scope": "Public identity validation and local consent-only candidate registry with pending/locally-approved/revoked states; no cryptographic authentication, pairing, key storage or network transport"
     },
     {
       "id": "google-assistant",

@@ -1,6 +1,6 @@
 # SKYNET Device Identity and Pairing Protocol
 
-**Status:** design contract; not implemented. Network publication and data exchange must remain disabled until implementation and independent review pass every gate below.
+**Status:** design contract; authenticated pairing and network transport are not implemented. Network publication and data exchange must remain disabled until every enablement gate below passes.
 
 ## 1. Security objective
 
@@ -42,13 +42,7 @@ A QR code or numeric string alone is not authentication. The final cryptographic
 
 ## 5. Consent and data scopes
 
-Pairing grants identity trust, not blanket data access. Every data class requires a separate, visible scope and user approval, such as:
-- health/status metadata (minimal, non-sensitive operational fields only);
-- selected HIVE records explicitly chosen by the user;
-- selected MIND exports explicitly chosen by the user;
-- user-requested diagnostics.
-
-Never synchronize whole SQLite databases by default. Never transmit original PDFs, audio, private logs, credentials, or arbitrary filesystem paths. Use versioned, bounded export envelopes with source provenance, content hashes, timestamps, and explicit consent metadata. Local stores remain independent; import is a copy, not a destructive move.
+Pairing grants identity trust, not blanket data access. Every data class requires a separate, visible scope and user approval, such as health/status metadata, selected HIVE records, selected MIND exports, or user-requested diagnostics. Never synchronize whole SQLite databases by default. Never transmit original PDFs, audio, private logs, credentials, or arbitrary filesystem paths. Use versioned, bounded export envelopes with source provenance, content hashes, timestamps, and explicit consent metadata. Local stores remain independent; import is a copy, not a destructive move.
 
 ## 6. Credential lifecycle
 
@@ -60,26 +54,17 @@ Never synchronize whole SQLite databases by default. Never transmit original PDF
 
 ## 7. Required tests before enabling the feature
 
-- Valid mutual pairing on supported Android and Termux versions.
-- Wrong fingerprint, wrong authentication string, one-sided approval, expired QR, cancelled pairing, and interrupted handshake.
-- Replayed nonce, modified transcript, downgraded protocol, unknown key, revoked key, and duplicate device ID.
-- Oversized/malformed messages, rate-limit exhaustion, timeout, offline peer, and reconnect.
-- Permission denial, low storage, process death, and app upgrade.
-- Verify no payload is sent before pairing and per-scope consent.
-- Verify revocation prevents reconnect and does not delete local HIVE/MIND data.
+Test mutual pairing, wrong fingerprints, one-sided approval, expired QR, replay, modified transcripts, downgrade, unknown/revoked keys, malformed/oversized messages, timeouts, offline peers, permission denial, low storage, process death, upgrades, no payload before consent, and revocation on real Android and Termux devices.
 
 ## 8. Enablement gate
 
-The feature remains disabled until the protocol has:
-1. a documented cryptographic profile selected after compatibility review;
-2. Android and Termux implementations using maintained libraries;
-3. passing automated negative and interoperability tests;
-4. a privacy/security review and visible user controls;
-5. successful real-device tests on both target devices.
+The feature remains disabled until a reviewed cryptographic profile, maintained Android and Termux implementations, negative/interoperability tests, privacy/security review, user controls, and successful real-device tests all pass. Until then, `SkynetMeshAgent.start()` must return false and UI must state that publication and data exchange are unavailable. God's Eye must label discovery records as unverified and must not display them as online or trusted devices.
 
-Until then, `SkynetMeshAgent.start()` must return false, and the UI must state that publication and data exchange are unavailable. God's Eye must label discovery records as unverified and must not display them as online or trusted devices.
+## 9. Implemented foundations (not pairing)
 
+- `skynet_core.device_identity.validate_device_identity` validates public identity metadata only. It does not authenticate keys or prove ownership.
+- `skynet_core.pairing_trust.PairingTrustRegistry` stores local pairing candidates in SQLite. It supports pending, locally approved, and revoked states and an append-only application audit table.
+- Local approval requires an exact fingerprint comparison. It records only a local user decision; it is **not** a peer signature, mutual authentication, a trusted connection, a data permission, or authorization to connect.
+- Revocation is terminal for that device ID in this registry. The registry opens no sockets and performs no discovery or data transfer.
 
-## Implemented metadata validator (not pairing)
-
-The repository includes `skynet_core.device_identity.validate_device_identity`, a strict runtime validator for the public v1 identity record. It rejects unknown/private fields, malformed UUIDs and fingerprints, naive timestamps, duplicate or malformed capabilities, and unsupported platforms. This is schema-level input validation only: it does not generate or authenticate keys, prove device ownership, open sockets, or enable pairing. Network publication and data exchange remain disabled until the full enablement gate above passes.
+Network publication and data exchange remain disabled until the full enablement gate passes.
