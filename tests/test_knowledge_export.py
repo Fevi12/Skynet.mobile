@@ -37,8 +37,8 @@ class KnowledgeExportTests(unittest.TestCase):
         result = import_hive_export(self.destination, envelope, consent_confirmed=True)
         self.assertEqual(result["status"], "imported")
         self.assertEqual(result["imported"], 1)
-        self.assertEqual(self.source.count(), 1)
-        self.assertEqual(self.destination.count(), 1)
+        self.assertEqual(len(self.source.list_sources()), 1)
+        self.assertEqual(len(self.destination.list_sources()), 1)
         imported = self.destination.get_source(result["source_ids"][0])
         self.assertEqual(imported["content"], "Evidence line one\nEvidence line two")
         self.assertTrue(imported["metadata"]["imported"])
@@ -72,7 +72,7 @@ class KnowledgeExportTests(unittest.TestCase):
     def test_duplicate_ids_and_oversized_content_are_rejected(self):
         envelope = self.envelope()
         envelope["records"].append(copy.deepcopy(envelope["records"][0]))
-        with self.assertRaisesRegex(ValueError, "between 1 and 100"):
+        with self.assertRaisesRegex(ValueError, "duplicate record_id"):
             validate_envelope(envelope)
         envelope = self.envelope()
         envelope["records"][0]["content"] = "x" * (16 * 1024 + 1)

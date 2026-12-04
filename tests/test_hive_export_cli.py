@@ -42,7 +42,7 @@ class HiveExportCliTests(unittest.TestCase):
                 result = run(["--db", str(destination), "import-envelope", str(envelope_path),
                               "--confirm-import"])
             self.assertEqual(result, 0)
-            self.assertEqual(hive.count(), 1)
+            self.assertEqual(len(hive.list_sources()), 1)
 
 
 if __name__ == "__main__":
