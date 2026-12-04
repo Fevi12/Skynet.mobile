@@ -31,3 +31,8 @@ private because it can contain excerpts from personal documents.
 - Observation timestamps must include a timezone and are normalized to UTC.
 - Search accepts text queries up to 4096 characters and 64 unique terms; result limits remain bounded to 100.
 - These controls protect new writes and API calls; they do not retroactively repair or validate legacy database rows.
+
+
+## HIVE integrity verification
+
+Run `python -m skynet_core.hive_cli verify` to perform a read-only SQLite quick check and validate indexed record bounds, timezone-aware timestamps, and JSON metadata. The report contains aggregate counts and generic issue codes only; it does not print document text, metadata values, source identifiers, or local file paths. A failed check does not modify or repair the database. Back up the database before any manual repair.

@@ -150,6 +150,52 @@ class HiveKnowledgeBase:
         return {"source_id": source_id.strip(), "title": title.strip(),
                 "line_count": len(content.splitlines()), "status": "indexed"}
 
+    def verify(self) -> dict[str, Any]:
+        """Audit SQLite integrity and bounded HIVE record invariants without exposing content."""
+        issues: list[str] = []
+        try:
+            checks = [row[0] for row in self.db.execute("PRAGMA quick_check")]
+            if checks != ["ok"]:
+                issues.append("sqlite_integrity")
+        except sqlite3.DatabaseError:
+            issues.append("sqlite_integrity")
+            checks = []
+
+        checked = 0
+        try:
+            rows = self.db.execute(
+                "SELECT source_id, title, source_type, observed_at, content, metadata_json FROM hive_sources"
+            )
+            for row in rows:
+                checked += 1
+                try:
+                    if not row["source_id"] or len(row["source_id"]) > MAX_SOURCE_ID_CHARS:
+                        raise ValueError
+                    if not row["title"] or len(row["title"]) > MAX_TITLE_CHARS:
+                        raise ValueError
+                    if not row["source_type"] or len(row["source_type"]) > MAX_SOURCE_TYPE_CHARS:
+                        raise ValueError
+                    if len(row["content"].encode("utf-8")) > MAX_SOURCE_CONTENT_BYTES:
+                        raise ValueError
+                    timestamp = datetime.fromisoformat(row["observed_at"].replace("Z", "+00:00"))
+                    if timestamp.tzinfo is None or timestamp.utcoffset() is None:
+                        raise ValueError
+                    metadata = json.loads(row["metadata_json"])
+                    if not isinstance(metadata, dict) or len(row["metadata_json"].encode("utf-8")) > MAX_METADATA_BYTES:
+                        raise ValueError
+                except (AttributeError, TypeError, ValueError, UnicodeError, json.JSONDecodeError):
+                    issues.append("record_invariant")
+                    break
+        except sqlite3.DatabaseError:
+            issues.append("source_table")
+
+        return {
+            "status": "ok" if not issues else "failed",
+            "source_count_checked": checked,
+            "issue_count": len(issues),
+            "issues": sorted(set(issues)),
+        }
+
     def get_source(self, source_id: str) -> dict[str, Any] | None:
         row = self.db.execute(
             "SELECT * FROM hive_sources WHERE source_id=?", (source_id,)

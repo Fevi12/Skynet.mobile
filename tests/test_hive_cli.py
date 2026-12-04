@@ -40,6 +40,29 @@ class HiveCliTests(unittest.TestCase):
         self.assertIn('"pdf": 1', output.getvalue())
         self.assertNotIn(str(self.tmp.name), output.getvalue())
 
+    def test_verify_reports_healthy_database_without_private_paths(self):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            result = run(["--db", str(self.db), "verify"])
+        self.assertEqual(result, 0)
+        self.assertIn('"status": "ok"', output.getvalue())
+        self.assertIn('"source_count_checked": 1', output.getvalue())
+        self.assertNotIn(str(self.tmp.name), output.getvalue())
+
+    def test_verify_detects_invalid_metadata_json(self):
+        import sqlite3
+        with sqlite3.connect(self.db) as connection:
+            connection.execute(
+                "UPDATE hive_sources SET metadata_json = ? WHERE source_id = ?",
+                ("not-json", "source-1"),
+            )
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            result = run(["--db", str(self.db), "verify"])
+        self.assertEqual(result, 1)
+        self.assertIn('"status": "failed"', output.getvalue())
+        self.assertIn("record_invariant", output.getvalue())
+
     def test_missing_database_returns_actionable_status(self):
         output = io.StringIO()
         missing = Path(self.tmp.name) / "missing.sqlite3"

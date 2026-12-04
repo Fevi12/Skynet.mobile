@@ -20,6 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     search.add_argument("--limit", type=int, default=10)
     commands.add_parser("sources", help="List indexed source titles and types")
     commands.add_parser("stats", help="Show local source counts")
+    commands.add_parser("verify", help="Check local HIVE database integrity and record bounds")
     export = commands.add_parser("export", help="Export selected HIVE records to a local JSON file")
     export.add_argument("--source-id", action="append", required=True, help="Explicit source ID; repeat for multiple records")
     export.add_argument("--device-id", required=True, help="Random installation UUID (not a hardware identifier)")
@@ -47,6 +48,11 @@ def run(argv: list[str] | None = None) -> int:
         return 2
 
     with HiveKnowledgeBase(db_path) as hive:
+        if args.command == "verify":
+            report = hive.verify()
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 0 if report["status"] == "ok" else 1
+
         if args.command == "search":
             hits = hive.search(args.query, limit=args.limit)
             if not hits:
