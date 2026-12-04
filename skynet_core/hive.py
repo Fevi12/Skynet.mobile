@@ -187,7 +187,7 @@ class HiveKnowledgeBase:
                 if not line_terms:
                     continue
                 counts = Counter(line_terms)
-                matched = [term for term, count in counts.items() if count]
+                matched = [term for term in terms if counts[term]]
                 if not matched:
                     continue
                 score = sum(counts[term] for term in matched) / len(terms)
