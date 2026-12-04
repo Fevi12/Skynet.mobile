@@ -16,6 +16,12 @@ from typing import Any
 
 
 _TOKEN = re.compile(r"[\w'-]+", re.UNICODE)
+MAX_SOURCE_CONTENT_BYTES = 10 * 1024 * 1024
+MAX_METADATA_BYTES = 64 * 1024
+MAX_SOURCE_ID_CHARS = 128
+MAX_TITLE_CHARS = 200
+MAX_SOURCE_TYPE_CHARS = 48
+MAX_TIMESTAMP_CHARS = 40
 
 
 def _tokens(value: str) -> list[str]:
@@ -75,34 +81,68 @@ class HiveKnowledgeBase:
         values = (source_id, title, content, source_type)
         if any(not isinstance(value, str) or not value.strip() for value in values):
             raise ValueError("source_id, title, content and source_type are required")
+        source_id, title, source_type = source_id.strip(), title.strip(), source_type.strip()
+        if len(source_id) > MAX_SOURCE_ID_CHARS:
+            raise ValueError("source_id exceeds 128 characters")
+        if len(title) > MAX_TITLE_CHARS:
+            raise ValueError("title exceeds 200 characters")
+        if len(source_type) > MAX_SOURCE_TYPE_CHARS:
+            raise ValueError("source_type exceeds 48 characters")
+        if len(content.encode("utf-8")) > MAX_SOURCE_CONTENT_BYTES:
+            raise ValueError("content exceeds 10 MiB UTF-8")
         timestamp = observed_at or datetime.now(timezone.utc).isoformat()
-        if not isinstance(timestamp, str) or not timestamp.strip():
-            raise ValueError("observed_at must be a non-empty ISO date/time string")
+        if not isinstance(timestamp, str) or not timestamp.strip() or len(timestamp) > MAX_TIMESTAMP_CHARS:
+            raise ValueError("observed_at must be a bounded timezone-aware ISO date/time")
+        try:
+            parsed_timestamp = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError("observed_at must be a valid timezone-aware ISO date/time") from exc
+        if parsed_timestamp.tzinfo is None:
+            raise ValueError("observed_at must include a timezone")
+        timestamp = parsed_timestamp.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
         if metadata is not None and not isinstance(metadata, dict):
             raise ValueError("metadata must be an object")
         if type(replace_existing) is not bool:
             raise ValueError("replace_existing must be a boolean")
-        source_id = source_id.strip()
-        if not replace_existing and self.db.execute(
-                "SELECT 1 FROM hive_sources WHERE source_id=?", (source_id,)
-        ).fetchone() is not None:
-            raise FileExistsError(
-                f"HIVE source already exists: {source_id}; use replace_existing=True only for an intentional re-index"
+        try:
+            metadata_json = json.dumps(
+                metadata or {}, ensure_ascii=False, sort_keys=True, allow_nan=False
             )
-        metadata_json = json.dumps(metadata or {}, ensure_ascii=False, sort_keys=True)
-        self.db.execute("""
-            INSERT INTO hive_sources
-              (source_id,title,source_type,observed_at,content,metadata_json,ingested_at)
-            VALUES (?,?,?,?,?,?,?)
-            ON CONFLICT(source_id) DO UPDATE SET
-              title=excluded.title,
-              source_type=excluded.source_type,
-              observed_at=excluded.observed_at,
-              content=excluded.content,
-              metadata_json=excluded.metadata_json,
-              ingested_at=excluded.ingested_at
-        """, (source_id, title.strip(), source_type.strip(), timestamp,
-              content, metadata_json, datetime.now(timezone.utc).isoformat()))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("metadata must contain finite JSON-compatible values") from exc
+        if len(metadata_json.encode("utf-8")) > MAX_METADATA_BYTES:
+            raise ValueError("metadata exceeds 64 KiB UTF-8")
+        values = (source_id, title, source_type, timestamp,
+                  content, metadata_json, datetime.now(timezone.utc).isoformat())
+        if replace_existing:
+            self.db.execute("""
+                INSERT INTO hive_sources
+                  (source_id,title,source_type,observed_at,content,metadata_json,ingested_at)
+                VALUES (?,?,?,?,?,?,?)
+                ON CONFLICT(source_id) DO UPDATE SET
+                  title=excluded.title,
+                  source_type=excluded.source_type,
+                  observed_at=excluded.observed_at,
+                  content=excluded.content,
+                  metadata_json=excluded.metadata_json,
+                  ingested_at=excluded.ingested_at
+            """, values)
+        else:
+            try:
+                self.db.execute("""
+                    INSERT INTO hive_sources
+                      (source_id,title,source_type,observed_at,content,metadata_json,ingested_at)
+                    VALUES (?,?,?,?,?,?,?)
+                """, values)
+            except sqlite3.IntegrityError as exc:
+                exists = self.db.execute(
+                    "SELECT 1 FROM hive_sources WHERE source_id=?", (source_id,)
+                ).fetchone()
+                if exists is not None:
+                    raise FileExistsError(
+                        f"HIVE source already exists: {source_id}; use replace_existing=True only for an intentional re-index"
+                    ) from exc
+                raise
         self.db.commit()
         return {"source_id": source_id.strip(), "title": title.strip(),
                 "line_count": len(content.splitlines()), "status": "indexed"}

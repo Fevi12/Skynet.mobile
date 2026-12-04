@@ -61,6 +61,38 @@ class HiveKnowledgeBaseTests(unittest.TestCase):
         self.assertEqual(self.hive.search("old"), [])
         self.assertEqual(self.hive.search("new")[0]["title"], "Updated")
 
+    def test_normalizes_observation_timestamp_to_utc(self):
+        result = self.hive.add_document(
+            "dated", "Dated source", "text",
+            observed_at="2026-12-04T11:00:00+01:00",
+        )
+        self.assertEqual(
+            self.hive.get_source(result["source_id"])["observed_at"],
+            "2026-12-04T10:00:00Z",
+        )
+
+    def test_rejects_timezone_naive_timestamp(self):
+        with self.assertRaisesRegex(ValueError, "timezone"):
+            self.hive.add_document("dated", "Dated source", "text",
+                                   observed_at="2026-12-04T10:00:00")
+
+    def test_rejects_oversized_content_and_metadata(self):
+        with self.assertRaisesRegex(ValueError, "10 MiB"):
+            self.hive.add_document("large", "Large", "x" * (10 * 1024 * 1024 + 1))
+        with self.assertRaisesRegex(ValueError, "64 KiB"):
+            self.hive.add_document("large-meta", "Metadata", "text",
+                                   metadata={"blob": "x" * (64 * 1024)})
+
+    def test_rejects_non_finite_metadata(self):
+        with self.assertRaisesRegex(ValueError, "finite JSON"):
+            self.hive.add_document("nan", "NaN", "text", metadata={"score": float("nan")})
+
+    def test_rejects_overlong_identifiers_and_titles(self):
+        with self.assertRaisesRegex(ValueError, "source_id"):
+            self.hive.add_document("x" * 129, "Title", "text")
+        with self.assertRaisesRegex(ValueError, "title"):
+            self.hive.add_document("id", "x" * 201, "text")
+
 
 if __name__ == "__main__":
     unittest.main()
