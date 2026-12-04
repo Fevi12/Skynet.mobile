@@ -69,8 +69,9 @@ class HiveKnowledgeBase:
         source_type: str = "document",
         observed_at: str | None = None,
         metadata: dict[str, Any] | None = None,
+        replace_existing: bool = False,
     ) -> dict[str, Any]:
-        """Add or replace a source. Empty IDs, titles and content are rejected."""
+        """Add a source; replacement requires an explicit opt-in flag."""
         values = (source_id, title, content, source_type)
         if any(not isinstance(value, str) or not value.strip() for value in values):
             raise ValueError("source_id, title, content and source_type are required")
@@ -79,6 +80,15 @@ class HiveKnowledgeBase:
             raise ValueError("observed_at must be a non-empty ISO date/time string")
         if metadata is not None and not isinstance(metadata, dict):
             raise ValueError("metadata must be an object")
+        if type(replace_existing) is not bool:
+            raise ValueError("replace_existing must be a boolean")
+        source_id = source_id.strip()
+        if not replace_existing and self.db.execute(
+                "SELECT 1 FROM hive_sources WHERE source_id=?", (source_id,)
+        ).fetchone() is not None:
+            raise FileExistsError(
+                f"HIVE source already exists: {source_id}; use replace_existing=True only for an intentional re-index"
+            )
         metadata_json = json.dumps(metadata or {}, ensure_ascii=False, sort_keys=True)
         self.db.execute("""
             INSERT INTO hive_sources
@@ -91,7 +101,7 @@ class HiveKnowledgeBase:
               content=excluded.content,
               metadata_json=excluded.metadata_json,
               ingested_at=excluded.ingested_at
-        """, (source_id.strip(), title.strip(), source_type.strip(), timestamp,
+        """, (source_id, title.strip(), source_type.strip(), timestamp,
               content, metadata_json, datetime.now(timezone.utc).isoformat()))
         self.db.commit()
         return {"source_id": source_id.strip(), "title": title.strip(),

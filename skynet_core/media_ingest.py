@@ -136,6 +136,9 @@ def main(argv=None) -> int:
                     stat = path.stat()
                     content, page_count = extract_pdf(path, args.max_file_mb)
                     sid = source_id_for(path, stat.st_size, stat.st_mtime_ns)
+                    if hive.get_source(sid) is not None:
+                        print("ALREADY INDEXED:", path.name, "| unchanged file metadata")
+                        continue
                     result = hive.add_document(
                         source_id=sid,
                         title=path.name,

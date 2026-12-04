@@ -47,9 +47,16 @@ class HiveKnowledgeBaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.hive.add_document("id", "title", "  ")
 
-    def test_upsert_replaces_existing_source_without_duplicate(self):
+    def test_duplicate_source_does_not_silently_overwrite_evidence(self):
         self.hive.add_document("same", "First", "old text")
-        self.hive.add_document("same", "Updated", "new text")
+        with self.assertRaises(FileExistsError):
+            self.hive.add_document("same", "Updated", "new text")
+        self.assertEqual(self.hive.search("old")[0]["title"], "First")
+        self.assertEqual(self.hive.search("new"), [])
+
+    def test_explicit_reindex_can_replace_existing_source(self):
+        self.hive.add_document("same", "First", "old text")
+        self.hive.add_document("same", "Updated", "new text", replace_existing=True)
         self.assertEqual(len(self.hive.list_sources()), 1)
         self.assertEqual(self.hive.search("old"), [])
         self.assertEqual(self.hive.search("new")[0]["title"], "Updated")
