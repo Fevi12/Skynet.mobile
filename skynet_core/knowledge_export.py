@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import hashlib
+import hmac
 import json
 from pathlib import Path
 import re
@@ -108,7 +109,7 @@ def validate_envelope(envelope: Any) -> dict[str, Any]:
         digest = record["content_sha256"]
         if not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest):
             raise ValueError("invalid content_sha256")
-        if not hashlib.compare_digest(digest, _sha256(content)):
+        if not hmac.compare_digest(digest, _sha256(content)):
             raise ValueError("content hash mismatch")
 
     encoded = json.dumps(envelope, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -197,7 +198,7 @@ def import_hive_export(hive: Any, envelope: Any,
                     INSERT INTO hive_sources
                       (source_id,title,source_type,observed_at,content,metadata_json,ingested_at)
                     VALUES (?,?,?,?,?,?,?)
-                """, (source_id, record["title"], "imported-" + record["source_type"],
+                """, (source_id, record["title"], ("imported-" + record["source_type"])[:MAX_SOURCE_TYPE_CHARS],
                       record["created_at"], record["content"],
                       json.dumps(metadata, ensure_ascii=False, sort_keys=True), now))
                 imported_ids.append(source_id)
