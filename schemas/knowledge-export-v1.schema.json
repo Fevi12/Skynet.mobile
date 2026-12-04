@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fevi12.github.io/Skynet.mobile/schemas/knowledge-export-v1.schema.json",
+  "title": "SKYNET selected knowledge export v1",
+  "description": "Bounded, consent-bound text record envelope; structural validation only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "export_id",
+    "created_at",
+    "source",
+    "consent",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "export_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 40
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system",
+        "device_id"
+      ],
+      "properties": {
+        "system": {
+          "enum": [
+            "android-hive",
+            "termux-hive",
+            "mind"
+          ]
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_selected",
+        "scope"
+      ],
+      "properties": {
+        "user_selected": {
+          "const": true
+        },
+        "scope": {
+          "enum": [
+            "hive-records",
+            "mind-records"
+          ]
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "record_id",
+          "source_ref",
+          "content_sha256",
+          "created_at",
+          "content"
+        ],
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^(?!/)(?![A-Za-z]:\\\\\\\\)(?!.*://).+$"
+          },
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "maxLength": 40
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 16384
+          }
+        }
+      }
+    }
+  }
+}

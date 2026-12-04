@@ -73,6 +73,7 @@ Known boundaries that must remain visible:
 ### C. HIVE knowledge system
 
 - [ ] Define a versioned schema and safe migration/rollback tests.
+- [ ] Define a consent-bound, bounded HIVE/MIND export envelope; keep transport disabled until authenticated pairing passes its release gate.
 - [ ] Add deterministic chunking, Unicode normalization, duplicate handling, and bounded indexing.
 - [ ] Add search ranking and filters while retaining source/page/line provenance.
 - [ ] Add deletion and re-index controls that never delete original source files.
