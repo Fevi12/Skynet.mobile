@@ -43,6 +43,15 @@ class HiveKnowledgeBaseTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.hive.search("test", limit=value)
 
+    def test_rejects_oversized_or_non_text_search_queries(self):
+        with self.assertRaisesRegex(ValueError, "query must be text"):
+            self.hive.search(None)
+        with self.assertRaisesRegex(ValueError, "4096 characters"):
+            self.hive.search("x" * 4097)
+        terms = " ".join(f"term{index}" for index in range(65))
+        with self.assertRaisesRegex(ValueError, "64 unique"):
+            self.hive.search(terms)
+
     def test_rejects_empty_document_fields(self):
         with self.assertRaises(ValueError):
             self.hive.add_document("id", "title", "  ")

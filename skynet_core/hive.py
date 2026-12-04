@@ -6,6 +6,7 @@ It does not fetch remote content, infer facts, or train a model.
 """
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,6 +23,8 @@ MAX_SOURCE_ID_CHARS = 128
 MAX_TITLE_CHARS = 200
 MAX_SOURCE_TYPE_CHARS = 48
 MAX_TIMESTAMP_CHARS = 40
+MAX_QUERY_CHARS = 4096
+MAX_QUERY_TERMS = 64
 
 
 def _tokens(value: str) -> list[str]:
@@ -163,13 +166,19 @@ class HiveKnowledgeBase:
 
     def search(self, query: str, limit: int = 10) -> list[dict[str, Any]]:
         """Rank matching lines and return exact source/line provenance."""
-        terms = list(dict.fromkeys(_tokens(query)))
-        if not terms:
-            return []
+        if not isinstance(query, str):
+            raise ValueError("query must be text")
+        if len(query) > MAX_QUERY_CHARS:
+            raise ValueError("query exceeds 4096 characters")
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("limit must be an integer between 1 and 100")
+        terms = list(dict.fromkeys(_tokens(query)))
+        if len(terms) > MAX_QUERY_TERMS:
+            raise ValueError("query exceeds 64 unique search terms")
+        if not terms:
+            return []
 
-        rows = self.db.execute("SELECT * FROM hive_sources").fetchall()
+        rows = self.db.execute("SELECT * FROM hive_sources")
         hits: list[dict[str, Any]] = []
         for row in rows:
             source = self._as_source(row)
@@ -177,7 +186,7 @@ class HiveKnowledgeBase:
                 line_terms = _tokens(line)
                 if not line_terms:
                     continue
-                counts = {term: line_terms.count(term) for term in terms}
+                counts = Counter(line_terms)
                 matched = [term for term, count in counts.items() if count]
                 if not matched:
                     continue

@@ -20,3 +20,14 @@ The CLI is local and read-only with respect to indexed content. It does not
 upload data, alter source files, execute commands found in documents, or
 automatically treat retrieved text as verified fact. Keep the HIVE database
 private because it can contain excerpts from personal documents.
+
+
+## Input and evidence safeguards
+
+- New source IDs are insert-only by default; duplicate IDs are rejected atomically.
+- Intentional re-indexing requires the explicit `replace_existing=True` API flag.
+- Source content is limited to 10 MiB UTF-8; metadata is limited to 64 KiB.
+- IDs, titles and source types have bounded lengths; metadata must be finite JSON.
+- Observation timestamps must include a timezone and are normalized to UTC.
+- Search accepts text queries up to 4096 characters and 64 unique terms; result limits remain bounded to 100.
+- These controls protect new writes and API calls; they do not retroactively repair or validate legacy database rows.
