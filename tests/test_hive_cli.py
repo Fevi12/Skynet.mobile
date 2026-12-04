@@ -92,6 +92,24 @@ class HiveCliTests(unittest.TestCase):
             ])
         self.assertEqual(destination.read_bytes(), original)
 
+    def test_inspect_envelope_validates_and_previews_without_importing_content(self):
+        from skynet_core.knowledge_export import create_hive_export
+        envelope = create_hive_export(
+            HiveKnowledgeBase(self.db), ["source-1"], str(uuid.uuid4()), consent_confirmed=True
+        )
+        path = Path(self.tmp.name) / "envelope.json"
+        import json
+        path.write_text(json.dumps(envelope), encoding="utf-8")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            result = run(["--db", str(self.db), "inspect-envelope", str(path)])
+        self.assertEqual(result, 0)
+        self.assertIn('"record_count": 1', output.getvalue())
+        self.assertIn('"content_included": true', output.getvalue())
+        self.assertNotIn("Privacy and provenance matter", output.getvalue())
+        with HiveKnowledgeBase(self.db) as hive:
+            self.assertEqual(len(hive.list_sources()), 1)
+
     def test_missing_database_returns_actionable_status(self):
         output = io.StringIO()
         missing = Path(self.tmp.name) / "missing.sqlite3"

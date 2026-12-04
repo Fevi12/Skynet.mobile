@@ -45,3 +45,8 @@ The envelope may be moved by a user-controlled local file workflow. Network tran
 ## Local export file permissions
 
 The Python CLI creates a new export file exclusively (it refuses to overwrite an existing destination), applies owner-only permissions (`0600` on POSIX systems), flushes the completed file, and removes a partial destination if writing fails. Export files remain sensitive user data; do not place them in a public web root or commit them to Git.
+
+
+## Review-before-import workflow
+
+Use `python -m skynet_core.hive_cli inspect-envelope <file>` to validate an envelope and preview its export ID, source system, device ID, record count, and consent scope without displaying record text or changing the database. Only after reviewing that summary should the user run `import-envelope <file> --confirm-import`. The import command validates the full envelope again before writing any records.
