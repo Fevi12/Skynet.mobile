@@ -1,5 +1,4 @@
 """Static regression checks for Android transport and observability claims."""
-import re
 import unittest
 from pathlib import Path
 
@@ -14,8 +13,8 @@ class AndroidSecurityContractTests(unittest.TestCase):
 
     def test_android_version_is_the_published_baseline(self):
         gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
-        self.assertRegex(gradle, r"versionCode\s+8")
-        self.assertRegex(gradle, r"versionName\s+['\"]3\.5['\"]")
+        self.assertIn("versionCode 8", gradle)
+        self.assertIn("versionName '3.5'", gradle)
 
     def test_gods_eye_does_not_claim_to_scan_or_detect_nodes(self):
         source = (ROOT / "app/src/main/java/no/skynet/mobile/GodsEyeActivity.java").read_text(encoding="utf-8")
