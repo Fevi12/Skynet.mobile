@@ -75,12 +75,14 @@ class GodsEyeStoreTests(unittest.TestCase):
         hits = self.store.query_events(start="2026-12-04T11:00:00Z", entity_id="asset-2")
         self.assertEqual([item.event_id for item in hits], ["evt-2"])
 
-    def test_upsert_does_not_duplicate_event_id(self):
+    def test_event_ids_are_immutable_and_duplicates_are_rejected(self):
         self.store.add_event(self.event("evt-1", "asset-1", "2026-12-04T10:00:00Z"))
-        self.store.add_event(self.event("evt-1", "asset-2", "2026-12-04T11:00:00Z"))
+        with self.assertRaises(Exception):
+            self.store.add_event(self.event("evt-1", "asset-2", "2026-12-04T11:00:00Z"))
         hits = self.store.query_events()
         self.assertEqual(len(hits), 1)
-        self.assertEqual(hits[0].entity_id, "asset-2")
+        self.assertEqual(hits[0].entity_id, "asset-1")
+        self.assertEqual(hits[0].observed_at, "2026-12-04T10:00:00Z")
 
     def test_rejects_invalid_query_limit(self):
         for value in (0, 5001, True):
