@@ -67,3 +67,13 @@ Every event must preserve provenance. A map marker must open its source details;
 | Production 3D terrain/building layers | Planned; requires a compatible vector style/source |
 
 The module registry is the source of truth for capability status. Do not label a planned or foundation component as operational.
+
+
+## Evidence integrity
+
+God's Eye event IDs are immutable. The SQLite event store rejects a second
+insert with an existing event ID instead of silently overwriting the earlier
+record. A correction or later observation must use a new event ID and retain
+its own source, observation time, evidence class and confidence. This provides
+basic append-only behavior at the application layer; it is not a tamper-proof
+audit log against someone with direct database write access.
