@@ -58,6 +58,7 @@ Every event must preserve provenance. A map marker must open its source details;
 |---|---|
 | Web map and GeoJSON demo markers | Foundation |
 | Demo route and timeline filter | Foundation |
+| Validated GeoEvent contract and local SQLite event store | Foundation |
 | Illustrative relation graph | Foundation |
 | Live public-feed adapters | Planned |
 | Backend event API and WebSocket | Planned |
