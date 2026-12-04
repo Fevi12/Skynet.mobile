@@ -1,7 +1,10 @@
 import contextlib
 import io
+import os
+import stat
 import tempfile
 import unittest
+import uuid
 from pathlib import Path
 
 from skynet_core.hive import HiveKnowledgeBase
@@ -62,6 +65,32 @@ class HiveCliTests(unittest.TestCase):
         self.assertEqual(result, 1)
         self.assertIn('"status": "failed"', output.getvalue())
         self.assertIn("record_invariant", output.getvalue())
+
+    def test_export_creates_owner_only_file_and_does_not_overwrite(self):
+        destination = Path(self.tmp.name) / "selected-export.json"
+        device_id = str(uuid.uuid4())
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            result = run([
+                "--db", str(self.db), "export",
+                "--source-id", "source-1",
+                "--device-id", device_id,
+                "--out", str(destination),
+                "--confirm-export",
+            ])
+        self.assertEqual(result, 0)
+        self.assertTrue(destination.is_file())
+        self.assertEqual(stat.S_IMODE(destination.stat().st_mode), 0o600)
+        original = destination.read_bytes()
+        with self.assertRaises(FileExistsError):
+            run([
+                "--db", str(self.db), "export",
+                "--source-id", "source-1",
+                "--device-id", device_id,
+                "--out", str(destination),
+                "--confirm-export",
+            ])
+        self.assertEqual(destination.read_bytes(), original)
 
     def test_missing_database_returns_actionable_status(self):
         output = io.StringIO()

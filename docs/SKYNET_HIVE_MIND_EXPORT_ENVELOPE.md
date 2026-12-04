@@ -8,12 +8,12 @@ Provide a bounded, auditable format for records that a user deliberately selects
 
 ## Envelope
 
-The v1 JSON envelope contains:
+The currently implemented Python exporter accepts only `termux-hive` as its source system and `hive-records` as its consent scope. Android HIVE and MIND are not yet supported by this implementation. The v1 JSON envelope contains:
 - `schema_version`: exactly 1.
 - `export_id`: random UUID unique to this export.
 - `created_at`: RFC 3339 timestamp.
-- `source`: source system (`android-hive`, `termux-hive`, or `mind`) and random device ID.
-- `consent`: explicit user selection flag and one narrow scope (`hive-records` or `mind-records`).
+- `source`: `termux-hive` and a random installation UUID (not a hardware identifier).
+- `consent`: explicit user selection flag and the narrow `hive-records` scope.
 - `records`: 1–100 individually selected records, each with a stable source record ID, source reference, SHA-256 digest, creation timestamp, and bounded plain-text content.
 
 The JSON Schema in `schemas/knowledge-export-v1.schema.json` is the normative structural definition. An implementation must additionally validate UTF-8 byte length, each content digest, duplicate IDs, timestamp parsing, and all nested limits.
@@ -23,7 +23,7 @@ The JSON Schema in `schemas/knowledge-export-v1.schema.json` is the normative st
 - Maximum serialized envelope: 1 MiB.
 - Maximum records: 100.
 - Maximum record content: 16 KiB UTF-8 per record.
-- Maximum source reference: 256 characters; it must not be an absolute filesystem path or URL containing credentials.
+- Source references must match `hive-record:<record-id>` with a bounded identifier; arbitrary paths and URLs are rejected.
 - No binary attachments, PDF bytes, audio bytes, transcripts, API keys, private keys, cookies, device hardware identifiers, or arbitrary file paths.
 - The schema is not permission to export sensitive information. The user must review selected content before export.
 
@@ -40,3 +40,8 @@ The JSON Schema in `schemas/knowledge-export-v1.schema.json` is the normative st
 ## Security boundary
 
 The envelope may be moved by a user-controlled local file workflow. Network transport remains disabled until the device-pairing protocol is implemented and passes its enablement gate. Pairing identity does not grant data scope; each export/import remains explicit and reviewable.
+
+
+## Local export file permissions
+
+The Python CLI creates a new export file exclusively (it refuses to overwrite an existing destination), applies owner-only permissions (`0600` on POSIX systems), flushes the completed file, and removes a partial destination if writing fails. Export files remain sensitive user data; do not place them in a public web root or commit them to Git.

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import uuid
 
@@ -87,8 +88,29 @@ def run(argv: list[str] | None = None) -> int:
             encoded = json.dumps(envelope, ensure_ascii=False, indent=2) + "\n"
             if len(encoded.encode("utf-8")) > 1024 * 1024:
                 parser.error("export exceeds 1 MiB")
-            with destination.open("x", encoding="utf-8") as handle:
-                handle.write(encoded)
+            # Exported knowledge can contain private material: create it with
+            # owner-only permissions and never overwrite an existing destination.
+            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+            if hasattr(os, "O_BINARY"):
+                flags |= os.O_BINARY
+            file_descriptor = os.open(destination, flags, 0o600)
+            try:
+                with os.fdopen(file_descriptor, "w", encoding="utf-8") as handle:
+                    handle.write(encoded)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                if hasattr(os, "chmod"):
+                    os.chmod(destination, 0o600)
+            except Exception:
+                try:
+                    os.close(file_descriptor)
+                except OSError:
+                    pass
+                try:
+                    destination.unlink()
+                except OSError:
+                    pass
+                raise
             print(json.dumps({"status": "exported", "records": len(envelope["records"]),
                               "export_id": envelope["export_id"], "destination": str(destination)},
                              ensure_ascii=False))
