@@ -50,14 +50,14 @@ class KnowledgeExportTests(unittest.TestCase):
         second = import_hive_export(self.destination, envelope, consent_confirmed=True)
         self.assertEqual(first["imported"], 1)
         self.assertEqual(second["status"], "already_imported")
-        self.assertEqual(self.destination.count(), 1)
+        self.assertEqual(len(self.destination.list_sources()), 1)
 
     def test_tampered_content_is_rejected_without_writes(self):
         envelope = copy.deepcopy(self.envelope())
         envelope["records"][0]["content"] = "tampered"
         with self.assertRaisesRegex(ValueError, "hash mismatch"):
             import_hive_export(self.destination, envelope, consent_confirmed=True)
-        self.assertEqual(self.destination.count(), 0)
+        self.assertEqual(len(self.destination.list_sources()), 0)
 
     def test_unknown_fields_and_missing_consent_are_rejected(self):
         envelope = copy.deepcopy(self.envelope())
