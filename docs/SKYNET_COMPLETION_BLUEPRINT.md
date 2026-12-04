@@ -1,7 +1,7 @@
 # SKYNET Completion Blueprint
 
 **Status:** implementation and verification plan  
-**Baseline:** SKYNET 3.3 / Android package `no.skynet.mobile`  
+**Baseline:** SKYNET 3.4 / Android package `no.skynet.mobile` (repository main, 2026-12-04)  
 **Rule:** a capability is complete only when implementation, automated tests, device tests, privacy review, failure handling, and user documentation all pass.
 
 This document is an engineering control plan, not a claim that every item is already implemented.
@@ -24,7 +24,7 @@ A release is considered complete only when all applicable checks below are satis
 
 ## 2. Current verified baseline
 
-The repository currently provides:
+The repository currently provides (verified against the 2026-12-04 main revision):
 
 - Native Android assistant shell, speech input/output building blocks, network/device status, and God's Eye local status view.
 - Android HIVE for user-selected TXT/Markdown import with per-file size and count limits, private SQLite storage, and source-line search.
