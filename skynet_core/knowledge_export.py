@@ -68,7 +68,7 @@ def validate_envelope(envelope: Any) -> dict[str, Any]:
     source = envelope["source"]
     if not isinstance(source, dict) or set(source) != {"system", "device_id"}:
         raise ValueError("invalid source metadata")
-    if source["system"] not in _ALLOWED_SYSTEMS:
+    if not isinstance(source["system"], str) or source["system"] not in _ALLOWED_SYSTEMS:
         raise ValueError("unsupported source system")
     try:
         uuid.UUID(source["device_id"])
@@ -78,6 +78,7 @@ def validate_envelope(envelope: Any) -> dict[str, Any]:
     consent = envelope["consent"]
     if (not isinstance(consent, dict) or set(consent) != {"user_selected", "scope"}
             or consent["user_selected"] is not True
+            or not isinstance(consent["scope"], str)
             or consent["scope"] not in _ALLOWED_SCOPES):
         raise ValueError("explicit user consent for hive-records is required")
 
@@ -124,8 +125,12 @@ def create_hive_export(hive: Any, source_ids: list[str], device_id: str,
         raise ValueError("explicit export confirmation is required")
     if not isinstance(source_ids, list) or not 1 <= len(source_ids) <= MAX_RECORDS:
         raise ValueError("select between 1 and 100 source IDs")
+    if any(not isinstance(item, str) or not item.strip() or len(item) > 128 for item in source_ids):
+        raise ValueError("source IDs must be non-empty strings of at most 128 characters")
     if len(set(source_ids)) != len(source_ids):
         raise ValueError("duplicate source IDs are not allowed")
+    if not isinstance(device_id, str):
+        raise ValueError("device_id must be a UUID")
     try:
         uuid.UUID(device_id)
     except (ValueError, TypeError, AttributeError) as exc:

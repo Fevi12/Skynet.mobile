@@ -18,8 +18,8 @@ _PROTOCOL = re.compile(r"^skynet-device/[0-9]+$")
 _FINGERPRINT = re.compile(r"^[a-f0-9]{64}$")
 _CAPABILITY = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
 _RFC3339 = re.compile(
-    r"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}"
-    r"(?:\\.\\d{1,6})?(?:Z|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+    r"^\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}"
+    r"(?:\.\\d{1,6})?(?:Z|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
 )
 
 

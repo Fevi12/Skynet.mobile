@@ -105,6 +105,18 @@ class KnowledgeExportTests(unittest.TestCase):
         self.assertNotEqual(record["source_ref"], second["records"][0]["source_ref"])
         self.assertEqual(validate_envelope(envelope), envelope)
 
+    def test_rejects_malformed_source_selection_and_untyped_envelope_fields(self):
+        with self.assertRaisesRegex(ValueError, "source IDs"):
+            create_hive_export(self.source, [None], self.device_id, consent_confirmed=True)
+        envelope = self.envelope()
+        envelope["source"]["system"] = []
+        with self.assertRaisesRegex(ValueError, "source system"):
+            validate_envelope(envelope)
+        envelope = self.envelope()
+        envelope["consent"]["scope"] = []
+        with self.assertRaisesRegex(ValueError, "consent"):
+            validate_envelope(envelope)
+
     def test_rejects_path_like_source_references(self):
         for unsafe in ("../private.txt", "hive-record:../private", "hive-record:C:\\private", "https://example.test/x"):
             envelope = copy.deepcopy(self.envelope())
