@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "3.3-android-hive-foundation",
+  "release": "3.4-godseye-foundation",
   "modules": [
     {
       "id": "core",
@@ -79,6 +79,12 @@
       "name": "Android HIVE Import",
       "status": "foundation",
       "scope": "User-selected bounded TXT/Markdown import into private app SQLite; separate from Termux and browser stores"
+    },
+    {
+      "id": "gods-eye",
+      "name": "God's Eye View",
+      "status": "foundation",
+      "scope": "MapLibre web visualization prototype with synthetic GeoJSON events, a time filter and an illustrative relation graph; no live device telemetry"
     }
   ]
 }
