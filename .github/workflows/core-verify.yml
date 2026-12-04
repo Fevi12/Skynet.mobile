@@ -35,7 +35,7 @@ jobs:
           import subprocess
           from pathlib import Path
 
-          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\\0")
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0")
           forbidden_suffixes = {
               ".pyc", ".pyo", ".db", ".sqlite", ".sqlite3",
               ".jks", ".keystore", ".p12", ".pfx", ".pem", ".key", ".apk",
@@ -51,7 +51,7 @@ jobs:
               elif name.endswith(("-wal", "-shm")):
                   bad.append(path.as_posix())
           if bad:
-              raise SystemExit("Forbidden generated/private files tracked:\\n" + "\\n".join(bad))
+              raise SystemExit("Forbidden generated/private files tracked:\n" + "\n".join(bad))
           print("Repository artifact hygiene: OK")
           PY
       - name: Validate module registry and run tests
