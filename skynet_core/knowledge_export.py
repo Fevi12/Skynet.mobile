@@ -32,7 +32,7 @@ def _utc_now() -> str:
 
 def _timestamp(value: Any, field: str) -> str:
     if (not isinstance(value, str) or len(value) > 40
-            or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})", value)):
+            or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})", value)):
         raise ValueError(f"{field} must be an RFC 3339 timestamp")
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -48,10 +48,8 @@ def _sha256(content: str) -> str:
 
 
 def _validate_source_ref(value: Any) -> str:
-    if (not isinstance(value, str) or not value or len(value) > MAX_SOURCE_REF_CHARS
-            or value.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", value)
-            or "://" in value or "\x00" in value):
-        raise ValueError("source_ref must be a bounded, non-path local reference")
+    if (not isinstance(value, str) or not re.fullmatch(r"hive-record:[A-Za-z0-9._:-]{1,128}", value)):
+        raise ValueError("source_ref must be a bounded HIVE record reference")
     return value
 
 
