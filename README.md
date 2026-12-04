@@ -1,15 +1,16 @@
 # SKYNET Mobile
 
-SKYNET combines a native Android assistant shell with the SKYNET web dashboard and a local Python knowledge core.
+SKYNET 3.5 combines a native Android assistant shell with the SKYNET web dashboard and a local Python knowledge core.
 
 ## Website
 The GitHub Pages site in `docs/` includes a multi-chat interface, browser speech input/output, local conversation history, APK downloads, and optional Google Gemini API integration. A Gemini API key is created by the user and stored only in browser local storage. Google free-tier limits and availability may change. Without a key, the website runs in a limited local mode; it is not a full language model.
 
-**God's Eye View:** open [the map and timeline](https://fevi12.github.io/Skynet.mobile/godseye.html). SKYNET 3.4 provides a MapLibre map, GeoJSON demo events and route, a time filter, and a validated local event-store foundation. The visible map records are synthetic demonstration data. This page does not receive live phone location, sensor feeds, or remote device telemetry. See [the architecture and integration plan](docs/SKYNET_GODSEYE_ARCHITECTURE.md).
+**God's Eye View:** open [the map and timeline](https://fevi12.github.io/Skynet.mobile/godseye.html). SKYNET 3.5 provides a MapLibre map, GeoJSON demo events and route, a time filter, and a validated local event-store foundation. The visible map records are synthetic demonstration data. This page does not receive live phone location, sensor feeds, or remote device telemetry. See [the architecture and integration plan](docs/SKYNET_GODSEYE_ARCHITECTURE.md).
 
 The God's Eye self-model panel displays the published module registry snapshot. This is release information, not live phone telemetry. The browser HIVE panel currently imports text/Markdown locally; it does not automatically access Android storage or the Termux HIVE database.
 
 ## Android
+The current Android baseline is version 3.5 (versionCode 8). Cleartext network traffic is disabled; a future Termux companion must use authenticated TLS and explicit device pairing.
 The Android app includes native search, app discovery, manual speech input, text-to-speech, local AI modules, device/network status, optional local audit logs, and Android HIVE for user-selected bounded TXT/Markdown import and source-line search. Android HIVE uses a private app database separate from Termux HIVE. No always-on microphone or hidden device control.
 
 ## Local core

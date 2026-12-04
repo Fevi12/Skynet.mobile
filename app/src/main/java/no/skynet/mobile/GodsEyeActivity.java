@@ -2,13 +2,10 @@ package no.skynet.mobile;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.StatFs;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Color;
-import android.graphics.RectF;
 import android.view.View;
 import android.widget.*;
 import android.net.ConnectivityManager;
@@ -100,7 +97,7 @@ public final class GodsEyeActivity extends Activity {
         root.setBackgroundColor(Color.rgb(5, 12, 22));
 
         TextView title = new TextView(this);
-        title.setText("GOD'S EYE VIEW // SKYNET 3.3");
+        title.setText("GOD'S EYE VIEW // SKYNET 3.5");
         title.setTextColor(Color.WHITE);
         title.setTextSize(25);
         root.addView(title);
@@ -166,7 +163,7 @@ public final class GodsEyeActivity extends Activity {
             "APP STATUS: RUNNING\n\n" +
             "Nettverk: " + network + "\n" +
             "Lokal IP: " + ip + "\n" +
-            "Registrerte SKYNET-noder: " + nodes + "\n" +
+            "Lagrede nodeoppføringer: " + nodes + "\n" +
             "Ledig intern lagring: " + appStorage +
             "\n\nKilder: Android nettverksstatus, lokalt noderegister og intern lagring.\n" +
             "Kun faktiske lokale målinger vises.\n\n" +
@@ -176,39 +173,9 @@ public final class GodsEyeActivity extends Activity {
 
     final class Radar extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Handler handler = new Handler(Looper.getMainLooper());
-        private float angle = 0f;
-
-        private final Runnable animation = new Runnable() {
-            @Override public void run() {
-                angle = (angle + 3f) % 360f;
-                invalidate();
-                handler.postDelayed(this, 50);
-            }
-        };
-
         Radar(android.content.Context c) {
             super(c);
             setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-        }
-
-        @Override protected void onAttachedToWindow() {
-            super.onAttachedToWindow();
-            handler.removeCallbacks(animation);
-            handler.post(animation);
-        }
-
-        @Override protected void onDetachedFromWindow() {
-            handler.removeCallbacks(animation);
-            super.onDetachedFromWindow();
-        }
-
-        @Override protected void onWindowVisibilityChanged(int visibility) {
-            super.onWindowVisibilityChanged(visibility);
-            handler.removeCallbacks(animation);
-            if (visibility == VISIBLE && isAttachedToWindow()) {
-                handler.post(animation);
-            }
         }
 
         @Override protected void onDraw(Canvas c) {
@@ -231,24 +198,6 @@ public final class GodsEyeActivity extends Activity {
             c.drawLine(x-r, y, x+r, y, p);
             c.drawLine(x, y-r, x, y+r, p);
 
-            // Radarens roterende sveip
-            p.setStrokeWidth(dp(3));
-            p.setColor(Color.CYAN);
-            p.setAlpha(210);
-
-            c.save();
-            c.rotate(angle, x, y);
-            c.drawLine(x, y, x, y-r, p);
-            c.restore();
-
-            // Kort etterglød bak sveipet
-            p.setStrokeWidth(dp(5));
-            p.setColor(Color.rgb(0, 190, 170));
-            p.setAlpha(100);
-
-            RectF oval = new RectF(x-r, y-r, x+r, y+r);
-            c.drawArc(oval, angle-35f, 35f, false, p);
-
             p.setStyle(Paint.Style.FILL);
             p.setAlpha(255);
             p.setColor(Color.CYAN);
@@ -256,10 +205,13 @@ public final class GodsEyeActivity extends Activity {
 
             p.setTextSize(dp(12));
             p.setColor(Color.CYAN);
-            c.drawText("LOCAL NETWORK RADAR", dp(12), dp(24), p);
+            c.drawText("LOCAL STATUS DISPLAY", dp(12), dp(24), p);
 
             p.setColor(Color.WHITE);
-            c.drawText("NODES: " + nodes, dp(12), dp(44), p);
+            c.drawText("SAVED ENTRIES: " + nodes, dp(12), dp(44), p);
+            p.setTextSize(dp(10));
+            p.setColor(Color.LTGRAY);
+            c.drawText("VISUAL STATUS ONLY - NO SCANNING", dp(12), getHeight() - dp(12), p);
         }
     }
 }

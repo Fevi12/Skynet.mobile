@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "3.4-godseye-foundation",
+  "release": "3.5-security-baseline",
   "published_at": "2026-12-04",
   "source": "SKYNET module registry snapshot",
   "live_device_telemetry": false,

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "3.4-godseye-foundation",
+  "release": "3.5-security-baseline",
   "modules": [
     {
       "id": "core",
