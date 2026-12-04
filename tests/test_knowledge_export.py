@@ -117,6 +117,27 @@ class KnowledgeExportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "consent"):
             validate_envelope(envelope)
 
+    def test_import_is_atomic_when_a_later_record_conflicts(self):
+        envelope = self.envelope()
+        envelope["records"].append(copy.deepcopy(envelope["records"][0]))
+        envelope["records"][1]["record_id"] = "hive-" + "a" * 32
+        envelope["records"][1]["source_ref"] = "hive-record:" + "a" * 32
+        envelope["records"][1]["content_sha256"] = __import__("hashlib").sha256(
+            envelope["records"][1]["content"].encode("utf-8")
+        ).hexdigest()
+        conflict_id = "import-" + envelope["export_id"] + "-" + __import__("hashlib").sha256(
+            envelope["records"][1]["record_id"].encode("utf-8")
+        ).hexdigest()[:16]
+        self.destination.add_document(conflict_id, "Existing local record", "must remain unchanged")
+        with self.assertRaises(Exception):
+            import_hive_export(self.destination, envelope, consent_confirmed=True)
+        self.assertEqual(len(self.destination.list_sources()), 1)
+        self.assertEqual(self.destination.get_source(conflict_id)["content"], "must remain unchanged")
+        imported_marker = self.destination.db.execute(
+            "SELECT COUNT(*) FROM hive_imports WHERE export_id=?", (envelope["export_id"],)
+        ).fetchone()[0]
+        self.assertEqual(imported_marker, 0)
+
     def test_rejects_path_like_source_references(self):
         for unsafe in ("../private.txt", "hive-record:../private", "hive-record:C:\\private", "https://example.test/x"):
             envelope = copy.deepcopy(self.envelope())

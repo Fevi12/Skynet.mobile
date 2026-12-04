@@ -14,7 +14,7 @@ The currently implemented Python exporter accepts only `termux-hive` as its sour
 - `created_at`: RFC 3339 timestamp.
 - `source`: `termux-hive` and a random installation UUID (not a hardware identifier).
 - `consent`: explicit user selection flag and the narrow `hive-records` scope.
-- `records`: 1–100 individually selected records, each with a stable source record ID, source reference, SHA-256 digest, creation timestamp, and bounded plain-text content.
+- `records`: 1–100 individually selected records, each with a random opaque record ID, random opaque source reference, SHA-256 digest, creation timestamp, and bounded plain-text content.
 
 The JSON Schema in `schemas/knowledge-export-v1.schema.json` is the normative structural definition. An implementation must additionally validate UTF-8 byte length, each content digest, duplicate IDs, timestamp parsing, and all nested limits.
 
@@ -54,4 +54,4 @@ Use `python -m skynet_core.hive_cli inspect-envelope <file>` to validate an enve
 
 ## Export privacy and preview behavior
 
-Portable record IDs and source references are opaque SHA-256-derived identifiers. Local HIVE source IDs are never serialized because a caller may have used a private filesystem path as an ID. The `inspect-envelope` command validates and previews an export without requiring a destination HIVE database. Invalid or unreadable files produce a bounded CLI error without printing document content or local paths. The export summary no longer prints the destination path.
+Portable record IDs and source references are independently generated random opaque identifiers; local source IDs are never serialized. Local HIVE source IDs are never serialized because a caller may have used a private filesystem path as an ID. The `inspect-envelope` command validates and previews an export without requiring a destination HIVE database. Invalid or unreadable files produce a bounded CLI error without printing document content or local paths. The export summary no longer prints the destination path.

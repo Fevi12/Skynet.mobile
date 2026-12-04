@@ -11,13 +11,23 @@ from skynet_core.hive import HiveKnowledgeBase
 from skynet_core.knowledge_export import create_hive_export, import_hive_export, validate_envelope
 
 
+def _unique_json_object(pairs: list[tuple[str, object]]) -> dict:
+    """Reject duplicate JSON keys instead of silently accepting the last value."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
 def _load_envelope(path: str, parser: argparse.ArgumentParser) -> dict:
     try:
         envelope_path = Path(path).expanduser()
         raw = envelope_path.read_bytes()
         if len(raw) > 1024 * 1024:
             parser.error("envelope exceeds 1 MiB")
-        return validate_envelope(json.loads(raw.decode("utf-8")))
+        return validate_envelope(json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_json_object))
     except (OSError, UnicodeError, ValueError, TypeError):
         parser.error("envelope could not be read or failed validation")
     raise AssertionError("argparse.error must exit")
