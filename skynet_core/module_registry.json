@@ -42,7 +42,7 @@
       "id": "device-nexus",
       "name": "Device Nexus",
       "status": "planned",
-      "scope": "Authenticated pairing, key management, revocation and TLS"
+      "scope": "Planned authenticated pairing, key management, revocation and TLS; current code validates public identity metadata only"
     },
     {
       "id": "google-assistant",
@@ -84,7 +84,7 @@
       "id": "gods-eye",
       "name": "God's Eye View",
       "status": "foundation",
-      "scope": "MapLibre web visualization with synthetic GeoJSON timeline plus validated local SQLite event storage; no live device telemetry"
+      "scope": "MapLibre web visualization with synthetic GeoJSON timeline plus bounded local SQLite event storage; 2D/3D coordinates and ordered time-window validation; no live device telemetry"
     }
   ]
 }

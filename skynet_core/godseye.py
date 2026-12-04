@@ -44,7 +44,14 @@ def _position(value: Any) -> list[float]:
         raise ValueError("GeoJSON coordinates must be numeric")
     if not math.isfinite(lon) or not math.isfinite(lat) or not -180 <= lon <= 180 or not -90 <= lat <= 90:
         raise ValueError("GeoJSON coordinates are outside WGS84 bounds")
-    return [float(lon), float(lat)]
+    clean = [float(lon), float(lat)]
+    if len(value) == 3:
+        altitude = value[2]
+        if (isinstance(altitude, bool) or not isinstance(altitude, (int, float))
+                or not math.isfinite(altitude)):
+            raise ValueError("GeoJSON altitude must be a finite number")
+        clean.append(float(altitude))
+    return clean
 
 
 def _geometry(value: Any) -> dict[str, Any]:
@@ -146,12 +153,16 @@ class GodsEyeStore:
             raise ValueError("limit must be an integer from 1 to 5000")
         clauses: list[str] = []
         params: list[Any] = []
-        if start is not None:
+        start_at = _timestamp(start, "start") if start is not None else None
+        end_at = _timestamp(end, "end") if end is not None else None
+        if start_at is not None and end_at is not None and start_at > end_at:
+            raise ValueError("start must not be later than end")
+        if start_at is not None:
             clauses.append("observed_at >= ?")
-            params.append(_timestamp(start, "start"))
-        if end is not None:
+            params.append(start_at)
+        if end_at is not None:
             clauses.append("observed_at <= ?")
-            params.append(_timestamp(end, "end"))
+            params.append(end_at)
         if entity_id is not None:
             clauses.append("entity_id = ?")
             params.append(_identifier(entity_id, "entity_id"))

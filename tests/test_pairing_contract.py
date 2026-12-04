@@ -63,6 +63,28 @@ class PairingContractTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_device_identity(candidate)
 
+    def test_identity_timestamp_requires_rfc3339_and_platform_type(self):
+        from skynet_core.device_identity import validate_device_identity
+        base = {
+            "schema_version": 1,
+            "device_id": "5e6a2b6d-79b6-4f9c-9cb2-37a4b7d5b31e",
+            "display_name": "SKYNET",
+            "platform": "android",
+            "protocol_version": "skynet-device/1",
+            "public_key_fingerprint": "c" * 64,
+            "created_at": "2026-12-04T10:00:00Z",
+            "capabilities": [],
+        }
+        for changes in (
+            {"created_at": "20261204T100000Z"},
+            {"created_at": "2026-12-04 10:00:00+00:00"},
+            {"created_at": "2026-12-04T10:00:00.1234567Z"},
+            {"platform": []},
+            {"display_name": "SKYNET\\nADMIN"},
+        ):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                validate_device_identity({**base, **changes})
+
     def test_pairing_spec_keeps_network_disabled_until_all_gates_pass(self):
         spec = (ROOT / "docs/SKYNET_DEVICE_PAIRING_PROTOCOL.md").read_text(encoding="utf-8")
         for required in ("mutually authenticated", "replay", "revocation", "separate, visible scope",

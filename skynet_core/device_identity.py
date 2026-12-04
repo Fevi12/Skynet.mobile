@@ -17,6 +17,10 @@ _IDENTITY_KEYS = {
 _PROTOCOL = re.compile(r"^skynet-device/[0-9]+$")
 _FINGERPRINT = re.compile(r"^[a-f0-9]{64}$")
 _CAPABILITY = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
+_RFC3339 = re.compile(
+    r"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}"
+    r"(?:\\.\\d{1,6})?(?:Z|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+)
 
 
 def validate_device_identity(value: Any) -> dict[str, Any]:
@@ -30,9 +34,10 @@ def validate_device_identity(value: Any) -> dict[str, Any]:
     except (ValueError, TypeError, AttributeError) as exc:
         raise ValueError("device_id must be a UUID") from exc
     display_name = value["display_name"]
-    if not isinstance(display_name, str) or not display_name.strip() or len(display_name) > 48:
-        raise ValueError("display_name must be 1 to 48 characters")
-    if value["platform"] not in {"android", "termux"}:
+    if (not isinstance(display_name, str) or not display_name.strip()
+            or len(display_name) > 48 or any(ord(char) < 32 or ord(char) == 127 for char in display_name)):
+        raise ValueError("display_name must be 1 to 48 printable characters")
+    if not isinstance(value["platform"], str) or value["platform"] not in {"android", "termux"}:
         raise ValueError("unsupported device platform")
     protocol = value["protocol_version"]
     if not isinstance(protocol, str) or len(protocol) > 32 or not _PROTOCOL.fullmatch(protocol):
@@ -41,7 +46,7 @@ def validate_device_identity(value: Any) -> dict[str, Any]:
     if not isinstance(fingerprint, str) or not _FINGERPRINT.fullmatch(fingerprint):
         raise ValueError("public_key_fingerprint must be lowercase SHA-256 hex")
     timestamp = value["created_at"]
-    if not isinstance(timestamp, str) or len(timestamp) > 40:
+    if not isinstance(timestamp, str) or len(timestamp) > 40 or not _RFC3339.fullmatch(timestamp):
         raise ValueError("created_at must be a bounded RFC 3339 timestamp")
     try:
         parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))

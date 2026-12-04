@@ -39,6 +39,13 @@ class GeoEventTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.event(geometry={"type": "Point", "coordinates": [float("nan"), 59]})
 
+    def test_preserves_valid_altitude_and_rejects_invalid_altitude(self):
+        event = self.event(geometry={"type": "Point", "coordinates": [10.75, 59.91, 125.5]})
+        self.assertEqual(event.geometry["coordinates"], [10.75, 59.91, 125.5])
+        for altitude in (True, float("nan"), float("inf"), "high"):
+            with self.subTest(altitude=altitude), self.assertRaises(ValueError):
+                self.event(geometry={"type": "Point", "coordinates": [10.75, 59.91, altitude]})
+
     def test_rejects_invalid_confidence(self):
         with self.assertRaisesRegex(ValueError, "confidence"):
             self.event(confidence=1.1)
@@ -104,6 +111,10 @@ class GodsEyeStoreTests(unittest.TestCase):
         self.assertEqual(len(hits), 1)
         self.assertEqual(hits[0].entity_id, "asset-1")
         self.assertEqual(hits[0].observed_at, "2026-12-04T10:00:00Z")
+
+    def test_rejects_inverted_time_window(self):
+        with self.assertRaisesRegex(ValueError, "start must not be later"):
+            self.store.query_events(start="2026-12-05T00:00:00Z", end="2026-12-04T00:00:00Z")
 
     def test_rejects_invalid_query_limit(self):
         for value in (0, 5001, True):

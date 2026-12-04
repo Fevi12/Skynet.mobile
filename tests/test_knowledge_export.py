@@ -99,6 +99,10 @@ class KnowledgeExportTests(unittest.TestCase):
         record = envelope["records"][0]
         self.assertRegex(record["record_id"], r"^hive-[a-f0-9]{32}$")
         self.assertRegex(record["source_ref"], r"^hive-record:[a-f0-9]{32}$")
+        second = create_hive_export(
+            self.source, [private_id], self.device_id, consent_confirmed=True
+        )
+        self.assertNotEqual(record["source_ref"], second["records"][0]["source_ref"])
         self.assertEqual(validate_envelope(envelope), envelope)
 
     def test_rejects_path_like_source_references(self):

@@ -81,4 +81,4 @@ audit log against someone with direct database write access.
 
 ## Geometry and input bounds
 
-The local event validator accepts only strict Point and LineString geometry objects. Positions are limited to two or three numeric dimensions; LineStrings are limited to 2–1,000 positions. Event timestamps are bounded, enum values must be strings, and confidence must be a finite number in the 0–1 range. These are ingestion safeguards, not proof that an observation is accurate or that its source is trusted.
+The local event validator accepts only strict Point and LineString geometry objects. Positions are limited to two or three numeric dimensions; finite altitude is preserved for 3D positions; LineStrings are limited to 2–1,000 positions. Time-window queries reject inverted start/end ranges. Event timestamps are bounded, enum values must be strings, and confidence must be a finite number in the 0–1 range. These are ingestion safeguards, not proof that an observation is accurate or that its source is trusted.
