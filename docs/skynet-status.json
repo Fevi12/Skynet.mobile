@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "3.5-security-baseline",
+  "release": "3.6-device-nexus-foundation",
   "published_at": "2026-12-04",
   "source": "SKYNET module registry snapshot",
   "live_device_telemetry": false,
@@ -39,7 +39,7 @@
     {
       "id": "device-nexus",
       "name": "Device Nexus",
-      "status": "planned"
+      "status": "foundation"
     },
     {
       "id": "google-assistant",
