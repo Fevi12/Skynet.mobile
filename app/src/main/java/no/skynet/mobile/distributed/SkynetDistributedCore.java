@@ -86,7 +86,7 @@ public final class SkynetDistributedCore {
 
         discovery = new NsdManager.DiscoveryListener() {
             @Override public void onDiscoveryStarted(String type) {
-                report("Søker etter frivillig annonserte SKYNET-enheter på Wi-Fi.");
+                report("Viser frivillige SKYNET-annonseringer. Oppdagelse bekrefter ikke identitet.");
             }
             @Override public void onServiceFound(NsdServiceInfo service) {
                 if (!"_skynet._tcp.".equals(service.getServiceType())) return;
