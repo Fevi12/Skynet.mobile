@@ -1,3 +1,4 @@
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -77,7 +78,7 @@ class GodsEyeStoreTests(unittest.TestCase):
 
     def test_event_ids_are_immutable_and_duplicates_are_rejected(self):
         self.store.add_event(self.event("evt-1", "asset-1", "2026-12-04T10:00:00Z"))
-        with self.assertRaises(Exception):
+        with self.assertRaises(sqlite3.IntegrityError):
             self.store.add_event(self.event("evt-1", "asset-2", "2026-12-04T11:00:00Z"))
         hits = self.store.query_events()
         self.assertEqual(len(hits), 1)
