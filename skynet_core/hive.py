@@ -104,7 +104,7 @@ class HiveKnowledgeBase:
         timestamp = observed_at or datetime.now(timezone.utc).isoformat()
         if (not isinstance(timestamp, str) or len(timestamp) > MAX_TIMESTAMP_CHARS
                 or not _RFC3339.fullmatch(timestamp)):
-            raise ValueError("observed_at must be a bounded RFC 3339 timestamp")
+            raise ValueError("observed_at must be a bounded RFC 3339 timestamp with timezone")
         try:
             parsed_timestamp = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
         except ValueError as exc:

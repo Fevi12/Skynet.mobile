@@ -80,7 +80,7 @@ class PairingContractTests(unittest.TestCase):
             {"created_at": "2026-12-04 10:00:00+00:00"},
             {"created_at": "2026-12-04T10:00:00.1234567Z"},
             {"platform": []},
-            {"display_name": "SKYNET\\nADMIN"},
+            {"display_name": "SKYNET" + chr(10) + "ADMIN"},
         ):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 validate_device_identity({**base, **changes})
