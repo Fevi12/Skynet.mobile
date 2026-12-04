@@ -16,6 +16,16 @@ class AndroidSecurityContractTests(unittest.TestCase):
         self.assertIn("versionCode 8", gradle)
         self.assertIn("versionName '3.5'", gradle)
 
+    def test_mesh_publication_is_disabled_until_authenticated_pairing(self):
+        source = (ROOT / "app/src/main/java/no/skynet/mobile/SkynetMeshAgent.java").read_text(encoding="utf-8")
+        self.assertIn("return false;", source)
+        self.assertNotIn("ServerSocket", source)
+        self.assertNotIn("registerService", source)
+
+    def test_webview_rejects_non_https_navigation(self):
+        source = (ROOT / "app/src/main/java/no/skynet/mobile/MainActivity.java").read_text(encoding="utf-8")
+        self.assertIn('return !"https".equalsIgnoreCase(scheme);', source)
+
     def test_gods_eye_does_not_claim_to_scan_or_detect_nodes(self):
         source = (ROOT / "app/src/main/java/no/skynet/mobile/GodsEyeActivity.java").read_text(encoding="utf-8")
         self.assertIn("VISUAL STATUS ONLY - NO SCANNING", source)
