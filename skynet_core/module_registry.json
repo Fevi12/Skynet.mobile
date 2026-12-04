@@ -84,7 +84,7 @@
       "id": "gods-eye",
       "name": "God's Eye View",
       "status": "foundation",
-      "scope": "MapLibre web visualization prototype with synthetic GeoJSON events, a time filter and an illustrative relation graph; no live device telemetry"
+      "scope": "MapLibre web visualization with synthetic GeoJSON timeline plus validated local SQLite event storage; no live device telemetry"
     }
   ]
 }
