@@ -28,6 +28,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Reject generated and private repository artifacts
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import subprocess
+          from pathlib import Path
+
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\\0")
+          forbidden_suffixes = {
+              ".pyc", ".pyo", ".db", ".sqlite", ".sqlite3",
+              ".jks", ".keystore", ".p12", ".pfx", ".pem", ".key", ".apk",
+          }
+          bad = []
+          for raw in tracked:
+              if not raw:
+                  continue
+              path = Path(raw.decode("utf-8", "surrogateescape"))
+              name = path.name.lower()
+              if "__pycache__" in path.parts or path.suffix.lower() in forbidden_suffixes:
+                  bad.append(path.as_posix())
+              elif name.endswith(("-wal", "-shm")):
+                  bad.append(path.as_posix())
+          if bad:
+              raise SystemExit("Forbidden generated/private files tracked:\\n" + "\\n".join(bad))
+          print("Repository artifact hygiene: OK")
+          PY
       - name: Validate module registry and run tests
         run: |
           set -euo pipefail
