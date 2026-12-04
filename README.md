@@ -5,6 +5,8 @@ SKYNET combines a native Android assistant shell with the SKYNET web dashboard a
 ## Website
 The GitHub Pages site in `docs/` includes a multi-chat interface, browser speech input/output, local conversation history, APK downloads, and optional Google Gemini API integration. A Gemini API key is created by the user and stored only in browser local storage. Google free-tier limits and availability may change. Without a key, the website runs in a limited local mode; it is not a full language model.
 
+**God's Eye View:** open [the map and timeline](https://fevi12.github.io/Skynet.mobile/godseye.html). SKYNET 3.4 provides a MapLibre map, GeoJSON demo events and route, a time filter, and a validated local event-store foundation. The visible map records are synthetic demonstration data. This page does not receive live phone location, sensor feeds, or remote device telemetry. See [the architecture and integration plan](docs/SKYNET_GODSEYE_ARCHITECTURE.md).
+
 The God's Eye self-model panel displays the published module registry snapshot. This is release information, not live phone telemetry. The browser HIVE panel currently imports text/Markdown locally; it does not automatically access Android storage or the Termux HIVE database.
 
 ## Android
@@ -15,6 +17,7 @@ The Python core includes:
 - **HIVE:** local SQLite knowledge storage with line-level source provenance and searchable excerpts.
 - **HIVE CLI:** inspect local source counts and search indexed documents using `python -m skynet_core.hive_cli`.
 - **Media ingestion:** metadata-only PDF/audio inventory by default; optional bounded PDF text extraction into HIVE. Audio content is not transcribed by this module.
+- **God's Eye event foundation:** validated GeoJSON event records, UTC timestamps, source provenance, confidence bounds, and local SQLite filtering. This is a data foundation, not a live feed.
 - **Functional self-model:** explicit module status, active inputs/outputs, limitations and evidence classification.
 
 Useful commands:
@@ -23,13 +26,13 @@ python -m skynet_core.hive_cli stats
 python -m skynet_core.hive_cli search "your search terms"
 ```
 
-See `docs/SKYNET_HIVE_SEARCH.md` for local search commands, `docs/SKYNET_ANDROID_HIVE.md` for Android import boundaries, `docs/SKYNET_UNIFIED_3_3_MEDIA.md` for media ingestion boundaries, and `docs/SKYNET_SELF_MODEL.md` for the functional self-model.
+See `docs/SKYNET_HIVE_SEARCH.md` for local search commands, `docs/SKYNET_ANDROID_HIVE.md` for Android import boundaries, `docs/SKYNET_UNIFIED_3_3_MEDIA.md` for media ingestion boundaries, `docs/SKYNET_SELF_MODEL.md` for the functional self-model, and `docs/SKYNET_GODSEYE_ARCHITECTURE.md` for the God's Eye roadmap.
 
 ## Core and roadmap
 The Python module registry is validated by automated tests in GitHub Actions. Registry status is explicit: `present`, `partial`, `foundation` and `planned` are distinct. Planned and foundation modules are not complete capabilities. The self-model reports software state; it does not claim subjective consciousness, feelings or independent will.
 
 ## Build
-GitHub Actions builds the SKYNET 3.3 debug APK, verifies its package identity and APK signature, uploads a workflow artifact, and publishes the APK as a GitHub Release. The APK is a debug build for testing, not a production-signed release.
+GitHub Actions builds the SKYNET Android debug APK, verifies its package identity and APK signature, uploads a workflow artifact, and publishes the APK as a GitHub Release. The APK is a debug build for testing, not a production-signed release. Download the [latest APK release](https://github.com/Fevi12/Skynet.mobile/releases/latest/download/SKYNET-debug.apk).
 
 ## Privacy
 The static website does not send chat history to a SKYNET backend. If Gemini is configured, the current conversation context is sent directly from the browser to Google's API. Local media indexing is opt-in and bounded; source PDFs and recordings are not uploaded to GitHub or GitHub Pages. HIVE may contain private excerpts and must remain on the user's device; never commit its database. Do not paste secrets into public chats or commit them to Git.
