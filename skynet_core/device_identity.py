@@ -18,10 +18,9 @@ _PROTOCOL = re.compile(r"^skynet-device/[0-9]+$")
 _FINGERPRINT = re.compile(r"^[a-f0-9]{64}$")
 _CAPABILITY = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
 _RFC3339 = re.compile(
-    r"^\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}"
-    r"(?:\.\\d{1,6})?(?:Z|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+    r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+    r"([.][0-9]{1,6})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$"
 )
-
 
 def validate_device_identity(value: Any) -> dict[str, Any]:
     """Validate and return a public identity record; reject all unknown fields."""
