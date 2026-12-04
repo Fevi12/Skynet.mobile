@@ -28,6 +28,36 @@ class SelfModelTests(unittest.TestCase):
         self.assertEqual(result["items"][0]["evidence_class"], "HYPOTHESIS")
         self.assertEqual(result["counts"]["HYPOTHESIS"], 1)
 
+    def test_rejects_invalid_evidence_types_and_boolean_confidence(self):
+        for evidence in (
+            Evidence(None, "SOURCE_TEXT"),
+            Evidence("Claim", "SOURCE_TEXT", confidence=True),
+            Evidence("Claim", "SOURCE_TEXT", confidence=float("nan")),
+            Evidence("Claim", "SOURCE_TEXT", confidence=float("inf")),
+            Evidence("Claim", "SOURCE_TEXT", source=None),
+        ):
+            with self.subTest(evidence=evidence):
+                with self.assertRaises(ValueError):
+                    assess_evidence([evidence])
+
+    def test_self_report_normalizes_timestamp_and_rejects_duplicate_modules(self):
+        report = build_self_report(
+            [{"id": "hive", "status": "present"}],
+            observed_at="2026-12-04T11:00:00+01:00",
+        )
+        self.assertEqual(report["observed_at"], "2026-12-04T10:00:00Z")
+        with self.assertRaisesRegex(ValueError, "unique"):
+            build_self_report([
+                {"id": "hive", "status": "present"},
+                {"id": "hive", "status": "partial"},
+            ])
+
+    def test_self_report_rejects_naive_timestamps_and_invalid_labels(self):
+        with self.assertRaisesRegex(ValueError, "timezone"):
+            build_self_report([], observed_at="2026-12-04T10:00:00")
+        with self.assertRaisesRegex(ValueError, "active_inputs"):
+            build_self_report([], active_inputs=["valid", None])
+
     def test_confidence_bounds(self):
         with self.assertRaises(ValueError):
             assess_evidence([Evidence("Measured value", "MEASUREMENT", confidence=1.5)])

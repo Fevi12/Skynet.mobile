@@ -39,3 +39,8 @@ God's Eye dashboard must call it and pass real runtime state before it can be
 shown as live status. The static website must not fabricate live device data.
 No private media, paths, recordings, transcripts, API keys or user data belong
 in GitHub or GitHub Pages.
+
+
+## Self-model input validation
+
+Self-model snapshots normalize timestamps to UTC and reject timezone-naive dates, duplicate module identifiers, malformed labels, and unbounded module fields. Evidence confidence must be a finite numeric value (booleans are rejected); hypotheses and assessments still require an explicit confidence value. These checks validate report structure, not the truth of the underlying claims.
