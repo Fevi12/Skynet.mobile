@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import sqlite3
 from dataclasses import asdict, dataclass
@@ -40,7 +41,7 @@ def _position(value: Any) -> list[float]:
     lon, lat = value[0], value[1]
     if isinstance(lon, bool) or isinstance(lat, bool) or not isinstance(lon, (int, float)) or not isinstance(lat, (int, float)):
         raise ValueError("GeoJSON coordinates must be numeric")
-    if not -180 <= lon <= 180 or not -90 <= lat <= 90:
+    if not math.isfinite(lon) or not math.isfinite(lat) or not -180 <= lon <= 180 or not -90 <= lat <= 90:
         raise ValueError("GeoJSON coordinates are outside WGS84 bounds")
     return [float(lon), float(lat)]
 
