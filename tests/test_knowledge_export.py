@@ -87,5 +87,27 @@ class KnowledgeExportTests(unittest.TestCase):
         self.assertEqual(self.destination.get_source("keep")["content"], "do not replace")
 
 
+    def test_rejects_path_like_source_references(self):
+        for unsafe in ("../private.txt", "hive-record:../private", "hive-record:C:\\private", "https://example.test/x"):
+            envelope = copy.deepcopy(self.envelope())
+            envelope["records"][0]["source_ref"] = unsafe
+            with self.assertRaisesRegex(ValueError, "source_ref"):
+                validate_envelope(envelope)
+
+    def test_rejects_non_rfc3339_timestamps(self):
+        for invalid in ("2026-12-04", "20261204T100000Z", "2026-12-04T10:00:00"):
+            envelope = copy.deepcopy(self.envelope())
+            envelope["created_at"] = invalid
+            with self.assertRaisesRegex(ValueError, "RFC 3339"):
+                validate_envelope(envelope)
+
+    def test_schema_advertises_only_implemented_export_scope(self):
+        schema = json.loads((Path(__file__).resolve().parents[1] / "schemas/knowledge-export-v1.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(schema["properties"]["source"]["properties"]["system"]["enum"], ["termux-hive"])
+        self.assertEqual(schema["properties"]["consent"]["properties"]["scope"]["enum"], ["hive-records"])
+        self.assertEqual(schema["properties"]["records"]["items"]["properties"]["source_ref"]["pattern"],
+                         "^hive-record:[A-Za-z0-9._:-]{1,128}$")
+
+
 if __name__ == "__main__":
     unittest.main()
