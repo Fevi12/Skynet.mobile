@@ -12,7 +12,7 @@
       "id": "hive",
       "name": "HIVE Knowledge Engine",
       "status": "foundation",
-      "scope": "Local SQLite source index with keyword search and line-level provenance"
+      "scope": "Local SQLite source index, keyword search and line-level provenance; explicit-consent, bounded local export/import for selected Termux HIVE records. No Android/MIND sync or network transfer."
     },
     {
       "id": "memory",

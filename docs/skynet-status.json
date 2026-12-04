@@ -13,7 +13,8 @@
     {
       "id": "hive",
       "name": "HIVE Knowledge Engine",
-      "status": "foundation"
+      "status": "foundation",
+      "scope": "Local SQLite source index, keyword search and line-level provenance; explicit-consent, bounded local export/import for selected Termux HIVE records. No Android/MIND sync or network transfer."
     },
     {
       "id": "memory",
@@ -81,7 +82,8 @@
     "God's Eye currently visualizes synthetic demo events only; no live sensor or device feed is connected.",
     "Foundation and planned modules are not complete capabilities.",
     "Private files, paths, transcripts and user data are never included.",
-    "Local node discovery is an untrusted hint only; authenticated pairing, network publication and cross-device data sync are disabled."
+    "Local node discovery is an untrusted hint only; authenticated pairing, network publication and cross-device data sync are disabled.",
+    "Termux HIVE supports local, selected-record JSON export/import with consent, size limits, SHA-256 verification and copy-only idempotent import; Android HIVE and MIND remain separate."
   ],
   "device_pairing": {
     "status": "disabled",
