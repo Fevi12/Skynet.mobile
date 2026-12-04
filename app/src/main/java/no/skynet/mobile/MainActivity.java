@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
     LinearLayout page=column();page.addView(label("SKYNET SEARCH",20));page.addView(btn("Tilbake til søk",()->home()));
     web=new WebView(this);WebSettings st=web.getSettings();st.setJavaScriptEnabled(true);st.setDomStorageEnabled(true);st.setLoadsImagesAutomatically(true);st.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
     web.setBackgroundColor(BG);web.setWebViewClient(new WebViewClient(){
-      @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req){String scheme=req.getUrl().getScheme();return !("https".equalsIgnoreCase(scheme)||"http".equalsIgnoreCase(scheme));}
+      @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req){String scheme=req.getUrl().getScheme();return !"https".equalsIgnoreCase(scheme);}
       @Override public void onReceivedSslError(WebView v,android.webkit.SslErrorHandler h,android.net.http.SslError e){h.cancel();}
     });
     page.addView(web,new LinearLayout.LayoutParams(-1,0,1));setContentView(page);web.loadUrl(url);
@@ -344,7 +344,7 @@ public class MainActivity extends Activity {
       if(distributedCore!=null) distributedCore.stop();
       appendDistributed("Enhetsoppdagelse stoppet.");
     }));
-    page.addView(label("Oppdager bare parede Bluetooth-enheter og enheter som frivillig annonserer SKYNET-tjenesten på lokalt Wi-Fi. Ingen automatisk fjernstyring eller skjult tilkobling.",12));
+    page.addView(label("Viser parede Bluetooth-enheter og frivillige Wi-Fi-annonseringer. Oppdagelse er ikke autentisering; ingen tilkobling eller fjernstyring skjer. Nodepublisering er deaktivert til sikker pairing er implementert.",12));
     setContentView(page);
   }
 
@@ -404,8 +404,8 @@ public class MainActivity extends Activity {
     }
     if(distributedCore!=null) distributedCore.stop();
     distributedCore=new SkynetDistributedCore(this,new SkynetDistributedCore.Listener(){
-      public void onWifiPeer(String name,String host,int port){appendDistributed("Wi-Fi-enhet: "+name+" • "+host+":"+port);}
-      public void onBluetoothPairedDevice(String name,String address){appendDistributed("Parede Bluetooth-enhet: "+name+" • "+address);}
+      public void onWifiPeer(String name,String host,int port){appendDistributed("Uverifisert Wi-Fi-annonsering (ikke tilkoblet): "+name+" • "+host+":"+port);}
+      public void onBluetoothPairedDevice(String name,String address){appendDistributed("Parede Bluetooth-enhet (ikke SKYNET-autentisert): "+name+" • "+address);}
       public void onStatus(String message){appendDistributed(message);}
     });
     distributedCore.start(); audit("distributed_discovery_started");
