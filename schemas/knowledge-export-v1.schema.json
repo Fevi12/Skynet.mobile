@@ -24,7 +24,8 @@
     "created_at": {
       "type": "string",
       "format": "date-time",
-      "maxLength": 40
+      "maxLength": 40,
+      "pattern": "^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}(?:\\\\.\\\\d+)?(?:Z|[+-]\\\\d{2}:\\\\d{2})$"
     },
     "source": {
       "type": "object",
@@ -36,9 +37,7 @@
       "properties": {
         "system": {
           "enum": [
-            "android-hive",
-            "termux-hive",
-            "mind"
+            "termux-hive"
           ]
         },
         "device_id": {
@@ -60,8 +59,7 @@
         },
         "scope": {
           "enum": [
-            "hive-records",
-            "mind-records"
+            "hive-records"
           ]
         }
       }
@@ -92,7 +90,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 256,
-            "pattern": "^(?!/)(?![A-Za-z]:\\\\\\\\)(?!.*://).+$"
+            "pattern": "^hive-record:[A-Za-z0-9._:-]{1,128}$"
           },
           "content_sha256": {
             "type": "string",
@@ -101,7 +99,8 @@
           "created_at": {
             "type": "string",
             "format": "date-time",
-            "maxLength": 40
+            "maxLength": 40,
+            "pattern": "^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}(?:\\\\.\\\\d+)?(?:Z|[+-]\\\\d{2}:\\\\d{2})$"
           },
           "content": {
             "type": "string",
