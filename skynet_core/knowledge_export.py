@@ -31,7 +31,8 @@ def _utc_now() -> str:
 
 
 def _timestamp(value: Any, field: str) -> str:
-    if not isinstance(value, str) or not value or len(value) > 40:
+    if (not isinstance(value, str) or len(value) > 40
+            or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})", value)):
         raise ValueError(f"{field} must be an RFC 3339 timestamp")
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
