@@ -87,6 +87,20 @@ class KnowledgeExportTests(unittest.TestCase):
         self.assertEqual(self.destination.get_source("keep")["content"], "do not replace")
 
 
+    def test_export_does_not_disclose_local_source_ids_or_paths(self):
+        private_id = "/storage/emulated/0/Documents/private-notes.pdf"
+        self.source.add_document(private_id, "Private notes", "Selected content")
+        envelope = create_hive_export(
+            self.source, [private_id], self.device_id, consent_confirmed=True
+        )
+        serialized = json.dumps(envelope)
+        self.assertNotIn(private_id, serialized)
+        self.assertNotIn("/storage/emulated/0", serialized)
+        record = envelope["records"][0]
+        self.assertRegex(record["record_id"], r"^hive-[a-f0-9]{32}$")
+        self.assertRegex(record["source_ref"], r"^hive-record:[a-f0-9]{32}$")
+        self.assertEqual(validate_envelope(envelope), envelope)
+
     def test_rejects_path_like_source_references(self):
         for unsafe in ("../private.txt", "hive-record:../private", "hive-record:C:\\private", "https://example.test/x"):
             envelope = copy.deepcopy(self.envelope())

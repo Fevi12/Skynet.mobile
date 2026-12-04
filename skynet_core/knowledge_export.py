@@ -137,11 +137,15 @@ def create_hive_export(hive: Any, source_ids: list[str], device_id: str,
         if source is None:
             raise ValueError(f"selected source not found: {source_id}")
         content = source["content"]
+        # Never serialize a local source ID: callers may have used an absolute
+        # path or another identifying value as that ID. Use a stable opaque
+        # digest for both the portable record ID and provenance reference.
+        opaque_id = hashlib.sha256(source["source_id"].encode("utf-8")).hexdigest()[:32]
         records.append({
-            "record_id": source["source_id"],
+            "record_id": "hive-" + opaque_id,
             "title": source["title"],
             "source_type": source["source_type"][:MAX_SOURCE_TYPE_CHARS],
-            "source_ref": "hive-record:" + source["source_id"],
+            "source_ref": "hive-record:" + opaque_id,
             "content_sha256": _sha256(content),
             "created_at": _timestamp(source["observed_at"], "source.observed_at"),
             "content": content,

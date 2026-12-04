@@ -11,6 +11,18 @@ from skynet_core.hive import HiveKnowledgeBase
 from skynet_core.knowledge_export import create_hive_export, import_hive_export, validate_envelope
 
 
+def _load_envelope(path: str, parser: argparse.ArgumentParser) -> dict:
+    try:
+        envelope_path = Path(path).expanduser()
+        raw = envelope_path.read_bytes()
+        if len(raw) > 1024 * 1024:
+            parser.error("envelope exceeds 1 MiB")
+        return validate_envelope(json.loads(raw.decode("utf-8")))
+    except (OSError, UnicodeError, ValueError, TypeError):
+        parser.error("envelope could not be read or failed validation")
+    raise AssertionError("argparse.error must exit")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", default=str(Path.home() / ".skynet_private" / "hive_knowledge.db"),
@@ -44,6 +56,21 @@ def run(argv: list[str] | None = None) -> int:
         parser.error("export requires --confirm-export after reviewing the selected records")
     if args.command == "import-envelope" and not args.confirm_import:
         parser.error("import requires --confirm-import after reviewing the envelope")
+
+    envelope = None
+    if args.command in {"inspect-envelope", "import-envelope"}:
+        envelope = _load_envelope(args.envelope, parser)
+        summary = {
+            "export_id": envelope["export_id"],
+            "source_system": envelope["source"]["system"],
+            "source_device_id": envelope["source"]["device_id"],
+            "record_count": len(envelope["records"]),
+            "scope": envelope["consent"]["scope"],
+            "content_included": True,
+        }
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        if args.command == "inspect-envelope":
+            return 0
 
     db_path = Path(args.db).expanduser()
     if not db_path.is_file():
@@ -114,27 +141,11 @@ def run(argv: list[str] | None = None) -> int:
                     pass
                 raise
             print(json.dumps({"status": "exported", "records": len(envelope["records"]),
-                              "export_id": envelope["export_id"], "destination": str(destination)},
+                              "export_id": envelope["export_id"]},
                              ensure_ascii=False))
             return 0
 
-        if args.command in {"inspect-envelope", "import-envelope"}:
-            path = Path(args.envelope).expanduser()
-            raw = path.read_bytes()
-            if len(raw) > 1024 * 1024:
-                parser.error("envelope exceeds 1 MiB")
-            envelope = validate_envelope(json.loads(raw.decode("utf-8")))
-            summary = {
-                "export_id": envelope["export_id"],
-                "source_system": envelope["source"]["system"],
-                "source_device_id": envelope["source"]["device_id"],
-                "record_count": len(envelope["records"]),
-                "scope": envelope["consent"]["scope"],
-                "content_included": True,
-            }
-            print(json.dumps(summary, ensure_ascii=False, indent=2))
-            if args.command == "inspect-envelope":
-                return 0
+        if args.command == "import-envelope":
             result = import_hive_export(hive, envelope, consent_confirmed=True)
             print(json.dumps(result, ensure_ascii=False))
             return 0

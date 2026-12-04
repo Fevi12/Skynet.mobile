@@ -102,13 +102,27 @@ class HiveCliTests(unittest.TestCase):
         path.write_text(json.dumps(envelope), encoding="utf-8")
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            result = run(["--db", str(self.db), "inspect-envelope", str(path)])
+            result = run(["--db", str(Path(self.tmp.name) / "not-created.db"),
+                          "inspect-envelope", str(path)])
         self.assertEqual(result, 0)
         self.assertIn('"record_count": 1', output.getvalue())
         self.assertIn('"content_included": true', output.getvalue())
         self.assertNotIn("Privacy and provenance matter", output.getvalue())
         with HiveKnowledgeBase(self.db) as hive:
             self.assertEqual(len(hive.list_sources()), 1)
+
+    def test_inspect_rejects_malformed_envelope_without_traceback(self):
+        path = Path(self.tmp.name) / "malformed.json"
+        path.write_text("{not-json", encoding="utf-8")
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            with self.assertRaises(SystemExit) as error:
+                run(["--db", str(Path(self.tmp.name) / "missing.db"),
+                     "inspect-envelope", str(path)])
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn("failed validation", stderr.getvalue())
+        self.assertNotIn(str(self.tmp.name), stderr.getvalue())
+        self.assertNotIn("Traceback", stderr.getvalue())
 
     def test_missing_database_returns_actionable_status(self):
         output = io.StringIO()

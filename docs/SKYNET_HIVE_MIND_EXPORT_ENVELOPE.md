@@ -50,3 +50,8 @@ The Python CLI creates a new export file exclusively (it refuses to overwrite an
 ## Review-before-import workflow
 
 Use `python -m skynet_core.hive_cli inspect-envelope <file>` to validate an envelope and preview its export ID, source system, device ID, record count, and consent scope without displaying record text or changing the database. Only after reviewing that summary should the user run `import-envelope <file> --confirm-import`. The import command validates the full envelope again before writing any records.
+
+
+## Export privacy and preview behavior
+
+Portable record IDs and source references are opaque SHA-256-derived identifiers. Local HIVE source IDs are never serialized because a caller may have used a private filesystem path as an ID. The `inspect-envelope` command validates and previews an export without requiring a destination HIVE database. Invalid or unreadable files produce a bounded CLI error without printing document content or local paths. The export summary no longer prints the destination path.
