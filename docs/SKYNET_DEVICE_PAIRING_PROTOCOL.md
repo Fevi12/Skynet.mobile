@@ -78,3 +78,8 @@ The feature remains disabled until the protocol has:
 5. successful real-device tests on both target devices.
 
 Until then, `SkynetMeshAgent.start()` must return false, and the UI must state that publication and data exchange are unavailable. God's Eye must label discovery records as unverified and must not display them as online or trusted devices.
+
+
+## Implemented metadata validator (not pairing)
+
+The repository includes `skynet_core.device_identity.validate_device_identity`, a strict runtime validator for the public v1 identity record. It rejects unknown/private fields, malformed UUIDs and fingerprints, naive timestamps, duplicate or malformed capabilities, and unsupported platforms. This is schema-level input validation only: it does not generate or authenticate keys, prove device ownership, open sockets, or enable pairing. Network publication and data exchange remain disabled until the full enablement gate above passes.
