@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "3.3-android-hive-foundation",
+  "release": "3.4-godseye-foundation",
   "published_at": "2026-12-04",
   "source": "SKYNET module registry snapshot",
   "live_device_telemetry": false,
@@ -69,10 +69,16 @@
       "id": "android-hive",
       "name": "Android HIVE Import",
       "status": "foundation"
+    },
+    {
+      "id": "gods-eye",
+      "name": "God's Eye View",
+      "status": "foundation"
     }
   ],
   "notes": [
     "This is a published capability snapshot, not live phone or server telemetry.",
+    "God's Eye currently visualizes synthetic demo events only; no live sensor or device feed is connected.",
     "Foundation and planned modules are not complete capabilities.",
     "Private files, paths, transcripts and user data are never included."
   ]
