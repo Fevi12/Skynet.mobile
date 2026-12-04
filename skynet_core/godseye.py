@@ -125,14 +125,10 @@ class GodsEyeStore:
     def add_event(self, event: GeoEvent) -> None:
         if not isinstance(event, GeoEvent):
             raise TypeError("event must be a validated GeoEvent")
+        # Event IDs are immutable: corrections must arrive as a new event with
+        # their own provenance rather than silently rewriting historical evidence.
         self._db.execute("""
             INSERT INTO geo_events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(event_id) DO UPDATE SET
-                entity_id=excluded.entity_id, event_type=excluded.event_type,
-                geometry_json=excluded.geometry_json, observed_at=excluded.observed_at,
-                ingested_at=excluded.ingested_at, source_id=excluded.source_id,
-                source_type=excluded.source_type, evidence_class=excluded.evidence_class,
-                confidence=excluded.confidence, sensitivity=excluded.sensitivity
         """, (event.event_id, event.entity_id, event.event_type, json.dumps(event.geometry),
               event.observed_at, event.ingested_at, event.source_id, event.source_type,
               event.evidence_class, event.confidence, event.sensitivity))
