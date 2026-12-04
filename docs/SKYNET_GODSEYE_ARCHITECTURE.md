@@ -77,3 +77,8 @@ record. A correction or later observation must use a new event ID and retain
 its own source, observation time, evidence class and confidence. This provides
 basic append-only behavior at the application layer; it is not a tamper-proof
 audit log against someone with direct database write access.
+
+
+## Geometry and input bounds
+
+The local event validator accepts only strict Point and LineString geometry objects. Positions are limited to two or three numeric dimensions; LineStrings are limited to 2–1,000 positions. Event timestamps are bounded, enum values must be strings, and confidence must be a finite number in the 0–1 range. These are ingestion safeguards, not proof that an observation is accurate or that its source is trusted.

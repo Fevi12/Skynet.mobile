@@ -14,6 +14,7 @@ EVENT_TYPES = {"event", "infrastructure", "route", "status"}
 SOURCE_TYPES = {"public_feed", "user_import", "device_opt_in", "demo"}
 EVIDENCE_CLASSES = {"source_text", "measurement", "observation", "assessment", "hypothesis", "unknown"}
 SENSITIVITY_LEVELS = {"public", "private", "restricted"}
+MAX_LINESTRING_POSITIONS = 1000
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 
 
@@ -24,7 +25,7 @@ def _identifier(value: str, field: str) -> str:
 
 
 def _timestamp(value: str, field: str) -> str:
-    if not isinstance(value, str) or not value.strip():
+    if not isinstance(value, str) or not value.strip() or len(value) > 40:
         raise ValueError(f"{field} must be an ISO-8601 timestamp")
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -36,8 +37,8 @@ def _timestamp(value: str, field: str) -> str:
 
 
 def _position(value: Any) -> list[float]:
-    if not isinstance(value, (list, tuple)) or len(value) < 2:
-        raise ValueError("Each GeoJSON position must contain longitude and latitude")
+    if not isinstance(value, (list, tuple)) or len(value) not in {2, 3}:
+        raise ValueError("Each GeoJSON position must contain 2D or 3D coordinates")
     lon, lat = value[0], value[1]
     if isinstance(lon, bool) or isinstance(lat, bool) or not isinstance(lon, (int, float)) or not isinstance(lat, (int, float)):
         raise ValueError("GeoJSON coordinates must be numeric")
@@ -47,14 +48,16 @@ def _position(value: Any) -> list[float]:
 
 
 def _geometry(value: Any) -> dict[str, Any]:
-    if not isinstance(value, dict) or value.get("type") not in {"Point", "LineString"}:
-        raise ValueError("geometry must be a GeoJSON Point or LineString")
+    if (not isinstance(value, dict) or set(value) != {"type", "coordinates"}
+            or not isinstance(value.get("type"), str)
+            or value["type"] not in {"Point", "LineString"}):
+        raise ValueError("geometry must be a strict GeoJSON Point or LineString")
     coords = value.get("coordinates")
     if value["type"] == "Point":
         clean = _position(coords)
     else:
-        if not isinstance(coords, (list, tuple)) or len(coords) < 2:
-            raise ValueError("A GeoJSON LineString needs at least two positions")
+        if not isinstance(coords, (list, tuple)) or not 2 <= len(coords) <= MAX_LINESTRING_POSITIONS:
+            raise ValueError("A GeoJSON LineString needs 2 to 1000 positions")
         clean = [_position(point) for point in coords]
     return {"type": value["type"], "coordinates": clean}
 
@@ -78,20 +81,23 @@ class GeoEvent:
     def __post_init__(self) -> None:
         for field in ("event_id", "entity_id", "source_id"):
             object.__setattr__(self, field, _identifier(getattr(self, field), field))
-        if self.event_type not in EVENT_TYPES:
+        if not isinstance(self.event_type, str) or self.event_type not in EVENT_TYPES:
             raise ValueError(f"event_type must be one of: {sorted(EVENT_TYPES)}")
-        if self.source_type not in SOURCE_TYPES:
+        if not isinstance(self.source_type, str) or self.source_type not in SOURCE_TYPES:
             raise ValueError(f"source_type must be one of: {sorted(SOURCE_TYPES)}")
-        if self.evidence_class not in EVIDENCE_CLASSES:
+        if not isinstance(self.evidence_class, str) or self.evidence_class not in EVIDENCE_CLASSES:
             raise ValueError(f"evidence_class must be one of: {sorted(EVIDENCE_CLASSES)}")
-        if self.sensitivity not in SENSITIVITY_LEVELS:
+        if not isinstance(self.sensitivity, str) or self.sensitivity not in SENSITIVITY_LEVELS:
             raise ValueError(f"sensitivity must be one of: {sorted(SENSITIVITY_LEVELS)}")
         object.__setattr__(self, "observed_at", _timestamp(self.observed_at, "observed_at"))
         ingested = self.ingested_at or datetime.now(timezone.utc).isoformat()
         object.__setattr__(self, "ingested_at", _timestamp(ingested, "ingested_at"))
         object.__setattr__(self, "geometry", _geometry(self.geometry))
         if self.confidence is not None:
-            if isinstance(self.confidence, bool) or not isinstance(self.confidence, (int, float)) or not 0 <= self.confidence <= 1:
+            if (isinstance(self.confidence, bool)
+                    or not isinstance(self.confidence, (int, float))
+                    or not math.isfinite(self.confidence)
+                    or not 0 <= self.confidence <= 1):
                 raise ValueError("confidence must be a number from 0 to 1")
             object.__setattr__(self, "confidence", float(self.confidence))
 

@@ -43,6 +43,26 @@ class GeoEventTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "confidence"):
             self.event(confidence=1.1)
 
+    def test_bounds_geojson_geometry_size_and_dimensions(self):
+        with self.assertRaisesRegex(ValueError, "2D or 3D"):
+            self.event(geometry={"type": "Point", "coordinates": [10, 59, 2, 100]})
+        with self.assertRaisesRegex(ValueError, "2 to 1000"):
+            self.event(geometry={"type": "LineString", "coordinates": [[10, 59]] * 1001})
+        with self.assertRaisesRegex(ValueError, "strict GeoJSON"):
+            self.event(geometry={"type": "Point", "coordinates": [10, 59], "private": "ignored"})
+
+    def test_rejects_non_string_enum_values_and_non_finite_confidence(self):
+        for overrides in (
+            {"event_type": []},
+            {"source_type": []},
+            {"evidence_class": []},
+            {"sensitivity": []},
+            {"confidence": float("nan")},
+            {"confidence": float("inf")},
+        ):
+            with self.subTest(overrides=overrides), self.assertRaises(ValueError):
+                self.event(**overrides)
+
     def test_rejects_unsupported_geometry(self):
         with self.assertRaisesRegex(ValueError, "Point or LineString"):
             self.event(geometry={"type": "Polygon", "coordinates": []})
