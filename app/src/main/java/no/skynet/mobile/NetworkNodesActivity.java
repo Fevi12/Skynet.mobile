@@ -22,7 +22,6 @@ public final class NetworkNodesActivity extends Activity {
     private NsdManager nsd;
     private NsdManager.DiscoveryListener discovery;
     private boolean active;
-    private SkynetMeshAgent localAgent;
     private LinearLayout results;
     private TextView state;
 
@@ -49,20 +48,16 @@ public final class NetworkNodesActivity extends Activity {
         root.setOrientation(1); root.setPadding(dp(16), dp(12), dp(16), dp(16));
         root.setBackgroundColor(0xff050c16);
         root.addView(label("SKYNET • NETWORK NODES", 22));
-        root.addView(label("Oppdag kun SKYNET-agenter som selv annonserer tjenesten på lokalnettet.", 14));
+        root.addView(label("Oppdag frivillige tjenesteannonseringer. Oppdagelse bekrefter ikke identitet eller tillit.", 14));
         state = label("Inaktiv. Ingen nettverksoppdagelse kjører.", 14);
         root.addView(state);
         root.addView(button("Start lokal oppdagelse", this::startDiscovery));
-        root.addView(button("Publiser denne enheten som SKYNET-node", () -> {
-            if (localAgent == null) localAgent = new SkynetMeshAgent(this);
-            state.setText(localAgent.start()
-                ? "SKYNET-node publisert på lokalnettet."
-                : "Kunne ikke starte lokal node.");
+        root.addView(button("Nodepublisering (midlertidig deaktivert)", () -> {
+            state.setText(SkynetMeshAgent.unavailableReason());
         }));
-        root.addView(button("Stopp lokal SKYNET-node", () -> {
-            if (localAgent != null) localAgent.stop();
-            state.setText("Lokal node stoppet.");
-        }));
+        root.addView(button("Status for nodepublisering", () ->
+            state.setText("Ingen lokal nettverkstjeneste kjører.")
+        ));
         root.addView(button("Stopp oppdagelse", this::stopDiscovery));
         root.addView(button("Tilbake", this::finish));
         root.addView(label("FUNNE NODER • LOKAL HISTORIKK", 17));
@@ -138,7 +133,6 @@ public final class NetworkNodesActivity extends Activity {
 
     @Override protected void onDestroy() {
         stopDiscovery();
-        if (localAgent != null) localAgent.stop();
         super.onDestroy();
     }
 }
