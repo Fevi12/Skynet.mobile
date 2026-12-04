@@ -80,6 +80,24 @@ class HiveKnowledgeBaseTests(unittest.TestCase):
             "2026-12-04T10:00:00Z",
         )
 
+    def test_rejects_non_rfc3339_timestamp_forms(self):
+        for value in ("2026-12-04 10:00:00+00:00", "20261204T100000Z",
+                      "2026-12-04T10:00:00.1234567Z"):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "RFC 3339"):
+                self.hive.add_document("dated", "Dated source", "text", observed_at=value)
+
+    def test_verify_rejects_non_finite_json_metadata(self):
+        import sqlite3
+        self.hive.add_document("nan-row", "NaN row", "text")
+        with sqlite3.connect(self.db) as connection:
+            connection.execute(
+                "UPDATE hive_sources SET metadata_json = ? WHERE source_id = ?",
+                ('{"score":NaN}', "nan-row"),
+            )
+        result = self.hive.verify()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("record_invariant", result["issues"])
+
     def test_rejects_timezone_naive_timestamp(self):
         with self.assertRaisesRegex(ValueError, "timezone"):
             self.hive.add_document("dated", "Dated source", "text",

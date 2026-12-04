@@ -25,6 +25,14 @@ MAX_SOURCE_TYPE_CHARS = 48
 MAX_TIMESTAMP_CHARS = 40
 MAX_QUERY_CHARS = 4096
 MAX_QUERY_TERMS = 64
+_RFC3339 = re.compile(
+    r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+    r"([.][0-9]{1,6})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$"
+)
+
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"non-finite JSON constant: {value}")
 
 
 def _tokens(value: str) -> list[str]:
@@ -94,8 +102,9 @@ class HiveKnowledgeBase:
         if len(content.encode("utf-8")) > MAX_SOURCE_CONTENT_BYTES:
             raise ValueError("content exceeds 10 MiB UTF-8")
         timestamp = observed_at or datetime.now(timezone.utc).isoformat()
-        if not isinstance(timestamp, str) or not timestamp.strip() or len(timestamp) > MAX_TIMESTAMP_CHARS:
-            raise ValueError("observed_at must be a bounded timezone-aware ISO date/time")
+        if (not isinstance(timestamp, str) or len(timestamp) > MAX_TIMESTAMP_CHARS
+                or not _RFC3339.fullmatch(timestamp)):
+            raise ValueError("observed_at must be a bounded RFC 3339 timestamp")
         try:
             parsed_timestamp = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
         except ValueError as exc:
@@ -177,10 +186,12 @@ class HiveKnowledgeBase:
                         raise ValueError
                     if len(row["content"].encode("utf-8")) > MAX_SOURCE_CONTENT_BYTES:
                         raise ValueError
+                    if not _RFC3339.fullmatch(row["observed_at"]):
+                        raise ValueError
                     timestamp = datetime.fromisoformat(row["observed_at"].replace("Z", "+00:00"))
                     if timestamp.tzinfo is None or timestamp.utcoffset() is None:
                         raise ValueError
-                    metadata = json.loads(row["metadata_json"])
+                    metadata = json.loads(row["metadata_json"], parse_constant=_reject_json_constant)
                     if not isinstance(metadata, dict) or len(row["metadata_json"].encode("utf-8")) > MAX_METADATA_BYTES:
                         raise ValueError
                 except (AttributeError, TypeError, ValueError, UnicodeError, json.JSONDecodeError):

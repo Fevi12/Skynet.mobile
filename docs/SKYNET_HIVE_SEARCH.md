@@ -28,7 +28,8 @@ private because it can contain excerpts from personal documents.
 - Intentional re-indexing requires the explicit `replace_existing=True` API flag.
 - Source content is limited to 10 MiB UTF-8; metadata is limited to 64 KiB.
 - IDs, titles and source types have bounded lengths; metadata must be finite JSON.
-- Observation timestamps must include a timezone and are normalized to UTC.
+- Observation timestamps must be strict bounded RFC 3339 values with a timezone and are normalized to UTC.
+- Integrity verification rejects non-finite JSON constants and non-RFC 3339 legacy timestamps.
 - Search accepts text queries up to 4096 characters and 64 unique terms; result limits remain bounded to 100.
 - These controls protect new writes and API calls; they do not retroactively repair or validate legacy database rows.
 
