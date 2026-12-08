@@ -17,13 +17,7 @@ POLICY_PATH = ROOT / "docs" / "SKYNET_PRIVATE_MESH_POLICY.json"
 
 def default_database() -> Path:
     base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")).expanduser()
-    directory = base / "skynet"
-    directory.mkdir(parents=True, exist_ok=True, mode=0o700)
-    try:
-        directory.chmod(0o700)
-    except OSError:
-        pass
-    return directory / "adaptive.sqlite3"
+    return base / "skynet" / "adaptive.sqlite3"
 
 
 def _emit(value: object) -> None:
@@ -97,6 +91,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     db_path = args.db.expanduser()
     db_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     policy = AdaptivePolicy(str(db_path))
+    try:
+        db_path.chmod(0o600)
+    except OSError:
+        pass
     try:
         if args.action == "status":
             _emit(policy.status())
