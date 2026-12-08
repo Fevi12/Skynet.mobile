@@ -144,7 +144,7 @@
       "id": "sync-contract",
       "name": "Unified Sync Contract",
       "status": "foundation",
-      "scope": "Versioned consent-bound envelope validation, bounded records, stable fingerprints and conflict classification; no authentication or network transport"
+      "scope": "Versioned consent-bound envelope validation, durable local outbox/inbox journal, bounded retries, stable fingerprints and conflict classification; no authentication, domain-store application or network transport"
     }
   ]
 }
