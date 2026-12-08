@@ -67,7 +67,7 @@ nonce replay protection, plus the existing SQLite `SyncJournal` inbox/outbox, re
 
 **Status boundary:** this is not yet live device-to-device synchronization.
 HMAC authenticates messages but does not encrypt them. Secure platform key
-stores, explicit peer enrollment, deployment certificates, signed acknowledgements and
+stores, explicit peer enrollment, deployment certificates and
 the transactional HIVE/MIND adapter remain required before enabling sync
 between phones or computers. No secrets or private memory records are stored
 in the repository.
