@@ -1,9 +1,10 @@
 # SKYNET OS — independent mobile distribution
 
-**Product decision:** Build SKYNET OS as its own AOSP-derived mobile distribution, not as a new kernel written from scratch and not merely as an Android launcher.
+**Product decision:** Build **SKYNET OS** as its own AOSP-derived mobile distribution, not as a new kernel written from scratch and not merely as an Android launcher.
 **Engineering baseline:** Android Open Source Project (AOSP), with LineageOS device integration as the initial reference.
-**Target device candidate:** OnePlus Nord 4, model CPH2663, codename `avalon`.
-**Status:** architecture and target-device selection documented; no image has been built or flashed.
+**Product name:** SKYNET OS only. Never use a device codename as the OS, product or release name.
+**Hardware reference:** the currently evaluated OnePlus Nord 4 (model CPH2663). The upstream device codename may appear only in device-specific build paths and compatibility notes; it is not a product identity.
+**Status:** architecture and hardware research documented; no production image has been built, boot-tested or flashed.
 
 ## Product definition
 
@@ -41,13 +42,17 @@ LineageOS is the initial device-support and build reference, not a claim that SK
 6. **Upstream first:** security fixes and device support should track maintainable upstream projects.
 7. **Honest status:** planned, prototype, built, boot-tested and release-ready are separate states.
 
-## First target: OnePlus Nord 4
+## Hardware evaluation
 
-The current candidate is the OnePlus Nord 4 CPH2663 (`avalon`). The LineageOS device definition lists CPH2661 and CPH2663 under the `avalon` codename, an ARM64 Qualcomm platform and a device-specific kernel and firmware stack. This makes it a much more concrete starting point than an unsupported generic phone.
+The OnePlus Nord 4 CPH2663 is a candidate development device, not the name or identity of SKYNET OS. Device support, firmware availability, bootloader policy and exact regional variant must be re-verified against current official instructions before any build or installation attempt.
 
 This is a development target only. Before any installation, confirm the exact retail model, region, firmware build, bootloader state and the current official device instructions. Bootloader unlocking can erase user data. Do not unlock, wipe, flash or relock the user's daily-use phone as part of repository development.
 
-See [the device-specific gate](SKYNET_OS_DEVICE_AVALON.md).
+See the device-specific acceptance checklist. Its codename, where present, is strictly an upstream technical identifier.
+
+## Research integration
+
+See [SKYNET Research Catalogue](SKYNET_RESEARCH_CATALOGUE.md) for the GitHub survey of intelligence/OSINT systems, safe military-domain software patterns, psychology/wellbeing apps and mobile operating systems. The catalogue is research only; no third-party code is copied or automatically trusted.
 
 ## Repository layout to grow into
 
@@ -56,7 +61,7 @@ os/
   README.md                  # build entry point and safety contract
   manifests/                 # pinned upstream manifests and revisions
   product/                   # SKYNET product makefiles and overlays
-  device/avalon/             # device-specific integration notes and patches
+  device/                    # device-specific integration notes and patches
   overlays/                  # SKYNET defaults and resource overlays
   security/                  # SELinux, permissions, hardening and threat model
   ota/                       # signed metadata, release and rollback tooling
