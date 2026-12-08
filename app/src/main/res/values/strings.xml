@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gods_eye_title">GOD'S EYE VIEW // SKYNET 3.8</string>
+    <string name="gods_eye_subtitle">LOCAL DEVICE STATUS • MANUAL REFRESH</string>
+    <string name="gods_eye_refresh">Oppdater nettverksdata</string>
+    <string name="gods_eye_open_nodes">Åpne Network Nodes</string>
+    <string name="gods_eye_back">Tilbake</string>
+    <string name="gods_eye_info">APP STATUS: RUNNING\n\nNettverk: %1$s\nLokal IP: %2$s\nLagrede nodeoppføringer: %3$s\nLedig intern lagring: %4$s\n\nKilder: Android nettverksstatus, lokalt noderegister og intern lagring.\nKun faktiske lokale målinger vises.\n\n%5$s</string>
+
+    <string name="hive_title">SKYNET HIVE // ANDROID</string>
+    <string name="hive_note">Importer PDF, TXT eller Markdown til lokal HIVE. Maks 50 filer, 40 MB per fil og 2500 PDF-sider. Du kan også spørre den private Termux HIVE-serveren på samme telefon. Skannede PDF-er uten tekstlag krever OCR.</string>
+    <string name="hive_server_label">PRIVAT HIVE-SERVER // SAMME TELEFON</string>
+    <string name="hive_server_url">http://localhost:8766</string>
+    <string name="hive_server_url_hint">http://localhost:8766 eller HTTPS-adresse</string>
+    <string name="hive_server_token_hint">Lim inn privat HIVE-token</string>
+    <string name="hive_server_ask">Spør den private HIVE-serveren</string>
+    <string name="hive_local_label">LOKAL HIVE // OFFLINE DOKUMENTER</string>
+    <string name="hive_import_button">Importer PDF / tekstfiler</string>
+    <string name="hive_search_hint">Søk i HIVE …</string>
+    <string name="hive_search_button">Søk i kildene</string>
+    <string name="hive_back">Tilbake</string>
+    <string name="hive_question_required">Skriv et spørsmål først.</string>
+    <string name="hive_token_required">Lim inn HIVE-tokenet fra Termux først.</string>
+    <string name="hive_url_invalid">Bruk http://localhost:8766 på samme telefon, eller en HTTPS-adresse.</string>
+    <string name="hive_connecting">Kontakter privat HIVE-server …</string>
+    <string name="hive_server_answer_status">Svar fra privat Termux HIVE · kildehenvisninger inkludert</string>
+    <string name="hive_server_fetch_failed">Kunne ikke hente svar fra privat HIVE: %1$s</string>
+    <string name="hive_server_check_status">Kontroller at Termux HIVE kjører og at tokenet er riktig.</string>
+    <string name="hive_import_result">Importert: %1$d · hoppet over: %2$d · lokale kilder totalt: %3$d</string>
+    <string name="hive_local_count">Lokale HIVE-kilder: %1$d · lagres kun i SKYNET-appen</string>
+    <string name="hive_search_term_required">Skriv et søkeord.</string>
+    <string name="hive_no_matches">Ingen kildelinjer samsvarte.</string>
+    <string name="hive_search_result">Søket ga %1$d linjetreff · kildehenvisning beholdt</string>
+
+    <string name="audit_log_toggle">Lokal hendelseslogg</string>
+    <string name="distributed_memory_cleared">Lokal hukommelse er tømt.</string>
+    <string name="distributed_output_append">%1$s\n\n%2$s</string>
+
+    <string name="network_no_service">Ingen lokal nettverkstjeneste kjører.</string>
+    <string name="network_discovery_active">Oppdagelse aktiv: %1$s</string>
+    <string name="network_service_lost">En annonsert node forsvant. Historikken beholdes.</string>
+    <string name="network_discovery_stopped">Oppdagelse stoppet. Historikken er lagret lokalt.</string>
+    <string name="network_start_error">Startfeil: %1$d</string>
+    <string name="network_stop_error">Stoppfeil: %1$d</string>
+    <string name="network_discovery_unavailable">Oppdagelse utilgjengelig: %1$s</string>
+
+    <string name="core_event_line">%1$s %2$s [%3$s] %4$s\n%5$s</string>
+    <string name="core_no_tool">Ingen</string>
+    <string name="core_yes">JA</string>
+    <string name="core_no">NEI</string>
+    <string name="core_result">INTENSJON: %1$s\nVERKTØY: %2$s\nUTFØRT: %3$s\n\n%4$s</string>
+</resources>
