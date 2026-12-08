@@ -93,8 +93,10 @@ def validate_sync_envelope(value: Any) -> dict[str, Any]:
     if value["consent"] is not True:
         raise ValueError("explicit user consent is required")
     scopes = value["scopes"]
-    if not isinstance(scopes, list) or len(scopes) > 3 or len(set(scopes)) != len(scopes):
-        raise ValueError("scopes must be a unique bounded list")
+    if (not isinstance(scopes, list) or len(scopes) > 3
+            or any(not isinstance(scope, str) for scope in scopes)
+            or len(set(scopes)) != len(scopes)):
+        raise ValueError("scopes must be a unique bounded list of strings")
     if any(scope not in {"hive.records", "mind.records", "status.read"} for scope in scopes):
         raise ValueError("unknown sync scope")
     records = value["records"]
