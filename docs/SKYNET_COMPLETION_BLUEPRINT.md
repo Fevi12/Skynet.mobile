@@ -52,7 +52,8 @@ Known boundaries that must remain visible:
 
 - [ ] Add reproducible dependency and toolchain checks.
 - [ ] Add dependency vulnerability and secret scanning to CI.
-- [x] Add blocking Android lint to both APK CI workflows and upload the diagnostic report.\n- [ ] Resolve the remaining 63 lint warnings, including UI string resources and dependency/toolchain review.
+- [x] Add blocking Android lint to both APK CI workflows and upload the diagnostic report.
+- [ ] Resolve the remaining 63 lint warnings, including UI string resources and dependency/toolchain review.
 - [ ] Add release version/tag consistency checks.
 - [ ] Establish production signing using a user-controlled secret or signing process; never store keystores in the repository.
 - [ ] Document install, upgrade, backup, restore, and rollback.
