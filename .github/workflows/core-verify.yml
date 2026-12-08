@@ -41,7 +41,7 @@ jobs:
           import subprocess
           from pathlib import Path
 
-          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\\0")
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(bytes([0]))
           forbidden_suffixes = {
               ".pyc", ".pyo", ".db", ".sqlite", ".sqlite3",
               ".jks", ".keystore", ".p12", ".pfx", ".pem", ".key", ".apk",
@@ -57,18 +57,29 @@ jobs:
               elif name.endswith(("-wal", "-shm")):
                   bad.append(path.as_posix())
           if bad:
-              raise SystemExit("Forbidden generated/private files tracked:\\n" + "\\n".join(bad))
+              raise SystemExit("Forbidden generated/private files tracked:" + chr(10) + chr(10).join(bad))
           print("Repository artifact hygiene: OK")
           PY
       - name: Validate README local documentation links
         run: |
           set -euo pipefail
           python - <<'PY'
-          import re
           from pathlib import Path
 
           readme = Path("README.md").read_text(encoding="utf-8")
-          links = re.findall(r"\\]\\(([^)]+)\\)", readme)
+          links = []
+          for line in readme.splitlines():
+              offset = 0
+              while True:
+                  start = line.find("](", offset)
+                  if start < 0:
+                      break
+                  end = line.find(")", start + 2)
+                  if end < 0:
+                      break
+                  links.append(line[start + 2:end])
+                  offset = end + 1
+
           checked = 0
           missing = []
           for raw_link in links:
@@ -82,7 +93,7 @@ jobs:
               if not Path(target).exists():
                   missing.append(link)
           if missing:
-              raise SystemExit("Broken local README links:\\n" + "\\n".join(missing))
+              raise SystemExit("Broken local README links:" + chr(10) + chr(10).join(missing))
           print(f"README local links: OK ({checked} local links checked)")
           PY
       - name: Validate module registry and run tests
