@@ -21,10 +21,10 @@ from typing import Any
 
 from skynet_core.hive import HiveKnowledgeBase
 
-MAX_BODY = 20 * 1024 * 1024
-MAX_PDF_BYTES = 15 * 1024 * 1024
-MAX_PDF_PAGES = 500
-MAX_TEXT_CHARS = 10 * 1024 * 1024
+MAX_BODY = 55 * 1024 * 1024
+MAX_PDF_BYTES = 40 * 1024 * 1024
+MAX_PDF_PAGES = 2500
+MAX_TEXT_CHARS = 50 * 1024 * 1024
 
 
 def _json_bytes(value: Any) -> bytes:
