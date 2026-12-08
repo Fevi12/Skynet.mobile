@@ -75,6 +75,11 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
         with self.assertRaises(EnvelopeError):
             self.engine.receive(self.envelope(), "phone-b", {"phone-a"}, now=1_800_000_061)
 
+    def test_message_is_expired_at_exact_expiry_boundary(self):
+        env = self.envelope()
+        with self.assertRaises(EnvelopeError):
+            self.engine.receive(env, "phone-b", {"phone-a"}, now=env["expires_at"])
+
     def test_reused_sender_nonce_is_rejected_even_with_new_message_id(self):
         original = self.envelope()
         replay = copy.deepcopy(original)
