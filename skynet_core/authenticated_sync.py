@@ -16,6 +16,8 @@ import uuid
 from dataclasses import dataclass
 from typing import Any, Callable, Iterable, Mapping
 
+from .sync_contract import validate_sync_envelope
+
 PROTOCOL_VERSION = 1
 MAX_ENVELOPE_BYTES = 256 * 1024
 MAX_TTL_SECONDS = 24 * 60 * 60
@@ -137,6 +139,10 @@ class AuthenticatedSyncEngine:
             raise EnvelopeError("sender, recipient and key_id are required")
         if not isinstance(payload, Mapping):
             raise EnvelopeError("payload must be an object")
+        try:
+            validated_payload = validate_sync_envelope(dict(payload))
+        except (TypeError, ValueError) as exc:
+            raise EnvelopeError("payload fails the consent-bound SKYNET sync contract") from exc
         if not isinstance(ttl_seconds, int) or isinstance(ttl_seconds, bool):
             raise EnvelopeError("ttl_seconds must be an integer")
         if ttl_seconds < 1 or ttl_seconds > MAX_TTL_SECONDS:
@@ -152,7 +158,7 @@ class AuthenticatedSyncEngine:
             "issued_at": issued,
             "expires_at": issued + ttl_seconds,
             "nonce": secrets.token_urlsafe(24),
-            "payload": dict(payload),
+            "payload": validated_payload,
         }
         try:
             unsigned_bytes = _canonical(envelope)
@@ -248,6 +254,10 @@ class AuthenticatedSyncEngine:
         payload = envelope["payload"]
         if not isinstance(payload, Mapping):
             raise EnvelopeError("payload must be an object")
+        try:
+            payload = validate_sync_envelope(dict(payload))
+        except (TypeError, ValueError) as exc:
+            raise EnvelopeError("payload fails the consent-bound SKYNET sync contract") from exc
         signature = envelope["signature"]
         if not isinstance(signature, str) or len(signature) != 64:
             raise AuthenticationError("invalid signature format")
