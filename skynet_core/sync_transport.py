@@ -42,8 +42,10 @@ def _https_url(value: str) -> str:
         or parsed.username is not None
         or parsed.password is not None
         or parsed.fragment
+        or parsed.query
+        or parsed.path != SYNC_PATH
     ):
-        raise TransportError("only credential-free HTTPS endpoints are accepted")
+        raise TransportError("endpoint must be a credential-free HTTPS /v1/sync URL")
     try:
         port = parsed.port
     except ValueError as exc:
@@ -99,6 +101,8 @@ class SyncHTTPSClient:
                 status = getattr(response, "status", None)
                 if status != 200:
                     raise TransportError("peer returned an unexpected HTTP status")
+                if response.headers.get_content_type() != "application/json":
+                    raise TransportError("peer response is not application/json")
                 raw = response.read(MAX_ACK_BYTES + 1)
         except urllib.error.HTTPError as exc:
             if exc.code in (301, 302, 303, 307, 308):
@@ -126,8 +130,12 @@ class SyncHTTPSClient:
         """Send one queued envelope; only a valid signed receipt clears its outbox."""
         message_id = envelope.get("message_id")
         sync_id = envelope.get("payload", {}).get("sync_id")
-        if not isinstance(message_id, str) or not isinstance(sync_id, str):
-            raise TransportError("outbound message identifiers are missing")
+        if (
+            not isinstance(message_id, str) or not isinstance(sync_id, str)
+            or envelope.get("sender") != local_peer_id
+            or not isinstance(envelope.get("recipient"), str)
+        ):
+            raise TransportError("outbound message identity does not match this device")
         try:
             acknowledgement = self._post(endpoint, envelope)
             if not engine.mark_sent(
