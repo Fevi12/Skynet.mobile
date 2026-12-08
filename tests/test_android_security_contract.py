@@ -13,8 +13,16 @@ class AndroidSecurityContractTests(unittest.TestCase):
 
     def test_android_version_is_the_published_baseline(self):
         gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
-        self.assertIn("versionCode 8", gradle)
-        self.assertIn("versionName '3.5'", gradle)
+        self.assertIn("versionCode 9", gradle)
+        self.assertIn("versionName '3.6'", gradle)
+
+    def test_android_hive_has_pdf_extraction_and_page_provenance(self):
+        gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
+        source = (ROOT / "app/src/main/java/no/skynet/mobile/HiveActivity.java").read_text(encoding="utf-8")
+        self.assertIn("pdfbox-android", gradle)
+        self.assertIn("PDFTextStripper", source)
+        self.assertIn('" · side " + page', source)
+        self.assertIn("MAX_PDF_PAGES", source)
 
     def test_mesh_publication_is_disabled_until_authenticated_pairing(self):
         source = (ROOT / "app/src/main/java/no/skynet/mobile/SkynetMeshAgent.java").read_text(encoding="utf-8")

@@ -1,0 +1,60 @@
+# SKYNET private HIVE API (Termux)
+
+This service exposes the existing HIVE SQLite knowledge base to paired clients.
+It does not expose the database file itself.
+
+## Install on the designated Termux server
+
+From the SKYNET repository root:
+
+\`\`\`sh
+python -m pip install --upgrade pip
+python -m pip install pypdf
+python -m skynet_core.hive_server --init-token
+\`\`\`
+
+The token is generated once under \`~/.skynet_private/hive_api.token\` with owner-only permissions. Do not paste it into GitHub, a chat, a website, or a public issue.
+
+## Start locally (safe default)
+
+\`\`\`sh
+python -m skynet_core.hive_server
+\`\`\`
+
+The API binds to 127.0.0.1:8766 by default. Endpoints:
+- \`GET /health\`
+- \`POST /api/ask\` JSON: \`{"question":"..." }\`
+- \`POST /api/import-pdf\` JSON: \`{"filename":"manual.pdf","pdf_base64":"..." }\`
+- \`POST /api/sources\`
+
+All POST routes require \`Authorization: Bearer <token>\`. Requests are bounded. PDF import stores extracted page text and SHA-256 provenance in the existing HIVE SQLite database. Duplicate pages are skipped. Scanned/image-only and encrypted PDFs are reported, not silently treated as indexed.
+
+## LAN mode
+
+LAN access is deliberately disabled unless TLS certificate and private key are supplied. Never expose the API with plain HTTP over Wi-Fi. Use a certificate trusted by every paired client, a firewall restricted to the private subnet, and a strong private token. Supply exact website origins with repeated \`--allow-origin https://...\`; no wildcard origins are accepted.
+
+Example (only after a trusted certificate is provisioned):
+
+\`\`\`sh
+python -m skynet_core.hive_server --host 0.0.0.0 --tls-cert /path/to/fullchain.pem --tls-key /path/to/private-key.pem --allow-origin https://fevi12.github.io
+\`\`\`
+
+Do not upload private keys or token files to GitHub.
+
+## Important boundaries
+
+- This API retrieves source excerpts. It is not yet a generative LLM and will not invent a prose answer unsupported by source text.
+- The HIVE website now has an optional connection panel. On the same phone as Termux, it can target `http://127.0.0.1:8766`, use the one-time token, import selected PDFs to the Termux database, and query that database. Chrome may ask permission for local-network access. The website still retains a separate browser-local index. The Android app database is also separate until authenticated app pairing is completed.
+- Do not put PDF files, extracted text, SQLite databases, exports, tokens, certificates, or personal device paths in the public repository.
+- The API must be paired with the website and Android client using a secure HTTPS origin and explicit user-provided server address/token.
+
+
+## Bulk import from a PDF folder
+
+After extracting the user's private PDF archive into a local folder, run this from the repository root in Termux:
+
+```sh
+bash tools/import_pdf_folder_termux.sh "$HOME/storage/downloads/SKYNET_PDF_LIBRARY"
+```
+
+The helper creates and verifies a SQLite backup before import, then calls `skynet_core.pdf_import`. Each PDF page becomes a separately searchable HIVE source. Identical documents are naturally deduplicated by content hash; original files are never changed. The importer accepts files up to 40 MiB and 2,500 pages. Scanned/image-only PDFs are skipped with an explicit OCR-required reason.

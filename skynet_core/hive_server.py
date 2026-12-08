@@ -1,0 +1,304 @@
+"""Authenticated private HIVE API for a Termux-hosted SKYNET knowledge base.
+
+Default binding is loopback only. LAN mode is refused unless HTTPS certificate,
+private key, and a high-entropy bearer token are configured.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import hmac
+import io
+import json
+import os
+from pathlib import Path
+import secrets
+import ssl
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
+
+from skynet_core.hive import HiveKnowledgeBase
+
+MAX_BODY = 55 * 1024 * 1024
+MAX_PDF_BYTES = 40 * 1024 * 1024
+MAX_PDF_PAGES = 2500
+MAX_TEXT_CHARS = 50 * 1024 * 1024
+
+
+def _json_bytes(value: Any) -> bytes:
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
+def _read_token(path: Path) -> str:
+    if not path.is_file():
+        raise RuntimeError(f"HIVE token missing: {path}. Run with --init-token first.")
+    if os.name == "posix" and path.stat().st_mode & 0o077:
+        raise RuntimeError("HIVE token permissions are too broad; set chmod 600 on the token file.")
+    token = path.read_text(encoding="utf-8").strip()
+    if len(token) < 40:
+        raise RuntimeError("HIVE token is too short; regenerate it.")
+    return token
+
+
+def initialize_token(path: Path) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        raise FileExistsError(f"Refusing to overwrite existing token: {path}")
+    token = secrets.token_urlsafe(48)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(token + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    return token
+
+
+def extract_pdf_pages(raw: bytes) -> list[tuple[int, str]]:
+    if not raw or len(raw) > MAX_PDF_BYTES or not raw.startswith(b"%PDF-"):
+        raise ValueError("PDF is empty, too large, or has an invalid PDF header.")
+    try:
+        from pypdf import PdfReader
+    except ImportError as exc:
+        raise RuntimeError("PDF support requires pypdf. Install it with: python -m pip install pypdf") from exc
+    try:
+        reader = PdfReader(io.BytesIO(raw), strict=True)
+        if reader.is_encrypted:
+            raise ValueError("Encrypted PDFs are not supported. Export an unlocked copy first.")
+        if len(reader.pages) > MAX_PDF_PAGES:
+            raise ValueError(f"PDF exceeds the {MAX_PDF_PAGES}-page safety limit.")
+        result: list[tuple[int, str]] = []
+        total_chars = 0
+        for number, page in enumerate(reader.pages, 1):
+            text = (page.extract_text() or "").strip()
+            total_chars += len(text)
+            if total_chars > MAX_TEXT_CHARS:
+                raise ValueError("Extracted PDF text exceeds the safety limit.")
+            if text:
+                result.append((number, text))
+        if not result:
+            raise ValueError("No selectable text found. This may be a scanned PDF; OCR is not enabled.")
+        return result
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError("PDF could not be safely parsed.") from exc
+
+
+class HiveHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+    def __init__(self, address, handler, *, token: str, db_path: Path, allowed_origins: set[str]):
+        super().__init__(address, handler)
+        self.token = token
+        self.db_path = db_path
+        self.allowed_origins = allowed_origins
+        self.db_lock = threading.RLock()
+
+
+class Handler(BaseHTTPRequestHandler):
+    server: HiveHTTPServer
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt: str, *args: object) -> None:
+        # Never log query bodies, authorization headers, or document names.
+        super().log_message("HIVE request from %s", self.client_address[0])
+
+    def _send(self, status: int, payload: dict[str, Any], *, cors: bool = True) -> None:
+        body = _json_bytes(payload)
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        origin = self.headers.get("Origin", "")
+        if cors and origin and origin in self.server.allowed_origins:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            if self.headers.get("Access-Control-Request-Private-Network") == "true":
+                self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _authorized(self) -> bool:
+        supplied = self.headers.get("Authorization", "")
+        expected = "Bearer " + self.server.token
+        if not hmac.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8")):
+            self._send(401, {"error": "unauthorized"})
+            return False
+        origin = self.headers.get("Origin", "")
+        if origin and origin not in self.server.allowed_origins:
+            self._send(403, {"error": "origin_not_allowed"})
+            return False
+        return True
+
+    def _body(self) -> dict[str, Any] | None:
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self._send(400, {"error": "invalid_content_length"})
+            return None
+        if length < 1 or length > MAX_BODY:
+            self._send(413, {"error": "request_size_out_of_bounds"})
+            return None
+        if self.headers.get_content_type() != "application/json":
+            self._send(415, {"error": "application_json_required"})
+            return None
+        try:
+            raw = self.rfile.read(length)
+            value = json.loads(raw.decode("utf-8"))
+            if not isinstance(value, dict):
+                raise ValueError
+            return value
+        except (UnicodeError, ValueError, json.JSONDecodeError):
+            self._send(400, {"error": "invalid_json"})
+            return None
+
+    def do_OPTIONS(self) -> None:
+        origin = self.headers.get("Origin", "")
+        if origin not in self.server.allowed_origins:
+            self._send(403, {"error": "origin_not_allowed"})
+            return
+        self._send(204, {}, cors=True)
+
+    def do_GET(self) -> None:
+        if self.path != "/health":
+            self._send(404, {"error": "not_found"})
+            return
+        self._send(200, {"status": "ok", "service": "SKYNET HIVE", "private": True})
+
+    def do_POST(self) -> None:
+        if not self._authorized():
+            return
+        payload = self._body()
+        if payload is None:
+            return
+        try:
+            if self.path == "/api/ask":
+                query = payload.get("question")
+                if not isinstance(query, str) or not query.strip() or len(query) > 4096:
+                    self._send(400, {"error": "question_required_or_too_long"})
+                    return
+                with self.server.db_lock, HiveKnowledgeBase(self.server.db_path) as hive:
+                    hits = hive.search(query, limit=12)
+                if not hits:
+                    self._send(200, {
+                        "answer": "Jeg fant ikke støtte for spørsmålet i den private HIVE-kunnskapsbasen.",
+                        "evidence": [], "grounded": False,
+                    })
+                    return
+                evidence = [{
+                    "title": hit["title"], "source_id": hit["source_id"],
+                    "line": hit["line"], "excerpt": hit["excerpt"],
+                    "score": hit["score"], "evidence_class": hit["evidence_class"],
+                    "metadata": hit["metadata"],
+                } for hit in hits]
+                self._send(200, {
+                    "answer": "Dette er de mest relevante kildeutdragene fra HIVE. Kontroller kildene før du bruker opplysningene som fakta.",
+                    "evidence": evidence, "grounded": True,
+                })
+                return
+            if self.path == "/api/import-pdf":
+                name = payload.get("filename")
+                encoded = payload.get("pdf_base64")
+                if not isinstance(name, str) or not name.strip() or len(name) > 200:
+                    self._send(400, {"error": "filename_required"})
+                    return
+                if not isinstance(encoded, str) or len(encoded) > (MAX_PDF_BYTES * 4 // 3 + 16):
+                    self._send(413, {"error": "pdf_payload_too_large"})
+                    return
+                try:
+                    raw = base64.b64decode(encoded, validate=True)
+                    pages = extract_pdf_pages(raw)
+                except (ValueError, RuntimeError) as exc:
+                    self._send(422, {"error": str(exc)})
+                    return
+                digest = hashlib.sha256(raw).hexdigest()
+                imported = 0
+                with self.server.db_lock, HiveKnowledgeBase(self.server.db_path) as hive:
+                    for page_number, text in pages:
+                        source_id = f"pdf:{digest[:48]}:{page_number}"
+                        if hive.get_source(source_id) is not None:
+                            continue
+                        hive.add_document(
+                            source_id=source_id,
+                            title=name.strip(),
+                            content=text,
+                            source_type="pdf_page",
+                            metadata={"sha256": digest, "page": page_number, "format": "pdf"},
+                        )
+                        imported += 1
+                    total = len(hive.list_sources())
+                self._send(200, {
+                    "status": "indexed", "filename": name.strip(),
+                    "pages_found": len(pages), "pages_added": imported,
+                    "source_count": total, "sha256": digest,
+                })
+                return
+            if self.path == "/api/sources":
+                with self.server.db_lock, HiveKnowledgeBase(self.server.db_path) as hive:
+                    sources = hive.list_sources()
+                self._send(200, {"sources": sources, "count": len(sources)})
+                return
+            self._send(404, {"error": "not_found"})
+        except (OSError, ValueError) as exc:
+            self._send(400, {"error": str(exc)[:240]})
+
+    def version_string(self) -> str:
+        return "SKYNET-HIVE"
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db", type=Path, default=Path.home() / ".skynet_private" / "hive_knowledge.db")
+    parser.add_argument("--token-file", type=Path, default=Path.home() / ".skynet_private" / "hive_api.token")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8766)
+    parser.add_argument("--allow-origin", action="append", default=[])
+    parser.add_argument("--tls-cert", type=Path)
+    parser.add_argument("--tls-key", type=Path)
+    parser.add_argument("--init-token", action="store_true")
+    return parser
+
+
+def run(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.init_token:
+        try:
+            token = initialize_token(args.token_file)
+        except FileExistsError as exc:
+            raise SystemExit(str(exc))
+        print(f"Token created at {args.token_file} (owner-only). Store it securely; it is not shown again.")
+        print(f"Token length: {len(token)} characters.")
+        return 0
+    if not 1 <= args.port <= 65535:
+        raise SystemExit("Port must be between 1 and 65535.")
+    if args.host not in {"127.0.0.1", "::1", "localhost"}:
+        if not (args.tls_cert and args.tls_key and args.tls_cert.is_file() and args.tls_key.is_file()):
+            raise SystemExit("LAN binding requires both --tls-cert and --tls-key. Plain HTTP LAN mode is refused.")
+    token = _read_token(args.token_file)
+    args.db.parent.mkdir(parents=True, exist_ok=True)
+    server = HiveHTTPServer((args.host, args.port), Handler, token=token,
+                             db_path=args.db, allowed_origins=set(args.allow_origin))
+    if args.tls_cert and args.tls_key:
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        context.load_cert_chain(args.tls_cert, args.tls_key)
+        server.socket = context.wrap_socket(server.socket, server_side=True)
+    print(f"SKYNET HIVE listening on {args.host}:{args.port}; TLS={'on' if args.tls_cert else 'off'}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(run())
