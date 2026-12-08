@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "3.8-android-hardening",
+  "release": "3.8-android-hardening-main",
   "published_at": "2026-12-08",
   "source": "SKYNET module registry snapshot",
   "live_device_telemetry": false,
