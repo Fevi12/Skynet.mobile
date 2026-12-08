@@ -28,7 +28,12 @@ class SmartHomeContractTests(unittest.TestCase):
   good=self.intent(entity_id="climate.house",action="set_temperature",parameters={"temperature":20})
   self.assertEqual(validate_action_intent(good,validate_device_catalog([climate]))["decision"],"approval_required")
   with self.assertRaisesRegex(ValueError,"between 5 and 35"): validate_action_intent({**good,"parameters":{"temperature":80}},validate_device_catalog([climate]))
- def test_rejects_action_type_and_extra_parameters(self):\n  with self.assertRaisesRegex(ValueError,"action must be a string"): validate_action_intent(self.intent(action=[]),self.catalog)\n  climate={"schema_version":1,"device_id":str(uuid.uuid4()),"entity_id":"climate.house","domain":"climate","name":"Thermostat","area":"Home","capabilities":["set_temperature"],"safety_class":"ordinary","source":"manual_import"}\n  intent=self.intent(entity_id="climate.house",action="set_temperature",parameters={"temperature":20,"unexpected":True})\n  with self.assertRaisesRegex(ValueError,"only temperature"): validate_action_intent(intent,[climate])\n def test_naive_timestamps_and_extra_fields_rejected(self):
+ def test_rejects_action_type_and_extra_parameters(self):
+  with self.assertRaisesRegex(ValueError,"action must be a string"): validate_action_intent(self.intent(action=[]),self.catalog)
+  climate={"schema_version":1,"device_id":str(uuid.uuid4()),"entity_id":"climate.house","domain":"climate","name":"Thermostat","area":"Home","capabilities":["set_temperature"],"safety_class":"ordinary","source":"manual_import"}
+  intent=self.intent(entity_id="climate.house",action="set_temperature",parameters={"temperature":20,"unexpected":True})
+  with self.assertRaisesRegex(ValueError,"only temperature"): validate_action_intent(intent,[climate])
+ def test_naive_timestamps_and_extra_fields_rejected(self):
   with self.assertRaisesRegex(ValueError,"timezone"): validate_action_intent(self.intent(requested_at="2026-12-08T12:00:00"),self.catalog)
   with self.assertRaisesRegex(ValueError,"fields"): validate_action_intent({**self.intent(),"shell":"true"},self.catalog)
 
