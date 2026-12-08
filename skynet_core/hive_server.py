@@ -167,6 +167,105 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._send(204, {}, cors=True)
 
+    def _community_db(self):
+        import sqlite3
+        path = self.server.db_path.with_name(self.server.db_path.stem + "_community.db")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        db = sqlite3.connect(path, timeout=15)
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA journal_mode=WAL")
+        db.execute("""CREATE TABLE IF NOT EXISTS posts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, author TEXT NOT NULL,
+            body TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+        db.execute("""CREATE TABLE IF NOT EXISTS replies (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, post_id INTEGER NOT NULL,
+            author TEXT NOT NULL, body TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(post_id) REFERENCES posts(id) ON DELETE CASCADE)""")
+        db.execute("""CREATE TABLE IF NOT EXISTS reactions (
+            post_id INTEGER NOT NULL, actor TEXT NOT NULL,
+            PRIMARY KEY(post_id, actor),
+            FOREIGN KEY(post_id) REFERENCES posts(id) ON DELETE CASCADE)""")
+        db.execute("""CREATE TABLE IF NOT EXISTS rooms (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+        db.execute("""CREATE TABLE IF NOT EXISTS messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, room TEXT NOT NULL,
+            author TEXT NOT NULL, body TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+        db.execute("INSERT OR IGNORE INTO rooms(name) VALUES ('Generelt')")
+        return db
+
+    @staticmethod
+    def _clean_text(value, limit):
+        if not isinstance(value, str):
+            return None
+        value = value.strip()
+        return value if value and len(value) <= limit else None
+
+    def _community(self, payload):
+        import sqlite3
+        action = payload.get("action")
+        actor = self._clean_text(payload.get("author", "SKYNET-bruker"), 50) or "SKYNET-bruker"
+        with self._community_db() as db:
+            if action == "feed":
+                rows = db.execute("""SELECT p.id,p.author,p.body,p.created_at,
+                    (SELECT COUNT(*) FROM reactions r WHERE r.post_id=p.id) likes
+                    FROM posts p ORDER BY p.id DESC LIMIT 100""").fetchall()
+                result = []
+                for row in rows:
+                    item = dict(row)
+                    item["replies"] = [dict(r) for r in db.execute(
+                        "SELECT author,body,created_at FROM replies WHERE post_id=? ORDER BY id LIMIT 100",
+                        (row["id"],)).fetchall()]
+                    result.append(item)
+                return {"posts": result}
+            if action == "post":
+                body = self._clean_text(payload.get("body"), 5000)
+                if not body:
+                    return {"error": "post_body_required"}, 400
+                cur = db.execute("INSERT INTO posts(author,body) VALUES (?,?)", (actor, body))
+                return {"status": "created", "id": cur.lastrowid}
+            if action == "reply":
+                post_id, body = payload.get("post_id"), self._clean_text(payload.get("body"), 2000)
+                if not isinstance(post_id, int) or not body:
+                    return {"error": "post_id_and_reply_required"}, 400
+                if not db.execute("SELECT 1 FROM posts WHERE id=?", (post_id,)).fetchone():
+                    return {"error": "post_not_found"}, 404
+                db.execute("INSERT INTO replies(post_id,author,body) VALUES (?,?,?)", (post_id, actor, body))
+                return {"status": "created"}
+            if action == "react":
+                post_id = payload.get("post_id")
+                if not isinstance(post_id, int) or not db.execute("SELECT 1 FROM posts WHERE id=?", (post_id,)).fetchone():
+                    return {"error": "post_not_found"}, 404
+                db.execute("INSERT OR IGNORE INTO reactions(post_id,actor) VALUES (?,?)", (post_id, actor))
+                return {"status": "reacted"}
+            if action == "rooms":
+                return {"rooms": [dict(r) for r in db.execute("SELECT name,created_at FROM rooms ORDER BY name").fetchall()]}
+            if action == "create_room":
+                name = self._clean_text(payload.get("name"), 60)
+                if not name:
+                    return {"error": "room_name_required"}, 400
+                try:
+                    db.execute("INSERT INTO rooms(name) VALUES (?)", (name,))
+                except sqlite3.IntegrityError:
+                    return {"error": "room_exists"}, 409
+                return {"status": "created"}
+            if action == "messages":
+                room = self._clean_text(payload.get("room"), 60) or "Generelt"
+                rows = db.execute("SELECT author,body,created_at FROM messages WHERE room=? ORDER BY id DESC LIMIT 100", (room,)).fetchall()
+                return {"messages": [dict(r) for r in reversed(rows)]}
+            if action == "send_message":
+                room = self._clean_text(payload.get("room"), 60) or "Generelt"
+                body = self._clean_text(payload.get("body"), 4000)
+                if not body:
+                    return {"error": "message_body_required"}, 400
+                if not db.execute("SELECT 1 FROM rooms WHERE name=?", (room,)).fetchone():
+                    return {"error": "room_not_found"}, 404
+                db.execute("INSERT INTO messages(room,author,body) VALUES (?,?,?)", (room, actor, body))
+                return {"status": "sent"}
+        return {"error": "unknown_community_action"}, 400
+
     def do_GET(self) -> None:
         if self.path != "/health":
             self._send(404, {"error": "not_found"})
@@ -180,7 +279,7 @@ class Handler(BaseHTTPRequestHandler):
         if payload is None:
             return
         try:
-            if self.path == "/api/ask":
+            if self.path == "/api/community":\n                result = self._community(payload)\n                if isinstance(result, tuple):\n                    self._send(result[1], result[0])\n                else:\n                    self._send(200, result)\n                return\n            if self.path == "/api/ask":
                 query = payload.get("question")
                 if not isinstance(query, str) or not query.strip() or len(query) > 4096:
                     self._send(400, {"error": "question_required_or_too_long"})
