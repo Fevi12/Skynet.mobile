@@ -138,7 +138,7 @@ class EvidenceLedger:
         meta = json.dumps(item.metadata, ensure_ascii=False, sort_keys=True, allow_nan=False)
         digest = hashlib.sha256(item.excerpt.encode("utf-8")).hexdigest()
         self.db.execute("""INSERT INTO evidence VALUES
-            (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", (
+            (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", (
             item.evidence_id, item.source_id, item.source_uri, item.title, item.excerpt,
             item.evidence_class, item.observed_at, item.confidence, item.sensitivity,
             meta, digest, "unreviewed", "", utc_now()))
