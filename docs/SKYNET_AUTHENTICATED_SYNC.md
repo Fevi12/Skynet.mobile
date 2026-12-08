@@ -47,53 +47,60 @@ multi-device deployment. The host must provide:
 
 ## Minimal host wiring
 
+Create one engine per device using a private database and a platform-backed
+peer-key resolver. The receiving device runs the TLS server under a supervised
+service manager:
+
 ```python
 from skynet_core.authenticated_sync import AuthenticatedSyncEngine
-from skynet_core.sync_transport import SyncHTTPSClient, create_tls_server
-
-# Implement this using Android Keystore, iOS Keychain, macOS Keychain,
-# Windows DPAPI/Credential Manager, or a protected Linux secret service.
-def resolve_peer_key(peer_id: str, key_id: str) -> bytes:
-    return secure_secret_store.read(peer_id, key_id)
+from skynet_core.sync_transport import create_tls_server
 
 engine = AuthenticatedSyncEngine(
     database_path=private_app_data_path / "sync.sqlite3",
-    key_resolver=resolve_peer_key,
+    key_resolver=secure_secret_store.read_peer_key,
 )
-
-# On receive: authenticate and durably enqueue first.
-result = engine.receive(
-    received_envelope,
+server = create_tls_server(
+    engine, ("0.0.0.0", 8765), server_certificate, server_private_key,
     local_peer_id="this-device",
     allowed_peers={"approved-peer-id"},
+    client_ca_file=trusted_client_ca,  # enables mandatory mutual TLS
 )
-
-# A host can expose the receiver with TLS (and mutual TLS when configured):
-# server = create_tls_server(engine, ("0.0.0.0", 8765), cert, key,
-#                            "this-device", {"approved-peer-id"}, client_ca_file=ca)
-# server.serve_forever()  # run under a supervised service manager
-
-# Send queued messages through verified HTTPS and signed receipts:
-# client = SyncHTTPSClient(ca_file=ca, client_cert=cert, client_key=key)
-# client.deliver_pending(engine, endpoint_for_peer, local_peer_id="this-device")
-
-# Return a signed receipt only after receive() has durably stored the envelope.
-ack = engine.create_acknowledgement(
-    received_envelope,
-    local_peer_id="this-device",
-    allowed_peers={"approved-peer-id"},
-)
-# Send `ack` through the TLS transport. The sender passes the returned ack to
-# mark_sent(message_id, ack, local_peer_id=...).
-
-# Apply only after domain-level validation and idempotent commit:
-engine.apply_pending(apply_validated_hive_mind_record)
+server.serve_forever()
 ```
 
+The sender explicitly queues user-consented records, then delivers them over
+verified HTTPS. The endpoint directory must map each approved peer ID to its
+correct HTTPS endpoint:
+
+```python
+from skynet_core.sync_transport import SyncHTTPSClient
+
+message_id = engine.queue_outbound(
+    sender="this-device",
+    recipient="approved-peer-id",
+    payload=validated_consent_envelope,
+    key_id="peer-key-v1",
+)
+client = SyncHTTPSClient(
+    ca_file=trusted_ca,
+    client_cert=client_certificate,
+    client_key=client_private_key,
+)
+results = client.deliver_pending(
+    engine, endpoint_for_peer, local_peer_id="this-device"
+)
+```
+
+The receiver automatically authenticates and durably stores each message
+before returning its signed acknowledgement. The sender verifies that receipt
+before the existing outbox digest is marked acknowledged. No server starts
+automatically; the host owns certificate issuance/rotation, endpoint discovery,
+firewall policy and service supervision.
+
 The sync payload is validated by `validate_sync_envelope` before it is signed
-and again when received. The example is an integration contract; `secure_secret_store`,
-`private_app_data_path`, certificate issuance/rotation, endpoint discovery and
-the HIVE/MIND handler are intentionally supplied by the platform host.
+and again when received. The example is an integration contract;
+`secure_secret_store`, `private_app_data_path`, certificate issuance/rotation,
+endpoint discovery and the HIVE/MIND domain handler are supplied by the host.
 
 ## Security and delivery semantics
 
