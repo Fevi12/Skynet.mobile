@@ -58,5 +58,12 @@ The repository includes automated checks for the Python module registry and othe
 ## Build
 GitHub Actions builds the SKYNET Android debug APK, verifies its package identity and APK signature, uploads a workflow artifact, and publishes the APK as a GitHub Release. The APK is a debug build for testing, not a production-signed release. Download the [latest APK release](https://github.com/Fevi12/Skynet.mobile/releases/latest/download/SKYNET-debug.apk).
 
+
+## Public mission, creator and expanded roadmap
+
+SKYNET is developed under the project creator attribution **Omed Mushir Nadheer**. Read the bilingual [public mission and expanded system roadmap](docs/SKYNET_PUBLIC_MISSION_AND_SYSTEM_ROADMAP.md) for Norwegian Bokmål and English descriptions, transparent funding intentions, GitHub research references, knowledge architecture, emergency/guard workflows, GPS/Bluetooth permissions, satellite-data limitations, creative software ideas and SKYNET OS delivery gates.
+
+Any future project income is intended first for operating costs, security, maintenance and reinvestment; remaining net funds are intended for documented donations to organisations supporting people experiencing poverty in Norway. This is a stated project intention, not a claim that funds have been received or donated. Private bank details and payment credentials are deliberately excluded from public files.
+
 ## Privacy
 The static website does not send chat history to a SKYNET backend. If Gemini is configured, the current conversation context is sent directly from the browser to Google's API. Local media indexing is opt-in and bounded; source PDFs and recordings are not uploaded to GitHub or GitHub Pages. HIVE may contain private excerpts and must remain on the user's device; never commit its database.
