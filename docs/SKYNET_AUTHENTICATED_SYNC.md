@@ -9,6 +9,9 @@ sync engine:
 - Per-peer, per-key-id key lookup through an injected key resolver.
 - Explicit sender allowlist and recipient binding.
 - Protocol version, timestamp, bounded TTL, nonce and message-id validation.
+- Direct validation through the existing `skynet_core.sync_contract` schema,
+  including explicit consent, approved record types/scopes, bounded fields and
+  rejection of credentials or other prohibited private fields.
 - Durable SQLite inbox/outbox with WAL, duplicate detection and sender-nonce
   replay protection.
 - Pending inbox rows survive process restarts and failed domain handlers can
@@ -31,8 +34,8 @@ multi-device deployment. The host must provide:
    HMAC authenticates the message but does **not** encrypt its payload.
 3. A peer enrollment flow that verifies both devices out-of-band and supports
    key rotation and revocation.
-4. A domain handler that validates each payload against the HIVE/MIND schema,
-   checks consent and ownership, and applies changes transactionally.
+4. A domain handler that checks device ownership and current per-record consent,
+   then applies the already schema-validated records transactionally to HIVE/MIND.
 5. An idempotency record in the domain database keyed by `message_id`. The
    handler must be safe to retry after a process crash.
 6. A signed acknowledgement protocol before the sender marks an outbox row
@@ -65,7 +68,8 @@ result = engine.receive(
 engine.apply_pending(apply_validated_hive_mind_record)
 ```
 
-The example is an integration contract; `secure_secret_store`,
+The sync payload is validated by `validate_sync_envelope` before it is signed
+and again when received. The example is an integration contract; `secure_secret_store`,
 `private_app_data_path`, and the HIVE/MIND handler are intentionally supplied
 by the platform host and are not implemented by this module.
 
