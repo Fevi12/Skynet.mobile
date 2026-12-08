@@ -1,13 +1,13 @@
 # SKYNET funding, donations and ethical growth plan
 
 **Owner / project creator:** Omed Mushir Nadheer  
-**Status:** Bank transfer may be arranged manually on private request. Automated checkout, merchant onboarding and charitable donation collection are not represented as active.
+**Status:** Manual bank transfer for project support is available using the public account number below. The project owner has explicitly chosen to publish it. Automated checkout, merchant onboarding and charitable donation collection are not represented as active.
 
 ## 1. Separate project income from charitable donations
 
 SKYNET's current funding statement is an intention, not a promise that donations are already being collected.
 
-**Bank transfer for project support:** Bank transfer is possible when a person requests it privately. The project owner provides the account number and necessary payment details directly to the requester through a private channel. Account details must never be committed to this repository, embedded in the Android APK, published on GitHub Pages, placed in public issues/comments, or written to application logs. Do not ask people to post financial details publicly. This is project support, not automatically a charitable donation or a tax-deductible gift.
+**Bank transfer for project support:** Bank transfer is publicly available using the account number intentionally published by the project owner: **1202 10 04020**. This publication is an explicit owner decision. Do not publish donor personal information, credentials, card numbers, or other payment secrets. The account is for SKYNET project support; this is not automatically a charitable donation or a tax-deductible gift.
 
 The proposed accounting waterfall is:
 
@@ -22,9 +22,9 @@ Do not call a payment a charitable donation if it is actually a contribution to 
 
 ## 2. Payment provider selection
 
-### Manual bank transfer — available on private request
+### Manual bank transfer — public account details
 
-This is the current simple route for voluntary project support. Respond to requests privately with the correct account details and payment reference/instructions. Do not expose account details in public channels, source code, app packages, screenshots, logs or public reports. Share only the information needed to make the transfer.
+This is the current simple route for voluntary project support. The project owner has explicitly chosen to publish the account number on the SKYNET funding page and in this policy: **1202 10 04020**. Suggested payment reference: “SKYNET prosjektstøtte”. Do not expose donor personal information, credentials, card numbers or other payment secrets in public channels, source code, screenshots, logs or public reports.
 
 ### Vipps MobilePay Donations — preferred charity route, subject to eligibility
 
@@ -54,7 +54,7 @@ For voluntary support of a privately developed software project, use a provider 
 - [ ] Test in provider sandbox where available; production-only APIs must not be assumed testable.
 - [ ] Activate automated payment buttons only after a real, verified provider URL and recipient are supplied.
 
-The static page does not collect payments or automatically process bank transfers. Bank transfer details are shared manually and privately upon request.
+The static page does not collect payments or automatically process bank transfers. Supporters initiate a normal bank transfer themselves using the published account number.
 
 ## 4. Public impact report
 
