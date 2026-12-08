@@ -117,7 +117,7 @@
       "id": "private-mesh",
       "name": "Private Device Mesh",
       "status": "foundation",
-      "scope": "HMAC-authenticated peer envelopes, replay protection, signed acknowledgements and an opt-in TLS 1.2+ HTTPS transport with optional mTLS; no VPN provisioning, platform key enrollment, production certificate lifecycle or live multi-device deployment"
+      "scope": "HMAC-authenticated peer envelopes, replay protection, signed acknowledgements, TLS 1.2+ HTTPS with optional mTLS, and Android Keystore pairwise-key storage helper; no peer enrollment, other platform key stores, VPN provisioning or live multi-device deployment"
     },
     {
       "id": "skynet-os",
@@ -159,7 +159,7 @@
       "id": "authenticated-sync",
       "name": "Authenticated Peer Sync Engine",
       "status": "foundation",
-      "scope": "HMAC-SHA-256 signed envelopes, peer allowlists, nonce replay protection, signed acknowledgements, durable SyncJournal integration, and opt-in TLS 1.2+ HTTPS transport with optional mTLS; secure platform key provisioning, peer enrollment, production certificate lifecycle and HIVE/MIND adapter remain release gates"
+      "scope": "HMAC-SHA-256 signed envelopes, replay protection, signed acknowledgements, durable SyncJournal integration, TLS 1.2+ HTTPS/mTLS transport, and an Android Keystore helper for pairwise HMAC keys; secure host wiring, peer enrollment, other platform key stores and HIVE/MIND adapter remain release gates"
     }
   ],
   "notes": [
