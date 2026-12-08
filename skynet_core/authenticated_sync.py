@@ -96,7 +96,8 @@ class AuthenticatedSyncEngine:
                 recipient TEXT NOT NULL,
                 envelope_json TEXT NOT NULL,
                 created_at INTEGER NOT NULL,
-                state TEXT NOT NULL CHECK(state IN ('queued','sent'))
+                state TEXT NOT NULL CHECK(state IN ('queued','sent')),
+                sent_at INTEGER
             );
             CREATE TABLE IF NOT EXISTS auth_sync_nonces (
                 message_id TEXT PRIMARY KEY,
@@ -187,7 +188,7 @@ class AuthenticatedSyncEngine:
         )
         clean = envelope["payload"]
         # The existing journal enforces sync_id idempotency and owns retry state.
-        self._journal.enqueue(clean)
+        journal_result = self._journal.enqueue(clean)
         sync_id = clean["sync_id"]
         existing = self._db.execute(
             "SELECT message_id FROM auth_sync_outbound WHERE sync_id=?", (sync_id,)
@@ -199,9 +200,10 @@ class AuthenticatedSyncEngine:
             self._db.execute(
                 """INSERT INTO auth_sync_outbound
                    (sync_id,message_id,recipient,envelope_json,created_at,state)
-                   VALUES (?,?,?,?,?,'queued')""",
+                   VALUES (?,?,?,?,?,?)""",
                 (sync_id, envelope["message_id"], recipient, encoded,
-                 envelope["issued_at"]),
+                 envelope["issued_at"],
+                 "sent" if journal_result["state"] == "acknowledged" else "queued"),
             )
         return envelope["message_id"]
 
@@ -235,10 +237,11 @@ class AuthenticatedSyncEngine:
             return False
         # SyncJournal validates the digest and owns the acknowledged state.
         self._journal.acknowledge(row["sync_id"], journal_row["digest"])
+        sent_at = int(time.time()) if now is None else int(now)
         with self._db:
             self._db.execute(
-                "UPDATE auth_sync_outbound SET state='sent' WHERE message_id=?",
-                (message_id,),
+                "UPDATE auth_sync_outbound SET state='sent',sent_at=? WHERE message_id=?",
+                (sent_at, message_id),
             )
         return True
 
@@ -327,7 +330,7 @@ class AuthenticatedSyncEngine:
             raise ReplayError("sender nonce has already been consumed")
 
         # Existing SyncJournal validates and durably records the inner envelope.
-        journal_result = self._journal.accept_inbox(payload)
+        self._journal.accept_inbox(payload)
         created_apply = False
         try:
             with self._db:
