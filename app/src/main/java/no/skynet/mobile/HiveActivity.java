@@ -15,6 +15,11 @@ import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Locale;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.io.OutputStream;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader;
 import com.tom_roush.pdfbox.pdmodel.PDDocument;
 import com.tom_roush.pdfbox.text.PDFTextStripper;
@@ -29,7 +34,7 @@ public final class HiveActivity extends Activity {
     private static final int MAX_PDF_PAGES = 2500;
     private Store store;
     private TextView status, results;
-    private EditText query;
+    private EditText query, serverUrl, serverToken;
 
     private int dp(int value) {
         return (int)(value * getResources().getDisplayMetrics().density + .5f);
@@ -51,10 +56,46 @@ public final class HiveActivity extends Activity {
         root.addView(title);
 
         TextView note = new TextView(this);
-        note.setText("Privat app-lokal kunnskapsbase. Velg PDF, TXT eller Markdown manuelt. Maks 50 filer per import, 40 MB per fil og 2500 PDF-sider. Hver PDF-side lagres med kildehenvisning. Skannede PDF-er uten tekstlag krever OCR. Denne databasen er foreløpig separat fra Termux HIVE.");
+        note.setText("Importer PDF, TXT eller Markdown til lokal HIVE. Maks 50 filer, 40 MB per fil og 2500 PDF-sider. Du kan også spørre den private Termux HIVE-serveren på samme telefon. Skannede PDF-er uten tekstlag krever OCR.");
         note.setTextColor(0xffb8c9dc);
         note.setPadding(0, dp(8), 0, dp(12));
         root.addView(note);
+
+        TextView serverLabel = new TextView(this);
+        serverLabel.setText("PRIVAT HIVE-SERVER // SAMME TELEFON");
+        serverLabel.setTextColor(0xff80d5ff);
+        serverLabel.setTextSize(15);
+        serverLabel.setPadding(0, dp(8), 0, dp(4));
+        root.addView(serverLabel);
+
+        serverUrl = new EditText(this);
+        serverUrl.setSingleLine(true);
+        serverUrl.setText("http://localhost:8766");
+        serverUrl.setHint("http://localhost:8766 eller HTTPS-adresse");
+        serverUrl.setTextColor(0xffffffff);
+        serverUrl.setHintTextColor(0xff9aabba);
+        root.addView(serverUrl, new LinearLayout.LayoutParams(-1, dp(50)));
+
+        serverToken = new EditText(this);
+        serverToken.setSingleLine(true);
+        serverToken.setInputType(android.text.InputType.TYPE_CLASS_TEXT |
+            android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        serverToken.setHint("Lim inn privat HIVE-token");
+        serverToken.setTextColor(0xffffffff);
+        serverToken.setHintTextColor(0xff9aabba);
+        root.addView(serverToken, new LinearLayout.LayoutParams(-1, dp(50)));
+
+        Button serverAsk = new Button(this);
+        serverAsk.setText("Spør den private HIVE-serveren");
+        serverAsk.setOnClickListener(v -> askServer());
+        root.addView(serverAsk);
+
+        TextView localLabel = new TextView(this);
+        localLabel.setText("LOKAL HIVE // OFFLINE DOKUMENTER");
+        localLabel.setTextColor(0xff80d5ff);
+        localLabel.setTextSize(15);
+        localLabel.setPadding(0, dp(12), 0, dp(4));
+        root.addView(localLabel);
 
         Button pick = new Button(this);
         pick.setText("Importer PDF / tekstfiler");
@@ -95,6 +136,93 @@ public final class HiveActivity extends Activity {
         scroll.addView(root);
         setContentView(scroll);
         refreshCount();
+    }
+
+    private void askServer() {
+        String endpoint = serverUrl.getText().toString().trim();
+        while (endpoint.endsWith("/")) endpoint = endpoint.substring(0, endpoint.length() - 1);
+        final String base = endpoint;
+        final String token = serverToken.getText().toString().trim();
+        final String question = query.getText().toString().trim();
+        if (question.isEmpty()) {
+            results.setText("Skriv et spørsmål først.");
+            return;
+        }
+        if (token.isEmpty()) {
+            results.setText("Lim inn HIVE-tokenet fra Termux først.");
+            return;
+        }
+        if (!"http://localhost:8766".equals(base) && !base.startsWith("https://")) {
+            results.setText("Bruk http://localhost:8766 på samme telefon, eller en HTTPS-adresse.");
+            return;
+        }
+        status.setText("Kontakter privat HIVE-server …");
+        new Thread(() -> {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(base + "/api/ask").openConnection();
+                connection.setRequestMethod("POST");
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(25000);
+                connection.setDoOutput(true);
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                connection.setRequestProperty("Authorization", "Bearer " + token);
+                JSONObject payload = new JSONObject();
+                payload.put("question", question);
+                byte[] body = payload.toString().getBytes(StandardCharsets.UTF_8);
+                connection.setFixedLengthStreamingMode(body.length);
+                try (OutputStream output = connection.getOutputStream()) {
+                    output.write(body);
+                    output.flush();
+                }
+                int code = connection.getResponseCode();
+                InputStream stream = code < 400 ? connection.getInputStream() : connection.getErrorStream();
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                if (stream != null) {
+                    try (InputStream input = stream) {
+                        byte[] buffer = new byte[4096];
+                        int read;
+                        while ((read = input.read(buffer)) != -1) {
+                            if (bytes.size() + read > 2 * 1024 * 1024) {
+                                throw new java.io.IOException("HIVE-svaret overskred størrelsesgrensen.");
+                            }
+                            bytes.write(buffer, 0, read);
+                        }
+                    }
+                }
+                JSONObject response = new JSONObject(bytes.toString("UTF-8"));
+                if (code < 200 || code >= 300) {
+                    throw new java.io.IOException(response.optString("error", "HTTP " + code));
+                }
+                StringBuilder answer = new StringBuilder(response.optString("answer", "Ingen svartekst."));
+                JSONArray evidence = response.optJSONArray("evidence");
+                if (evidence != null) {
+                    for (int i = 0; i < evidence.length(); i++) {
+                        JSONObject item = evidence.optJSONObject(i);
+                        if (item == null) continue;
+                        JSONObject metadata = item.optJSONObject("metadata");
+                        int page = metadata == null ? -1 : metadata.optInt("page", -1);
+                        answer.append("\n\n[").append(item.optString("title", "Ukjent dokument"));
+                        if (page > 0) answer.append(" · side ").append(page);
+                        answer.append(" · linje ").append(item.optInt("line", -1)).append("]\n");
+                        answer.append(item.optString("excerpt", ""));
+                    }
+                }
+                final String rendered = answer.toString();
+                runOnUiThread(() -> {
+                    results.setText(rendered);
+                    status.setText("Svar fra privat Termux HIVE · kildehenvisninger inkludert");
+                });
+            } catch (Exception error) {
+                final String message = error.getMessage() == null ? "Tilkoblingen mislyktes." : error.getMessage();
+                runOnUiThread(() -> {
+                    results.setText("Kunne ikke hente svar fra privat HIVE: " + message);
+                    status.setText("Kontroller at Termux HIVE kjører og at tokenet er riktig.");
+                });
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }, "skynet-hive-client").start();
     }
 
     private void chooseFiles() {
