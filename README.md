@@ -2,6 +2,10 @@
 
 SKYNET 3.8 is the current Android release baseline, with a SKYNET OS 3.9 preview layered into the repository: a native Android assistant shell, local adaptive-learning consoles, a Linux/Termux CLI, a private-mesh protocol foundation, the SKYNET web dashboard and a local Python knowledge core. The module registry is the source of truth for implementation status; not every roadmap component is complete.
 
+## Strategic operating framework
+
+[SKYNET Strategic Operating Doctrine](docs/SKYNET_STRATEGIC_OPERATING_DOCTRINE.md) defines the project's decision priorities, Bernays/Friedman strategy lenses, measurable outcome criteria, delivery loop and approval boundaries. It prioritises reliable user value, economic sustainability, transparent communication and reversible, evidence-based changes.
+
 ## Funding and transparency
 
 - [Public funding and donation preview](docs/donate.html) — voluntary project support by bank transfer is available on private request; account details are never published publicly. Automated checkout and charitable donation collection are not currently active.
