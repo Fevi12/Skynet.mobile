@@ -20,9 +20,17 @@ concurrency:
 
 jobs:
   analyze:
-    name: Analyze Python and Android
+    name: Analyze ${{ matrix.language }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: java-kotlin
+            build_mode: autobuild
+          - language: python
+            build_mode: none
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,10 +38,10 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
-          languages: java-kotlin, python
-          build-mode: autobuild
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build_mode }}
 
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v3
         with:
-          category: "/language:java-kotlin-python"
+          category: "/language:${{ matrix.language }}"
