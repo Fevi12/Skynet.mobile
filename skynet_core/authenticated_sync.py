@@ -135,8 +135,9 @@ class AuthenticatedSyncEngine:
         ttl_seconds: int = 300,
         now: int | None = None,
     ) -> dict[str, Any]:
-        if not sender or not recipient or not key_id:
-            raise EnvelopeError("sender, recipient and key_id are required")
+        if not all(isinstance(value, str) and 1 <= len(value) <= 128
+                   for value in (sender, recipient, key_id)):
+            raise EnvelopeError("sender, recipient and key_id must be bounded strings")
         if not isinstance(payload, Mapping):
             raise EnvelopeError("payload must be an object")
         try:
@@ -286,11 +287,13 @@ class AuthenticatedSyncEngine:
                 )
         except sqlite3.IntegrityError:
             existing = self._db.execute(
-                "SELECT message_id FROM sync_inbox WHERE message_id=?",
+                "SELECT sender,envelope_json FROM sync_inbox WHERE message_id=?",
                 (message_id,),
             ).fetchone()
             if existing:
-                return ReceiveResult("duplicate", message_id)
+                if existing["sender"] == sender and existing["envelope_json"] == encoded:
+                    return ReceiveResult("duplicate", message_id)
+                raise ReplayError("message id was reused with different content or sender")
             raise ReplayError("sender nonce has already been consumed")
         return ReceiveResult("accepted", message_id)
 
