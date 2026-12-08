@@ -32,9 +32,9 @@ The repository currently provides (verified against the 2026-12-08 main revision
 - Metadata-only PDF/audio inventory by default, plus bounded optional PDF text extraction into the local Python knowledge base.
 - Functional self-model and a module registry with explicit capability states.\n- SKYNET AdaptivePolicy, a local Linux/Termux CLI, a local web OS console, an Android adaptive console, and a default-deny private-mesh message-verification foundation.
 - Static website dashboard and release download flow.
-- GitHub Actions for Android debug APK build/signature verification, core checks, website checks, Termux shell syntax checks, and public module-status consistency checks.
+- GitHub Actions for Android debug APK build/signature verification, core checks, website checks, Termux shell syntax checks, public support-page checks, and public module-status consistency checks. Core Verification runs on every main push and pull request; the scheduled health workflow runs every six hours.
 
-The latest verified main revision (`5de3caac34657df98ee6daaeafa4ce2b2d70f188`) passed GitHub Actions Core Verification run #204: repository artifact hygiene, 10 local README links, module registry validation, and all 177 Python/core unit tests. Daily Health Check run #335 also passed compilation, Python tests, Termux shell syntax, website entry-point and required-documentation checks. CodeQL run #15 was still in progress when this baseline was recorded and is not counted as a successful scan. Separately, the Android 3.9 baseline passed Android debug APK compilation, Android lint, package identity verification, and APK signature verification; GitHub Release `android-160` publishes `SKYNET-debug.apk`, which is a debug build, not a production-signed release. Android lint reports **0 errors and 4 warnings**. The app compiles against Android 16 / API 36 with Build Tools 36.0.0 and Gradle 8.14.8, while `targetSdk 35` is deliberately retained until edge-to-edge and Android 16 runtime behavior are tested on physical devices. Android 12+ and legacy backup rules exclude all private app data; storage status uses Android's allocatable-space estimate; and the Android UI uses string resources and plural formatting. The four remaining warnings are one deliberate target-SDK compatibility warning and three warnings for an optional Bouncy Castle trust-manager class inside the PDF dependency. They are documented rather than silently suppressed. Physical-device installation and upgrade remain separate gates.
+The latest verified main revision (`ff4cea6fa0d8b06a04603411236c4733ad4564ad`) passed GitHub Actions Core Verification run #208: repository artifact and high-confidence credential-pattern checks, README local-link validation, module registry validation, and all 177 Python/core unit tests. Daily Health Check run #342 also passed compilation, Python tests, Termux shell syntax, website entry-point, public support-page presence/link/transparency, and required-documentation checks. CodeQL run #22 was still in progress when this baseline was refreshed and is not counted as a successful full scan. Separately, Android build run #205 passed APK compilation, Android lint, package identity verification and APK signature verification, then published the debug APK as a clearly labeled testing-only prerelease (`android-test-205`, `prerelease: true`, `make_latest: false`). It is not a production-signed release. Android lint reports **0 errors and 4 warnings**. The app compiles against Android 16 / API 36 with Build Tools 36.0.0 and Gradle 8.14.8, while `targetSdk 35` is deliberately retained until edge-to-edge and Android 16 runtime behavior are tested on physical devices. Android 12+ and legacy backup rules exclude all private app data; storage status uses Android's allocatable-space estimate; and the Android UI uses string resources and plural formatting. The four remaining warnings are one deliberate target-SDK compatibility warning and three warnings for an optional Bouncy Castle trust-manager class inside the PDF dependency. They are documented rather than silently suppressed. Physical-device installation and upgrade remain separate gates.
 
 Known boundaries that must remain visible:
 
@@ -51,7 +51,7 @@ Known boundaries that must remain visible:
 ### A. Repository and release engineering
 
 - [ ] Add reproducible dependency and toolchain checks.
-- [ ] Add dependency vulnerability and secret scanning to CI.
+- [ ] Add dependency vulnerability scanning and full Git-history secret scanning to CI.\n- [x] Add high-confidence credential-pattern and forbidden-artifact checks to Core Verification (preventative only; not a full secret-scanning service).
 - [x] Add blocking Android lint to both APK CI workflows and upload the diagnostic report.
 - [ ] Resolve the remaining 4 lint warnings: complete physical-device target-SDK review and assess the optional Bouncy Castle trust-manager class in the PDF dependency.
 - [ ] Add release version/tag consistency checks.
@@ -193,3 +193,13 @@ The curated GitHub research and prioritized adoption map is maintained in `docs/
 
 The next implementation order is: authenticated private device pairing and transport; durable orchestrator checkpoints; scoped MCP/tool adapters; sandboxed code evaluation; hybrid HIVE retrieval; user-triggered multimodal features; and offline regression/evaluation gates. Every capability must be marked in the module registry and pass its tests before the website or app presents it as active.
 
+
+
+## Follow-up verification — 2026-12-08
+
+- Main revision at refresh: `ff4cea6fa0d8b06a04603411236c4733ad4564ad`.
+- Core Verification #208: success; 177 Python/core tests passed; artifact and high-confidence credential-pattern scan passed; README local links passed.
+- Daily Health Check #342: success; 177 tests, Python compilation, Termux shell syntax, website entry point, support-page link/transparency and required documentation all passed.
+- Android build #205: success; lint, package identity and APK signature checks passed; artifact uploaded and published as testing-only prerelease `android-test-205`, not latest stable.
+- CodeQL #22: in progress at refresh; not counted as complete.
+- Full dependency vulnerability scanning, full historical secret scanning, production APK signing, real-device tests and real two-device synchronization remain open release gates.
