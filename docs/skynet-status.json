@@ -147,7 +147,7 @@
       "id": "sync-contract",
       "name": "Unified Sync Contract",
       "status": "foundation",
-      "scope": "Versioned consent-bound envelope validation, bounded records, stable fingerprints and conflict classification; no authentication or network transport"
+      "scope": "Versioned consent-bound envelope validation, durable local outbox/inbox journal, bounded retries, stable fingerprints and conflict classification; no authentication, domain-store application or network transport"
     }
   ],
   "notes": [
@@ -163,7 +163,8 @@
     "Community API automated tests cover post/reply/reaction, rooms/messages and invalid payload rejection; repository core verification passes.",
     "Defensive Threat Intelligence is a local indicator notebook; the Incident Case Manager stores local cases and a verifiable hash-chained audit history. Neither is connected to live feeds or automated response.",
     "Evidence Intake hashes only user-selected files locally; it stores metadata and SHA-256, not source contents or full paths. Android, Termux and website evidence records are separate.",
-    "Unified Sync Contract v1 validates bounded, explicitly consented records and classifies duplicates/conflicts locally; it does not authenticate peers or transfer data."
+    "Unified Sync Contract v1 validates bounded, explicitly consented records and classifies duplicates/conflicts locally; it does not authenticate peers or transfer data.",
+    "A durable local sync journal supports idempotent outbox/inbox records and bounded retry counters; incoming envelopes are validated and recorded but never applied, and no network transport exists."
   ],
   "device_pairing": {
     "status": "disabled",
