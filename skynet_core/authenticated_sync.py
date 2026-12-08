@@ -1,4 +1,4 @@
-"""Authenticated, replay-resistant SKYNET peer synchronization primitives.
+"""Authenticated, replay-resistant adapter for SKYNET's existing sync journal.
 
 Keys are injected by the host application. This module deliberately does not
 create, persist, transmit, or provision secrets. Use a TLS-protected transport
@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Iterable, Mapping
 
 from .sync_contract import validate_sync_envelope
+from .sync_journal import SyncJournal
 
 PROTOCOL_VERSION = 1
 MAX_ENVELOPE_BYTES = 256 * 1024
@@ -68,11 +69,11 @@ def _validate_key(key: bytes) -> bytes:
 
 
 class AuthenticatedSyncEngine:
-    """Durable HMAC-authenticated inbox/outbox for explicitly trusted peers.
+    """HMAC peer-authentication adapter over the existing SyncJournal.
 
-    The caller supplies a key resolver and an allowlist. The resolver must
-    return a peer-specific key from secure platform storage. Never reuse one
-    shared key across all devices.
+    SyncJournal remains the single source of truth for durable consent-bound
+    inbox/outbox records, retries, digests and acknowledgements. This class
+    adds authenticated outer envelopes and a separate replay/apply ledger.
     """
 
     def __init__(self, database_path: str, key_resolver: KeyResolver):
@@ -86,31 +87,36 @@ class AuthenticatedSyncEngine:
         self._db.row_factory = sqlite3.Row
         self._db.execute("PRAGMA foreign_keys=ON")
         self._db.execute("PRAGMA journal_mode=WAL")
+        self._journal = SyncJournal(self._db)
         self._db.executescript(
             """
-            CREATE TABLE IF NOT EXISTS sync_inbox (
-                message_id TEXT PRIMARY KEY,
-                sender TEXT NOT NULL,
+            CREATE TABLE IF NOT EXISTS auth_sync_outbound (
+                sync_id TEXT PRIMARY KEY,
+                message_id TEXT NOT NULL UNIQUE,
                 recipient TEXT NOT NULL,
+                envelope_json TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                state TEXT NOT NULL CHECK(state IN ('queued','sent'))
+            );
+            CREATE TABLE IF NOT EXISTS auth_sync_nonces (
+                message_id TEXT PRIMARY KEY,
+                sync_id TEXT NOT NULL,
+                sender TEXT NOT NULL,
                 nonce TEXT NOT NULL,
                 envelope_json TEXT NOT NULL,
-                state TEXT NOT NULL CHECK(state IN ('pending','applied')),
                 received_at INTEGER NOT NULL,
-                applied_at INTEGER,
                 UNIQUE(sender, nonce)
             );
-            CREATE TABLE IF NOT EXISTS sync_outbox (
-                message_id TEXT PRIMARY KEY,
-                recipient TEXT NOT NULL,
-                envelope_json TEXT NOT NULL,
-                state TEXT NOT NULL CHECK(state IN ('queued','sent')),
-                created_at INTEGER NOT NULL,
-                sent_at INTEGER
+            CREATE TABLE IF NOT EXISTS auth_sync_apply (
+                sync_id TEXT PRIMARY KEY,
+                message_id TEXT NOT NULL,
+                sender TEXT NOT NULL,
+                state TEXT NOT NULL CHECK(state IN ('pending','applied')),
+                received_at INTEGER NOT NULL,
+                applied_at INTEGER
             );
-            CREATE INDEX IF NOT EXISTS sync_inbox_pending
-                ON sync_inbox(state, received_at);
-            CREATE INDEX IF NOT EXISTS sync_outbox_queued
-                ON sync_outbox(state, created_at);
+            CREATE INDEX IF NOT EXISTS auth_sync_apply_pending
+                ON auth_sync_apply(state, received_at);
             """
         )
         self._db.commit()
@@ -167,9 +173,8 @@ class AuthenticatedSyncEngine:
             raise EnvelopeError("payload is not canonical JSON data") from exc
         if len(unsigned_bytes) + 80 > MAX_ENVELOPE_BYTES:
             raise EnvelopeError("envelope exceeds maximum size")
-        key = self._key(sender, key_id)
         envelope["signature"] = hmac.new(
-            key, unsigned_bytes, hashlib.sha256
+            self._key(sender, key_id), unsigned_bytes, hashlib.sha256
         ).hexdigest()
         return envelope
 
@@ -180,35 +185,62 @@ class AuthenticatedSyncEngine:
         envelope = self.create_envelope(
             sender, recipient, payload, key_id, ttl_seconds, now
         )
-        message_id = envelope["message_id"]
+        clean = envelope["payload"]
+        # The existing journal enforces sync_id idempotency and owns retry state.
+        self._journal.enqueue(clean)
+        sync_id = clean["sync_id"]
+        existing = self._db.execute(
+            "SELECT message_id FROM auth_sync_outbound WHERE sync_id=?", (sync_id,)
+        ).fetchone()
+        if existing:
+            return existing["message_id"]
         encoded = json.dumps(envelope, sort_keys=True, separators=(",", ":"))
         with self._db:
             self._db.execute(
-                """INSERT INTO sync_outbox
-                   (message_id,recipient,envelope_json,state,created_at)
-                   VALUES (?,?,?,'queued',?)""",
-                (message_id, recipient, encoded, envelope["issued_at"]),
+                """INSERT INTO auth_sync_outbound
+                   (sync_id,message_id,recipient,envelope_json,created_at,state)
+                   VALUES (?,?,?,?,?,'queued')""",
+                (sync_id, envelope["message_id"], recipient, encoded,
+                 envelope["issued_at"]),
             )
-        return message_id
+        return envelope["message_id"]
 
     def pending_outbound(self, limit: int = 100) -> list[dict[str, Any]]:
-        if not 1 <= limit <= 1000:
-            raise ValueError("limit must be between 1 and 1000")
-        rows = self._db.execute(
-            "SELECT envelope_json FROM sync_outbox "
-            "WHERE state='queued' ORDER BY created_at LIMIT ?", (limit,)
-        ).fetchall()
-        return [json.loads(row["envelope_json"]) for row in rows]
+        if not 1 <= limit <= 100:
+            raise ValueError("limit must be between 1 and 100")
+        queued = self._journal.pending(limit=limit)
+        result = []
+        for item in queued:
+            row = self._db.execute(
+                "SELECT envelope_json FROM auth_sync_outbound WHERE sync_id=?",
+                (item["sync_id"],),
+            ).fetchone()
+            # Legacy unsigned journal entries are never sent by this adapter.
+            if row is not None:
+                result.append(json.loads(row["envelope_json"]))
+        return result
 
     def mark_sent(self, message_id: str, now: int | None = None) -> bool:
-        sent_at = int(time.time()) if now is None else int(now)
+        """Acknowledge only after the transport verifies the peer's signed ACK."""
+        row = self._db.execute(
+            "SELECT sync_id,state FROM auth_sync_outbound WHERE message_id=?",
+            (message_id,),
+        ).fetchone()
+        if row is None or row["state"] != "queued":
+            return False
+        journal_row = self._db.execute(
+            "SELECT digest,state FROM sync_outbox WHERE sync_id=?", (row["sync_id"],)
+        ).fetchone()
+        if journal_row is None or journal_row["state"] != "pending":
+            return False
+        # SyncJournal validates the digest and owns the acknowledged state.
+        self._journal.acknowledge(row["sync_id"], journal_row["digest"])
         with self._db:
-            cursor = self._db.execute(
-                "UPDATE sync_outbox SET state='sent',sent_at=? "
-                "WHERE message_id=? AND state='queued'",
-                (sent_at, message_id),
+            self._db.execute(
+                "UPDATE auth_sync_outbound SET state='sent' WHERE message_id=?",
+                (message_id,),
             )
-        return cursor.rowcount == 1
+        return True
 
     def _verify(
         self, envelope: Mapping[str, Any], local_peer_id: str,
@@ -262,8 +294,10 @@ class AuthenticatedSyncEngine:
         signature = envelope["signature"]
         if not isinstance(signature, str) or len(signature) != 64:
             raise AuthenticationError("invalid signature format")
-        key = self._key(sender, key_id)
-        expected = hmac.new(key, _canonical(_unsigned(envelope)), hashlib.sha256).hexdigest()
+        expected = hmac.new(
+            self._key(sender, key_id), _canonical(_unsigned(envelope)),
+            hashlib.sha256,
+        ).hexdigest()
         if not hmac.compare_digest(signature, expected):
             raise AuthenticationError("message signature is invalid")
         return message_id, sender, nonce, payload
@@ -273,53 +307,78 @@ class AuthenticatedSyncEngine:
         allowed_peers: Iterable[str], now: int | None = None,
     ) -> ReceiveResult:
         current = int(time.time()) if now is None else int(now)
-        message_id, sender, nonce, _ = self._verify(
+        message_id, sender, nonce, payload = self._verify(
             envelope, local_peer_id, allowed_peers, current
         )
         encoded = json.dumps(envelope, sort_keys=True, separators=(",", ":"))
+        existing = self._db.execute(
+            "SELECT sender,envelope_json FROM auth_sync_nonces WHERE message_id=?",
+            (message_id,),
+        ).fetchone()
+        if existing:
+            if existing["sender"] == sender and existing["envelope_json"] == encoded:
+                return ReceiveResult("duplicate", message_id)
+            raise ReplayError("message id was reused with different content or sender")
+        nonce_row = self._db.execute(
+            "SELECT message_id FROM auth_sync_nonces WHERE sender=? AND nonce=?",
+            (sender, nonce),
+        ).fetchone()
+        if nonce_row:
+            raise ReplayError("sender nonce has already been consumed")
+
+        # Existing SyncJournal validates and durably records the inner envelope.
+        journal_result = self._journal.accept_inbox(payload)
+        created_apply = False
         try:
             with self._db:
                 self._db.execute(
-                    """INSERT INTO sync_inbox
-                       (message_id,sender,recipient,nonce,envelope_json,state,received_at)
-                       VALUES (?,?,?,?,?,'pending',?)""",
-                    (message_id, sender, local_peer_id, nonce, encoded, current),
+                    """INSERT INTO auth_sync_nonces
+                       (message_id,sync_id,sender,nonce,envelope_json,received_at)
+                       VALUES (?,?,?,?,?,?)""",
+                    (message_id, payload["sync_id"], sender, nonce, encoded, current),
                 )
-        except sqlite3.IntegrityError:
-            existing = self._db.execute(
-                "SELECT sender,envelope_json FROM sync_inbox WHERE message_id=?",
-                (message_id,),
-            ).fetchone()
-            if existing:
-                if existing["sender"] == sender and existing["envelope_json"] == encoded:
-                    return ReceiveResult("duplicate", message_id)
-                raise ReplayError("message id was reused with different content or sender")
-            raise ReplayError("sender nonce has already been consumed")
-        return ReceiveResult("accepted", message_id)
+                row = self._db.execute(
+                    "SELECT sync_id FROM auth_sync_apply WHERE sync_id=?",
+                    (payload["sync_id"],),
+                ).fetchone()
+                if row is None:
+                    self._db.execute(
+                        """INSERT INTO auth_sync_apply
+                           (sync_id,message_id,sender,state,received_at)
+                           VALUES (?,?,?,'pending',?)""",
+                        (payload["sync_id"], message_id, sender, current),
+                    )
+                    created_apply = True
+        except sqlite3.IntegrityError as exc:
+            raise ReplayError("message or sender nonce has already been consumed") from exc
+        return ReceiveResult("accepted" if created_apply else "duplicate", message_id)
 
     def apply_pending(self, handler: ApplyHandler, limit: int = 100) -> list[str]:
-        """Apply durable inbox rows; handler must be idempotent by message_id.
+        """Apply journaled records; handler must be idempotent by message_id.
 
-        A handler exception leaves the row pending for retry. The handler
+        A handler exception leaves the record pending for retry. The handler
         should atomically record message_id with its domain changes where
         possible, because process death can occur between handler success
         and the inbox acknowledgement.
         """
         if not callable(handler):
             raise TypeError("handler must be callable")
-        if not 1 <= limit <= 1000:
-            raise ValueError("limit must be between 1 and 1000")
+        if not 1 <= limit <= 100:
+            raise ValueError("limit must be between 1 and 100")
         rows = self._db.execute(
-            "SELECT message_id,sender,envelope_json FROM sync_inbox "
-            "WHERE state='pending' ORDER BY received_at LIMIT ?", (limit,)
+            """SELECT a.message_id,a.sender,i.envelope_json
+               FROM auth_sync_apply a
+               JOIN sync_inbox i ON i.sync_id=a.sync_id
+               WHERE a.state='pending'
+               ORDER BY a.received_at LIMIT ?""", (limit,)
         ).fetchall()
         applied: list[str] = []
         for row in rows:
-            envelope = json.loads(row["envelope_json"])
-            handler(row["message_id"], row["sender"], envelope["payload"])
+            payload = json.loads(row["envelope_json"])
+            handler(row["message_id"], row["sender"], payload)
             with self._db:
                 self._db.execute(
-                    "UPDATE sync_inbox SET state='applied',applied_at=? "
+                    "UPDATE auth_sync_apply SET state='applied',applied_at=? "
                     "WHERE message_id=? AND state='pending'",
                     (int(time.time()), row["message_id"]),
                 )
@@ -328,7 +387,7 @@ class AuthenticatedSyncEngine:
 
     def inbox_counts(self) -> dict[str, int]:
         rows = self._db.execute(
-            "SELECT state,COUNT(*) AS amount FROM sync_inbox GROUP BY state"
+            "SELECT state,COUNT(*) AS amount FROM auth_sync_apply GROUP BY state"
         ).fetchall()
         counts = {"pending": 0, "applied": 0}
         counts.update({row["state"]: row["amount"] for row in rows})
