@@ -97,7 +97,7 @@ public final class GodsEyeActivity extends Activity {
         root.setBackgroundColor(Color.rgb(5, 12, 22));
 
         TextView title = new TextView(this);
-        title.setText("GOD'S EYE VIEW // SKYNET 3.7");
+        title.setText("GOD'S EYE VIEW // SKYNET 3.8");
         title.setTextColor(Color.WHITE);
         title.setTextSize(25);
         root.addView(title);
