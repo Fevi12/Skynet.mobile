@@ -38,7 +38,7 @@ See `docs/SKYNET_AI_FUTURE_ROADMAP.md` for curated GitHub AI architecture resear
 The strategic direction is now an independently versioned AOSP-derived mobile OS distribution, with its own SKYNET product configuration, system UX, security defaults, services, update policy and release process. It reuses upstream Linux/AOSP foundations rather than claiming a new kernel or copying proprietary components.
 
 - [SKYNET OS distribution plan](docs/SKYNET_OS_DISTRIBUTION.md)
-- [OnePlus Nord 4 / CPH2663 (avalon) device profile and safety gates](docs/SKYNET_OS_DEVICE_AVALON.md)
+- [OnePlus Nord 4 / CPH2663 (avalon) device profile and safety gates](docs/SKYNET_OS_DEVICE_ONEPLUS_NORD4.md)
 - [Mobile OS research and upstream comparison](docs/SKYNET_MOBILE_OS_RESEARCH.md)
 
 The OnePlus Nord 4 CPH2663 is the leading device candidate because an upstream LineageOS device definition lists the model under `avalon`. This is a development target only: no SKYNET image has been built or flashed. The daily-use phone remains untouched until a separate test and recovery plan is approved.
