@@ -136,6 +136,12 @@
       "name": "Defensive Incident Case Manager",
       "status": "partial",
       "scope": "Local SQLite cases, severity/status, analyst notes, IOC references and hash-chained audit history; Android private case UI; no network collection or automated response"
+    },
+    {
+      "id": "evidence-intake",
+      "name": "Local Evidence Intake",
+      "status": "partial",
+      "scope": "User-selected regular files only; streaming SHA-256, size and provenance manifest, bounded to 2 GiB per file; Android private hash register; no source modification, content upload, disk imaging or deleted-file recovery"
     }
   ],
   "notes": [
@@ -149,7 +155,8 @@
     "The local Termux server and private PDF import have not been confirmed running on the user's phone; deployment cannot start or access a phone-local process.",
     "Community attachments are disabled until secure server-side file storage, quotas, malware scanning and access controls are implemented.",
     "Community API automated tests cover post/reply/reaction, rooms/messages and invalid payload rejection; repository core verification passes.",
-    "Defensive Threat Intelligence is a local indicator notebook; the Incident Case Manager stores local cases and a verifiable hash-chained audit history. Neither is connected to live feeds or automated response."
+    "Defensive Threat Intelligence is a local indicator notebook; the Incident Case Manager stores local cases and a verifiable hash-chained audit history. Neither is connected to live feeds or automated response.",
+    "Evidence Intake hashes only user-selected files locally; it stores metadata and SHA-256, not source contents or full paths. Android, Termux and website evidence records are separate."
   ],
   "device_pairing": {
     "status": "disabled",
