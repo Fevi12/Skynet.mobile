@@ -196,6 +196,17 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
         finally:
             receiver.close()
 
+    def test_sync_id_cannot_be_retargeted_to_another_peer(self):
+        payload = self.sync_payload(value=10)
+        self.keys[("phone-c", "a-v1")] = b"A" * 32
+        self.engine.queue_outbound(
+            "phone-a", "phone-b", payload, "a-v1", now=1_800_000_000
+        )
+        with self.assertRaises(ReplayError):
+            self.engine.queue_outbound(
+                "phone-a", "phone-c", payload, "a-v1", now=1_800_000_001
+            )
+
     def test_outbox_rejects_tampered_acknowledgement(self):
         message_id = self.engine.queue_outbound(
             "phone-a", "phone-b", self.sync_payload(value=9), "a-v1",
