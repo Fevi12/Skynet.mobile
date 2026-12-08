@@ -124,6 +124,18 @@
       "name": "SKYNET OS Experience",
       "status": "foundation",
       "scope": "Cross-platform architecture, local web console, Android adaptive console and Linux/Termux CLI; not an OS kernel or unified cross-device runtime"
+    },
+    {
+      "id": "threat-intel",
+      "name": "Defensive Threat Intelligence Notebook",
+      "status": "partial",
+      "scope": "Local SQLite IOC notebook with source provenance, confidence, TLP markings and bounded search; no network collection, scanning or automatic response"
+    },
+    {
+      "id": "case-management",
+      "name": "Defensive Incident Case Manager",
+      "status": "partial",
+      "scope": "Local SQLite cases, severity/status, analyst notes, IOC references and hash-chained audit history; Android private case UI; no network collection or automated response"
     }
   ],
   "notes": [
@@ -136,7 +148,8 @@
     "Community web interface is deployed and calls the authenticated private /api/community endpoint when connected; it is not a public multi-user service.",
     "The local Termux server and private PDF import have not been confirmed running on the user's phone; deployment cannot start or access a phone-local process.",
     "Community attachments are disabled until secure server-side file storage, quotas, malware scanning and access controls are implemented.",
-    "Community API automated tests cover post/reply/reaction, rooms/messages and invalid payload rejection; repository core verification passes."
+    "Community API automated tests cover post/reply/reaction, rooms/messages and invalid payload rejection; repository core verification passes.",
+    "Defensive Threat Intelligence is a local indicator notebook; the Incident Case Manager stores local cases and a verifiable hash-chained audit history. Neither is connected to live feeds or automated response."
   ],
   "device_pairing": {
     "status": "disabled",
