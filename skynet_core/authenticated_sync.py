@@ -302,10 +302,15 @@ class AuthenticatedSyncEngine:
         signature = ack["signature"]
         if not isinstance(signature, str) or len(signature) != 64:
             raise AuthenticationError("acknowledgement signature format is invalid")
+        try:
+            acknowledgement_bytes = _canonical({
+                key: value for key, value in ack.items() if key != "signature"
+            })
+        except (TypeError, ValueError) as exc:
+            raise AuthenticationError("acknowledgement is not canonical JSON data") from exc
         expected = hmac.new(
             self._key(original["recipient"], original["key_id"]),
-            _canonical({key: value for key, value in ack.items() if key != "signature"}),
-            hashlib.sha256,
+            acknowledgement_bytes, hashlib.sha256,
         ).hexdigest()
         if not hmac.compare_digest(signature, expected):
             raise AuthenticationError("acknowledgement signature is invalid")
