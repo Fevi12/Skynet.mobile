@@ -71,6 +71,7 @@ public class MainActivity extends Activity {
     root.addView(btn("SKYNET CORE",()->startActivity(new Intent(this,SkynetCoreActivity.class))));
     root.addView(btn("⌕  SKYNET HIVE — lokale dokumenter",()->startActivity(new Intent(this,HiveActivity.class))));
     root.addView(btn("🧠  SKYNET AI CORE",()->openAiCenter("")));
+    root.addView(btn("🧬  SKYNET ADAPTIVE CORE",()->startActivity(new Intent(this,SkynetEvolutionActivity.class))));
     root.addView(btn("🌐  SKYNET DISTRIBUTED",this::openDistributed));
     output=label("Hei! Søk på nettet, finn en app eller søk i SKYNETs lokale logg.",15);output.setBackgroundColor(PANEL);root.addView(output);
     root.addView(label("Hurtigvalg",18));root.addView(btn("Status",()->command("status")));root.addView(btn("Personvern",()->command("personvern")));root.addView(btn("Åpne lokalt SKYNET-dashboard",this::dashboard));
