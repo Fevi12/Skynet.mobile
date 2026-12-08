@@ -1,7 +1,7 @@
 # SKYNET Completion Blueprint
 
 **Status:** implementation and verification plan  
-**Candidate:** SKYNET 3.8 / Android package `no.skynet.mobile` (versionCode 11; release candidate branch, 2026-12-08)  
+**Baseline:** SKYNET 3.8 / Android package `no.skynet.mobile` (versionCode 11; main, 2026-12-08)  
 **Rule:** a capability is complete only when implementation, automated tests, device tests, privacy review, failure handling, and user documentation all pass.
 
 This document is an engineering control plan, not a claim that every item is already implemented.
@@ -34,7 +34,7 @@ The repository currently provides (verified against the 2026-12-08 main revision
 - Static website dashboard and release download flow.
 - GitHub Actions for Android debug APK build/signature verification, core checks, website checks, Termux shell syntax checks, and public module-status consistency checks.
 
-The 2026-12-08 SKYNET 3.8 candidate branch passed the 117-test Python/core suite, Termux shell syntax checks, website/documentation checks, Android debug APK compilation, Android lint, package identity verification, and APK signature verification. The CI artifact is available from the workflow run; it is not a production-signed release. Android lint reports **0 errors and 63 warnings**. Remaining warnings are chiefly hard-coded Norwegian UI strings, target/toolchain freshness, backup-rule metadata, storage-capacity guidance, and an optional Bouncy Castle trust-manager class detected inside the PDF dependency; these are not silently suppressed. Physical-device installation and upgrade remain separate gates.
+The 2026-12-08 SKYNET 3.8 main revision passed the 117-test Python/core suite, Termux shell syntax checks, website/documentation checks, Android debug APK compilation, Android lint, package identity verification, and APK signature verification. GitHub Release `android-146` now publishes `SKYNET-debug.apk`; it is a debug build, not a production-signed release. Android lint reports **0 errors and 63 warnings**. Remaining warnings are chiefly hard-coded Norwegian UI strings, target/toolchain freshness, backup-rule metadata, storage-capacity guidance, and an optional Bouncy Castle trust-manager class detected inside the PDF dependency; these are not silently suppressed. Physical-device installation and upgrade remain separate gates.
 
 Known boundaries that must remain visible:
 
