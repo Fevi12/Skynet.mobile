@@ -2,13 +2,21 @@ name: Build SKYNET Android APK
 on:
   push:
     branches: [main]
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "*.gradle"
+      - "gradlew"
+      - "gradle.properties"
+      - "settings.gradle"
+      - ".github/workflows/android.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: skynet-android-${{ github.ref }}
+  group: skynet-android-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
