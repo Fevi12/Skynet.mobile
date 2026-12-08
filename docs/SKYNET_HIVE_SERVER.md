@@ -58,3 +58,17 @@ bash tools/import_pdf_folder_termux.sh "$HOME/storage/downloads/SKYNET_PDF_LIBRA
 ```
 
 The helper creates and verifies a SQLite backup before import, then calls `skynet_core.pdf_import`. Each PDF page becomes a separately searchable HIVE source. Identical documents are naturally deduplicated by content hash; original files are never changed. The importer accepts files up to 40 MiB and 2,500 pages. Scanned/image-only PDFs are skipped with an explicit OCR-required reason.
+
+## Private community API (same Termux service)
+
+The authenticated server also provides a small SQLite-backed community API. It shares the same bearer-token gate and loopback/TLS binding policy as HIVE; it is not a public social network. Routes use `POST /api/community` with one of these JSON actions:
+
+- `{"action":"feed"}` — list the latest 100 posts and their replies.
+- `{"action":"post","author":"...","body":"..."}` — create a post.
+- `{"action":"reply","author":"...","post_id":1,"body":"..."}` — reply to a post.
+- `{"action":"react","author":"...","post_id":1}` — add one reaction per author and post.
+- `{"action":"rooms"}` / `{"action":"create_room","name":"..."}` — list or create rooms.
+- `{"action":"messages","room":"Generelt"}` — retrieve recent room messages.
+- `{"action":"send_message","author":"...","room":"Generelt","body":"..."}` — send a message.
+
+Community records are stored separately in `~/.skynet_private/hive_knowledge_community.db` (derived from the configured HIVE DB path). The same token protects these routes. The current Community website remains a local-browser prototype; it does not yet call these endpoints, and server-side accounts, permissions, realtime delivery, moderation, and file transfer are not implemented. Do not treat localStorage messages as synced or backed up.
