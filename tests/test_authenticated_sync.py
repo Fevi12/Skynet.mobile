@@ -1,7 +1,6 @@
 import copy
 import hashlib
 import hmac
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -32,9 +31,26 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
         self.engine.close()
         self.temp.cleanup()
 
+    def sync_payload(self, value=7, consent=True):
+        return {
+            "schema_version": 1,
+            "sync_id": "11111111-1111-4111-8111-111111111111",
+            "origin_device_id": "22222222-2222-4222-8222-222222222222",
+            "created_at": "2026-12-08T12:00:00Z",
+            "consent": consent,
+            "scopes": ["hive.records"],
+            "records": [{
+                "record_id": "33333333-3333-4333-8333-333333333333",
+                "record_type": "hive.note",
+                "revision": 1,
+                "updated_at": "2026-12-08T12:00:00Z",
+                "payload": {"value": value},
+            }],
+        }
+
     def envelope(self, payload=None, now=1_800_000_000):
         return self.engine.create_envelope(
-            "phone-a", "phone-b", payload or {"kind": "memory", "value": 7},
+            "phone-a", "phone-b", payload or self.sync_payload(),
             "a-v1", ttl_seconds=60, now=now,
         )
 
@@ -47,7 +63,8 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
             lambda message_id, sender, payload: seen.append((message_id, sender, payload))
         )
         self.assertEqual(applied, [env["message_id"]])
-        self.assertEqual(seen[0][1:], ("phone-a", {"kind": "memory", "value": 7}))
+        self.assertEqual(seen[0][1], "phone-a")
+        self.assertEqual(seen[0][2]["records"][0]["payload"], {"value": 7})
         self.assertEqual(self.engine.inbox_counts(), {"pending": 0, "applied": 1})
 
     def test_duplicate_message_is_idempotently_acknowledged(self):
@@ -59,7 +76,7 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
 
     def test_modified_payload_fails_authentication(self):
         env = self.envelope()
-        env["payload"]["value"] = 999
+        env["payload"]["records"][0]["payload"]["value"] = 999
         with self.assertRaises(AuthenticationError):
             self.engine.receive(env, "phone-b", {"phone-a"}, now=1_800_000_001)
 
@@ -110,7 +127,8 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
 
     def test_outbox_is_durable_until_transport_ack(self):
         message_id = self.engine.queue_outbound(
-            "phone-a", "phone-b", {"kind": "state"}, "a-v1", now=1_800_000_000
+            "phone-a", "phone-b", self.sync_payload(value=8), "a-v1",
+            now=1_800_000_000,
         )
         pending = self.engine.pending_outbound()
         self.assertEqual(len(pending), 1)
@@ -119,6 +137,10 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
         self.assertFalse(self.engine.mark_sent(message_id, now=1_800_000_003))
         self.assertEqual(self.engine.pending_outbound(), [])
 
+    def test_consent_is_mandatory_in_domain_payload(self):
+        with self.assertRaises(EnvelopeError):
+            self.envelope(self.sync_payload(consent=False))
+
     def test_short_key_is_rejected(self):
         engine = AuthenticatedSyncEngine(
             str(Path(self.temp.name) / "bad.sqlite3"),
@@ -126,7 +148,9 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
         )
         try:
             with self.assertRaises(AuthenticationError):
-                engine.create_envelope("phone-a", "phone-b", {}, "a-v1", now=10)
+                engine.create_envelope(
+                    "phone-a", "phone-b", self.sync_payload(), "a-v1", now=10
+                )
         finally:
             engine.close()
 
