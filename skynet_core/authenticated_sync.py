@@ -107,6 +107,7 @@ class AuthenticatedSyncEngine:
                 nonce TEXT NOT NULL,
                 envelope_json TEXT NOT NULL,
                 received_at INTEGER NOT NULL,
+                expires_at INTEGER NOT NULL DEFAULT 0,
                 UNIQUE(sender, nonce)
             );
             CREATE TABLE IF NOT EXISTS auth_sync_apply (
@@ -120,6 +121,29 @@ class AuthenticatedSyncEngine:
             CREATE INDEX IF NOT EXISTS auth_sync_apply_pending
                 ON auth_sync_apply(state, received_at);
             """
+        )
+        outbound_columns = {
+            row["name"] for row in self._db.execute("PRAGMA table_info(auth_sync_outbound)")
+        }
+        if "sent_at" not in outbound_columns:
+            self._db.execute("ALTER TABLE auth_sync_outbound ADD COLUMN sent_at INTEGER")
+        if "acknowledgement_json" not in outbound_columns:
+            self._db.execute(
+                "ALTER TABLE auth_sync_outbound ADD COLUMN acknowledgement_json TEXT"
+            )
+        nonce_columns = {
+            row["name"] for row in self._db.execute("PRAGMA table_info(auth_sync_nonces)")
+        }
+        if "expires_at" not in nonce_columns:
+            self._db.execute(
+                "ALTER TABLE auth_sync_nonces ADD COLUMN expires_at INTEGER NOT NULL DEFAULT 0"
+            )
+            self._db.execute(
+                "UPDATE auth_sync_nonces SET expires_at=received_at+? WHERE expires_at=0",
+                (MAX_TTL_SECONDS,),
+            )
+        self._db.execute(
+            "CREATE INDEX IF NOT EXISTS auth_sync_nonces_expiry ON auth_sync_nonces(expires_at)"
         )
         self._db.commit()
 
@@ -440,9 +464,10 @@ class AuthenticatedSyncEngine:
             with self._db:
                 self._db.execute(
                     """INSERT INTO auth_sync_nonces
-                       (message_id,sync_id,sender,nonce,envelope_json,received_at)
-                       VALUES (?,?,?,?,?,?)""",
-                    (message_id, payload["sync_id"], sender, nonce, encoded, current),
+                       (message_id,sync_id,sender,nonce,envelope_json,received_at,expires_at)
+                       VALUES (?,?,?,?,?,?,?)""",
+                    (message_id, payload["sync_id"], sender, nonce, encoded, current,
+                     int(envelope["expires_at"])),
                 )
                 row = self._db.execute(
                     "SELECT sync_id FROM auth_sync_apply WHERE sync_id=?",
@@ -491,6 +516,16 @@ class AuthenticatedSyncEngine:
                 )
             applied.append(row["message_id"])
         return applied
+
+    def prune_expired_replay_records(self, now: int | None = None) -> int:
+        """Bound replay-ledger growth after every stored message has expired."""
+        current = int(time.time()) if now is None else int(now)
+        cutoff = current - MAX_CLOCK_SKEW_SECONDS
+        with self._db:
+            cursor = self._db.execute(
+                "DELETE FROM auth_sync_nonces WHERE expires_at < ?", (cutoff,)
+            )
+        return cursor.rowcount
 
     def record_delivery_attempt(self, sync_id: str, maximum_attempts: int = 8) -> int:
         """Increment the existing journal's bounded retry counter."""
