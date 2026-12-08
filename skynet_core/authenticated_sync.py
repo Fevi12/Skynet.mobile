@@ -176,7 +176,7 @@ class AuthenticatedSyncEngine:
         if len(unsigned_bytes) + 80 > MAX_ENVELOPE_BYTES:
             raise EnvelopeError("envelope exceeds maximum size")
         envelope["signature"] = hmac.new(
-            self._key(sender, key_id), unsigned_bytes, hashlib.sha256
+            self._key(recipient, key_id), unsigned_bytes, hashlib.sha256
         ).hexdigest()
         return envelope
 
