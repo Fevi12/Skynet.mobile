@@ -156,7 +156,7 @@
       "id": "authenticated-sync",
       "name": "Authenticated Peer Sync Engine",
       "status": "foundation",
-      "scope": "HMAC-SHA-256 signed canonical envelopes, per-peer injected key lookup, peer/recipient checks, expiry, nonce replay defense and durable SQLite inbox/outbox; no TLS transport, key enrollment/rotation, signed acknowledgements or HIVE/MIND adapter yet"
+      "scope": "HMAC-SHA-256 signed canonical envelopes, injected per-peer key lookup, peer/recipient checks, expiry and nonce replay defense; directly reuses the existing SyncJournal for durable inbox/outbox, retry, digest and acknowledgement state; TLS transport, secure platform key provisioning, signed acknowledgements and HIVE/MIND adapter remain release gates"
     }
   ]
 }
