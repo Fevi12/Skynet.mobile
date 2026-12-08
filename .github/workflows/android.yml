@@ -121,9 +121,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-
   release:
-    name: Publish verified debug APK
+    name: Publish testing-only prerelease
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
@@ -136,16 +135,17 @@ jobs:
           name: SKYNET-debug-APK
           path: release-artifacts
 
-      - name: Publish downloadable APK release
+      - name: Publish testing-only prerelease
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-${{ github.run_number }}
-          name: SKYNET Android build ${{ github.run_number }}
+          tag_name: android-test-${{ github.run_number }}
+          name: SKYNET Android testing build ${{ github.run_number }}
           body: |
-            Automated SKYNET Android APK build.
-            Package and APK signature verified by GitHub Actions.
-            Debug build for testing.
+            Automated SKYNET Android DEBUG APK for testing only.
+            Package identity and APK signature were checked by GitHub Actions.
+            This is not a production-signed release and is not intended to be
+            represented as a stable production version.
           files: release-artifacts/SKYNET-debug.apk
-          prerelease: false
-          make_latest: true
+          prerelease: true
+          make_latest: false
           generate_release_notes: true
