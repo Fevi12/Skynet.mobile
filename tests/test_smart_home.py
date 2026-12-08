@@ -21,7 +21,7 @@ class SmartHomeContractTests(unittest.TestCase):
   with self.assertRaises(PermissionError): validate_action_intent(self.intent(entity_id="light.unknown"),self.catalog)
   with self.assertRaises(PermissionError): validate_action_intent(self.intent(action="unlock"),self.catalog)
  def test_safety_critical_device_denied(self):
-  lock={**self.device,"entity_id":"switch.front_door","safety_class":"door_lock"}
+  lock={**self.device,"entity_id":"switch.front_door","domain":"switch","safety_class":"door_lock"}
   result=validate_action_intent(self.intent(entity_id="switch.front_door"),validate_device_catalog([lock])); self.assertEqual(result["decision"],"deny")
  def test_parameter_ranges_bounded(self):
   climate={**self.device,"entity_id":"climate.house","domain":"climate","capabilities":["set_temperature"]}
