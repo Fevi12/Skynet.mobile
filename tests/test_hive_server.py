@@ -93,6 +93,7 @@ class HiveServerSecurityTests(unittest.TestCase):
                 })
                 with urlopen(request, timeout=3) as response:
                     self.assertEqual(response.status, 204)
+                    self.assertEqual(response.read(), b"")
                     self.assertEqual(response.headers.get("Access-Control-Allow-Origin"), "https://fevi12.github.io")
                     self.assertEqual(response.headers.get("Access-Control-Allow-Private-Network"), "true")
                 denied = Request(base + "/api/sources", method="OPTIONS", headers={
