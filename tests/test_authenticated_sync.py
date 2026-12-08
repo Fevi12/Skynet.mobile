@@ -80,6 +80,19 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
         with self.assertRaises(AuthenticationError):
             self.engine.receive(env, "phone-b", {"phone-a"}, now=1_800_000_001)
 
+    def test_reused_message_id_with_different_content_is_rejected(self):
+        original = self.envelope()
+        altered = copy.deepcopy(original)
+        altered["payload"]["records"][0]["payload"]["value"] = 999
+        altered["signature"] = hmac.new(
+            self.keys[("phone-a", "a-v1")],
+            _canonical(_unsigned(altered)),
+            hashlib.sha256,
+        ).hexdigest()
+        self.engine.receive(original, "phone-b", {"phone-a"}, now=1_800_000_001)
+        with self.assertRaises(ReplayError):
+            self.engine.receive(altered, "phone-b", {"phone-a"}, now=1_800_000_001)
+
     def test_unknown_peer_is_rejected(self):
         with self.assertRaises(AuthenticationError):
             self.engine.receive(self.envelope(), "phone-b", set(), now=1_800_000_001)
