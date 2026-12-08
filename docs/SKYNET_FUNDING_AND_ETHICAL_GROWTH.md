@@ -1,28 +1,34 @@
 # SKYNET funding, donations and ethical growth plan
 
 **Owner / project creator:** Omed Mushir Nadheer  
-**Status:** Planning only. No payment account, merchant approval, legal entity, donation recipient or donation balance is represented as active.
+**Status:** Bank transfer may be arranged manually on private request. Automated checkout, merchant onboarding and charitable donation collection are not represented as active.
 
 ## 1. Separate project income from charitable donations
 
 SKYNET's current funding statement is an intention, not a promise that donations are already being collected.
 
+**Bank transfer for project support:** Bank transfer is possible when a person requests it privately. The project owner provides the account number and necessary payment details directly to the requester through a private channel. Account details must never be committed to this repository, embedded in the Android APK, published on GitHub Pages, placed in public issues/comments, or written to application logs. Do not ask people to post financial details publicly. This is project support, not automatically a charitable donation or a tax-deductible gift.
+
 The proposed accounting waterfall is:
 
-1. Receive project revenue only through a properly registered and disclosed merchant/payment arrangement.
+1. Receive project revenue only through a properly documented arrangement and identify the recipient and legal capacity clearly.
 2. Pay documented operating costs, tax, payment fees, hosting, security, support and compliance costs.
 3. Approve and record a reinvestment budget for future SKYNET development.
 4. Calculate any genuinely remaining distributable net surplus using a published accounting period and method.
 5. Transfer the approved charitable amount to named, independently verifiable Norwegian organisations supporting people experiencing poverty.
 6. Publish a redacted statement with opening balance, income, fees, costs, reinvestment, transfers, closing balance, dates and recipient evidence.
 
-Do not call a payment a charitable donation if it is actually a contribution to a privately owned commercial software project. Keep project support, product sales, sponsorships and charitable donations as distinct categories with distinct recipients and terms. Donors must be told clearly whether they are supporting the project or donating to a charity.
+Do not call a payment a charitable donation if it is actually a contribution to a privately owned software project. Keep project support, product sales, sponsorships and charitable donations as distinct categories with distinct recipients and terms. Supporters must be told clearly whether they are supporting the project or donating to a charity.
 
 ## 2. Payment provider selection
 
+### Manual bank transfer — available on private request
+
+This is the current simple route for voluntary project support. Respond to requests privately with the correct account details and payment reference/instructions. Do not expose account details in public channels, source code, app packages, screenshots, logs or public reports. Share only the information needed to make the transfer.
+
 ### Vipps MobilePay Donations — preferred charity route, subject to eligibility
 
-Vipps says its Donations product is intended for organisations permitted to collect public donations without providing goods or services in return. It supports single and recurring gifts, shareable links/QR codes and donation reporting. The Donations API is optional and requires approval/access and merchant-level credentials. It is not a generic personal bank-transfer API.
+Vipps says its Donations product is intended for organisations permitted to collect public donations without providing goods or services in return. It supports single and recurring gifts, shareable links/QR codes and donation reporting. The Donations API is optional and requires approval/access and merchant-level credentials. It is not a generic personal payment API.
 
 Official references:
 - https://vippsmobilepay.com/nb-NO/donasjoner
@@ -30,15 +36,11 @@ Official references:
 - https://developer.vipps.no/docs/APIs/donations-api/
 - https://developer.vipps.no/docs/APIs/donations-api/quick-start/
 
-### Project-support route
+### Future automated project-support route
 
 For voluntary support of a privately developed software project, use a provider account that explicitly permits the actual legal form, activity and payment type. Review fees, refunds, chargebacks, tax/VAT treatment, consumer disclosures, KYC and payout ownership before activation. Do not label this as a tax-deductible charitable donation.
 
-### No public bank details
-
-Never place a personal bank account number, account credentials, API secret, client secret, donor personal data or private contact information in a public Git repository, Android APK or static website. Payment secrets must remain server-side in a secret manager/environment configuration. Do not accept card data directly; use hosted checkout from the payment provider.
-
-## 3. Activation checklist — payment page stays in preview until complete
+## 3. Activation checklist — automated checkout stays disabled until complete
 
 - [ ] Confirm who legally receives project support and in what capacity.
 - [ ] Confirm whether a registered company, association or charity is required for the selected payment product.
@@ -50,9 +52,9 @@ Never place a personal bank account number, account credentials, API secret, cli
 - [ ] Store credentials only in server-side secrets; verify webhook signatures and prevent duplicate processing.
 - [ ] Publish terms, privacy notice, refund/contact route, fees, intended allocation and reporting period.
 - [ ] Test in provider sandbox where available; production-only APIs must not be assumed testable.
-- [ ] Activate the payment button only after a real, verified provider URL and recipient are supplied.
+- [ ] Activate automated payment buttons only after a real, verified provider URL and recipient are supplied.
 
-No payment is collected by the current static preview page.
+The static page does not collect payments or automatically process bank transfers. Bank transfer details are shared manually and privately upon request.
 
 ## 4. Public impact report
 
