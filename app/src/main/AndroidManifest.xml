@@ -17,6 +17,7 @@
   <activity android:name=".GodsEyeActivity" android:exported="false"/>
   <activity android:name=".HiveActivity" android:exported="false"/>
   <activity android:name=".IncidentActivity" android:exported="false"/>
+  <activity android:name=".EvidenceIntakeActivity" android:exported="false"/>
   <activity android:name=".SkynetCoreActivity" android:exported="false"/>
   <activity android:name=".SkynetEvolutionActivity" android:exported="false"/>
   <activity android:name=".NetworkNodesActivity" android:exported="false"/>
