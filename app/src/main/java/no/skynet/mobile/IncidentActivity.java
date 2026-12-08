@@ -35,7 +35,7 @@ public class IncidentActivity extends Activity {
     severity=new Spinner(this);severity.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"info","low","medium","high","critical"}));root.addView(severity);
     root.addView(button("＋ Opprett lokal sak",this::createCase));
     root.addView(label("SAKER OG HISTORIKK",18));
-    list=label("",13);list.setBackgroundColor(panel);root.addView(list,new LinearLayout.LayoutParams(-1,0,1));
+    list=label("",13);list.setBackgroundColor(panel);root.addView(list,new LinearLayout.LayoutParams(-1,-2));
     root.addView(button("Vis revisjonslogg",this::showAudit));
     root.addView(button("Oppdater",this::refresh));
     ScrollView scroll=new ScrollView(this);scroll.addView(root);setContentView(scroll);refresh();
@@ -56,7 +56,7 @@ public class IncidentActivity extends Activity {
     refresh();
   }
   private void appendEvent(SQLiteDatabase db,String id,String type,String detail,String time){
-    String previous="0".repeat(64);
+    String previous="0000000000000000000000000000000000000000000000000000000000000000";
     try(Cursor c=db.rawQuery("SELECT event_hash FROM case_events ORDER BY event_id DESC LIMIT 1",null)){if(c.moveToFirst())previous=c.getString(0);}
     String hash=sha256(id+"|"+type+"|"+detail+"|"+time+"|"+previous);
     android.content.ContentValues event=new android.content.ContentValues();event.put("case_id",id);event.put("event_type",type);event.put("detail",detail);event.put("created_at",time);event.put("previous_hash",previous);event.put("event_hash",hash);db.insertOrThrow("case_events",null,event);
