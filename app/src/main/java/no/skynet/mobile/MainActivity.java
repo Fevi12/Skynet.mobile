@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
     root.addView(btn("GOD'S EYE VIEW",()->startActivity(new Intent(this,GodsEyeActivity.class))));
     root.addView(btn("SKYNET CORE",()->startActivity(new Intent(this,SkynetCoreActivity.class))));
     root.addView(btn("⌕  SKYNET HIVE — lokale dokumenter",()->startActivity(new Intent(this,HiveActivity.class))));
+    root.addView(btn("▣  SKYNET INCIDENT CASES — saksregister",()->startActivity(new Intent(this,IncidentActivity.class))));
     root.addView(btn("🧠  SKYNET AI CORE",()->openAiCenter("")));
     root.addView(btn("🧬  SKYNET ADAPTIVE CORE",()->startActivity(new Intent(this,SkynetEvolutionActivity.class))));
     root.addView(btn("🌐  SKYNET DISTRIBUTED",this::openDistributed));
