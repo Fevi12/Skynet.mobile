@@ -2,6 +2,11 @@
 
 SKYNET 3.8 is the current Android release baseline, with a SKYNET OS 3.9 preview layered into the repository: a native Android assistant shell, local adaptive-learning consoles, a Linux/Termux CLI, a private-mesh protocol foundation, the SKYNET web dashboard and a local Python knowledge core. The module registry is the source of truth for implementation status; not every roadmap component is complete.
 
+## Funding and transparency
+
+- [Public funding and donation preview](docs/donate.html) — no payments are active until recipient eligibility, provider onboarding and legal/accounting checks are complete.
+- [Funding and ethical growth policy](docs/SKYNET_FUNDING_AND_ETHICAL_GROWTH.md) — transparent allocation, reporting, PR principles and measurable operating goals.
+
 ## Website
 
 **SKYNET Research Lab:** [open the AI and mobile OS research portal](https://fevi12.github.io/Skynet.mobile/skynet-lab.html). It links the patent landscape, research papers, open mobile OS comparisons and the implementation strategy. Research material is not a claim that those capabilities are already shipped.
