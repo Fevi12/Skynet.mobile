@@ -34,7 +34,7 @@ The repository currently provides (verified against the 2026-12-08 main revision
 - Static website dashboard and release download flow.
 - GitHub Actions for Android debug APK build/signature verification, core checks, website checks, Termux shell syntax checks, and public module-status consistency checks.
 
-The 2026-12-08 SKYNET 3.8 main revision passed the 117-test Python/core suite, Termux shell syntax checks, website/documentation checks, Android debug APK compilation, Android lint, package identity verification, and APK signature verification. GitHub Release `android-146` now publishes `SKYNET-debug.apk`; it is a debug build, not a production-signed release. Android lint reports **0 errors and 61 warnings**. Android 12+ and legacy backup rules now explicitly exclude all private app data, and the storage status tool uses Android's allocatable-space estimate with a safe fallback. Remaining warnings are chiefly hard-coded Norwegian UI strings, target/toolchain freshness, and an optional Bouncy Castle trust-manager class detected inside the PDF dependency; these are not silently suppressed. Physical-device installation and upgrade remain separate gates.
+The 2026-12-08 SKYNET 3.8 main revision passed the 117-test Python/core suite, Termux shell syntax checks, website/documentation checks, Android debug APK compilation, Android lint, package identity verification, and APK signature verification. GitHub Release `android-146` now publishes `SKYNET-debug.apk`; it is a debug build, not a production-signed release. Android lint reports **0 errors and 5 warnings**. Android 12+ and legacy backup rules explicitly exclude all private app data; storage status uses Android's allocatable-space estimate with a safe fallback; and God's Eye, HIVE, Network Nodes, SKYNET Core and main-activity text now use Android string resources and plural formatting. The five remaining warnings are one deliberate target-SDK compatibility warning, one compile-SDK freshness warning, and three warnings for an optional Bouncy Castle trust-manager class inside the PDF dependency. They are documented rather than silently suppressed. Physical-device installation and upgrade remain separate gates.
 
 Known boundaries that must remain visible:
 
@@ -53,7 +53,7 @@ Known boundaries that must remain visible:
 - [ ] Add reproducible dependency and toolchain checks.
 - [ ] Add dependency vulnerability and secret scanning to CI.
 - [x] Add blocking Android lint to both APK CI workflows and upload the diagnostic report.
-- [ ] Resolve the remaining 61 lint warnings, including UI string resources and dependency/toolchain review.
+- [ ] Resolve the remaining 5 lint warnings: review compile/target SDK policy and the optional Bouncy Castle trust-manager class in the PDF dependency.
 - [ ] Add release version/tag consistency checks.
 - [ ] Establish production signing using a user-controlled secret or signing process; never store keystores in the repository.
 - [ ] Document install, upgrade, backup, restore, and rollback.
