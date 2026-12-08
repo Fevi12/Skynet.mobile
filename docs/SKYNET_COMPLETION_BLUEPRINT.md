@@ -1,7 +1,7 @@
 # SKYNET Completion Blueprint
 
 **Status:** implementation and verification plan  
-**Baseline:** SKYNET 3.8 / Android package `no.skynet.mobile` (versionCode 11; proposed release branch, 2026-12-08)  
+**Candidate:** SKYNET 3.8 / Android package `no.skynet.mobile` (versionCode 11; release candidate branch, 2026-12-08)  
 **Rule:** a capability is complete only when implementation, automated tests, device tests, privacy review, failure handling, and user documentation all pass.
 
 This document is an engineering control plan, not a claim that every item is already implemented.
@@ -34,7 +34,7 @@ The repository currently provides (verified against the 2026-12-08 main revision
 - Static website dashboard and release download flow.
 - GitHub Actions for Android debug APK build/signature verification, core checks, website checks, Termux shell syntax checks, and public module-status consistency checks.
 
-The 2026-12-08 remote verification run passed Python compilation, the unit-test suite, shell syntax checks, and the website entry-point/documentation checks. The Android APK build and physical-device install are separate gates; the most recent published APK remains a debug build. Android lint is being added as a required step in the APK workflow and must pass before this workstream can be marked complete.
+The 2026-12-08 SKYNET 3.8 candidate branch passed the 117-test Python/core suite, Termux shell syntax checks, website/documentation checks, Android debug APK compilation, Android lint, package identity verification, and APK signature verification. The CI artifact is available from the workflow run; it is not a production-signed release. Android lint reports **0 errors and 63 warnings**. Remaining warnings are chiefly hard-coded Norwegian UI strings, target/toolchain freshness, backup-rule metadata, storage-capacity guidance, and an optional Bouncy Castle trust-manager class detected inside the PDF dependency; these are not silently suppressed. Physical-device installation and upgrade remain separate gates.
 
 Known boundaries that must remain visible:
 
@@ -52,7 +52,7 @@ Known boundaries that must remain visible:
 
 - [ ] Add reproducible dependency and toolchain checks.
 - [ ] Add dependency vulnerability and secret scanning to CI.
-- [ ] Add Android lint and static analysis with documented suppressions.
+- [x] Add blocking Android lint to both APK CI workflows and upload the diagnostic report.\n- [ ] Resolve the remaining 63 lint warnings, including UI string resources and dependency/toolchain review.
 - [ ] Add release version/tag consistency checks.
 - [ ] Establish production signing using a user-controlled secret or signing process; never store keystores in the repository.
 - [ ] Document install, upgrade, backup, restore, and rollback.
