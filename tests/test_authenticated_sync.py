@@ -10,6 +10,7 @@ from skynet_core.authenticated_sync import (
     AuthenticationError,
     ReplayError,
     EnvelopeError,
+    SyncError,
     _canonical,
     _unsigned,
 )
@@ -149,6 +150,20 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
             self.assertEqual(duplicate["result"], "duplicate")
         finally:
             journal.close()
+
+    def test_acknowledgement_requires_durable_receive(self):
+        envelope = self.envelope()
+        receiver = AuthenticatedSyncEngine(
+            str(Path(self.temp.name) / "receiver-before-accept.sqlite3"),
+            lambda peer, key_id: self.keys[(peer, key_id)],
+        )
+        try:
+            with self.assertRaises(SyncError):
+                receiver.create_acknowledgement(
+                    envelope, "phone-b", {"phone-a"}, now=1_800_000_001
+                )
+        finally:
+            receiver.close()
 
     def test_outbox_is_durable_until_peer_signed_acknowledgement(self):
         message_id = self.engine.queue_outbound(
