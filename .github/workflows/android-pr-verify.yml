@@ -35,11 +35,11 @@ jobs:
       - uses: android-actions/setup-android@v4
 
       - name: Install Android SDK
-        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.13"
+          gradle-version: "8.14.8"
 
       - name: Validate project files
         run: |
@@ -67,9 +67,9 @@ jobs:
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           APP_ID="$(grep -Eo "applicationId[[:space:]]+['\"][^'\"]+['\"]" app/build.gradle | head -n1 | sed -E "s/.*['\"]([^'\"]+)['\"]$/\1/")"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee apk-info.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee apk-info.txt
           grep -F "package: name='$APP_ID'" apk-info.txt
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           sha256sum "$APK" | tee apk-sha256.txt
 
       - name: Upload debug APK artifact
