@@ -84,7 +84,8 @@ by the platform host and are not implemented by this module.
   provisioned securely. It does not provide confidentiality or forward secrecy.
 - Signed acknowledgements are bound to the message ID, sync ID, peer identities,
   key ID and message lifetime. The sender verifies the receipt before the
-  existing journal is marked acknowledged.
+  existing journal is marked acknowledged. The receipt means durable inbox
+  acceptance, not that HIVE/MIND application has completed.
 - The existing `SyncJournal` owns durable local queues, retry counters,
   digests and acknowledgement state; the auth layer adds message-level replay
   metadata. This is not a distributed consensus protocol.
