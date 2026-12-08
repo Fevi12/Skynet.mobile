@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gods_eye_title">GOD'S EYE VIEW // SKYNET 3.8</string>
+    <string name="gods_eye_title">GOD\\'S EYE VIEW // SKYNET 3.8</string>
     <string name="gods_eye_subtitle">LOCAL DEVICE STATUS • MANUAL REFRESH</string>
     <string name="gods_eye_refresh">Oppdater nettverksdata</string>
     <string name="gods_eye_open_nodes">Åpne Network Nodes</string>
