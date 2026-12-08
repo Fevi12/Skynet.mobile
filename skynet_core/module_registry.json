@@ -127,6 +127,12 @@
       "name": "Defensive Threat Intelligence Notebook",
       "status": "partial",
       "scope": "Local SQLite IOC notebook with source provenance, confidence, TLP markings and bounded search; no network collection, scanning or automatic response"
+    },
+    {
+      "id": "case-management",
+      "name": "Defensive Incident Case Manager",
+      "status": "partial",
+      "scope": "Local SQLite cases, severity/status, analyst notes, IOC references and hash-chained audit history; Android private case UI; no network collection or automated response"
     }
   ]
 }
