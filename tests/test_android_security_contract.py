@@ -38,13 +38,15 @@ class AndroidSecurityContractTests(unittest.TestCase):
         self.assertNotIn("ServerSocket", source)
         self.assertNotIn("registerService", source)
 
-    def test_search_webview_disables_scripts_and_limits_embedded_navigation(self):
+    def test_webview_only_enables_scripts_for_the_trusted_dashboard(self):
         source = (ROOT / "app/src/main/java/no/skynet/mobile/MainActivity.java").read_text(encoding="utf-8")
-        self.assertIn("st.setJavaScriptEnabled(false)", source)
-        self.assertIn("st.setDomStorageEnabled(false)", source)
+        self.assertIn('"fevi12.github.io".equalsIgnoreCase(startHost)', source)
+        self.assertIn("st.setJavaScriptEnabled(trustedDashboard)", source)
+        self.assertIn("st.setDomStorageEnabled(trustedDashboard)", source)
         self.assertIn("WebSettings.MIXED_CONTENT_NEVER_ALLOW", source)
         self.assertIn('host.equalsIgnoreCase("google.com")', source)
         self.assertIn('host.toLowerCase(Locale.ROOT).endsWith(".google.com")', source)
+        self.assertIn('"fevi12.github.io".equalsIgnoreCase(host)', source)
         self.assertIn("new Intent(Intent.ACTION_VIEW,uri)", source)
         self.assertIn("h.cancel()", source)
 
