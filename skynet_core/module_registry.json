@@ -114,7 +114,7 @@
       "id": "private-mesh",
       "name": "Private Device Mesh",
       "status": "foundation",
-      "scope": "Bounded HMAC-authenticated message envelopes, approved-peer scopes and replay protection; no TLS listener, VPN provisioning, key provisioning or active network transport"
+      "scope": "HMAC-authenticated peer envelopes, replay protection, signed acknowledgements and an opt-in TLS 1.2+ HTTPS transport with optional mTLS; no VPN provisioning, platform key enrollment, production certificate lifecycle or live multi-device deployment"
     },
     {
       "id": "skynet-os",
