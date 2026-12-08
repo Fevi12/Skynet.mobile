@@ -173,3 +173,17 @@ No mass import, deletion, project reset, or database migration should run before
 ## 5. Release gate
 
 A release must not be labelled “complete” while any critical item in sections B–G is unverified. The release notes must list known limitations, supported Android versions, build type, and the exact test results. A green CI build proves only the checks that CI actually ran; it does not prove device integration or access to private phone files.
+
+## 6. SKYNET OS and adaptive mesh preview (2026-12-08)
+
+The preview branch adds:
+- A local SKYNET OS web console at `docs/skynet-os.html`, linked from the main website. Its browser learning demo stores data only in browser local storage.
+- An Android adaptive console in `SkynetEvolutionActivity`, linked from the home screen. It stores its independent policy in app-private SharedPreferences.
+- A Python `AdaptivePolicy` reference engine with explicit feedback, bounded features, holdout-evaluated proposals, reviewer approval, immutable version history and rollback.
+- A private-mesh message contract with HMAC-SHA256 authentication, approved-peer scope checks, timestamp limits and SQLite replay rejection.
+- A default-deny private-mesh policy document and architecture guide.
+
+These are separate local implementations; browser, Android and Python state is not synchronized. The mesh verifier authenticates message content but does not encrypt transport. It opens no network listener. WireGuard setup, mutual TLS, Android Keystore keys, QR-based pairing, revocation across connected devices, live HIVE sync and real two-device interoperability remain incomplete. Do not advertise a connected mesh until those are implemented and verified.
+
+The design draws on public GitHub patterns from LangGraph (durable stateful workflows), OpenClaw (personal assistant and tool ecosystem), LightAgent (guardrails and lifecycle hooks), and agent-infrastructure catalogs (sandboxing, memory, observability and evaluation). No external source code is copied into this preview. Verify each upstream license and dependency before adopting code.
+

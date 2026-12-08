@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "3.8-android-hardening-main",
+  "release": "3.9-private-os-preview",
   "modules": [
     {
       "id": "core",
@@ -103,6 +103,24 @@
       "name": "SKYNET Matrix Avatar",
       "status": "present",
       "scope": "Generated avatar image served from docs/assets and displayed in main, HIVE and Community pages."
+    },
+    {
+      "id": "adaptive-core",
+      "name": "Adaptive Learning Core",
+      "status": "partial",
+      "scope": "Python SQLite-backed feedback learning, holdout-evaluated parameter proposals, explicit approval, immutable versions and rollback; Android and web local demos are not synchronized"
+    },
+    {
+      "id": "private-mesh",
+      "name": "Private Device Mesh",
+      "status": "foundation",
+      "scope": "Bounded HMAC-authenticated message envelopes, approved-peer scopes and replay protection; no TLS listener, VPN provisioning, key provisioning or active network transport"
+    },
+    {
+      "id": "skynet-os",
+      "name": "SKYNET OS Experience",
+      "status": "foundation",
+      "scope": "Cross-platform architecture and local web console; Android native adaptive console; not an OS kernel or unified cross-device runtime"
     }
   ]
 }

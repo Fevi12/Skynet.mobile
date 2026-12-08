@@ -29,6 +29,12 @@ python -m skynet_core.hive_cli search "your search terms"
 
 See `docs/SKYNET_COMPLETION_BLUEPRINT.md` for the verified completion gates and remaining work, `docs/SKYNET_HIVE_SEARCH.md` for local search commands, `docs/SKYNET_ANDROID_HIVE.md` for Android import boundaries, `docs/SKYNET_UNIFIED_3_3_MEDIA.md` for media ingestion boundaries, `docs/SKYNET_SELF_MODEL.md` for the functional self-model, and `docs/SKYNET_GODSEYE_ARCHITECTURE.md` for the God's Eye roadmap.
 
+## SKYNET OS preview
+
+Open the [SKYNET OS console](https://fevi12.github.io/Skynet.mobile/skynet-os.html) for the local adaptive-policy demo and the documented private-mesh trust boundary. The new Python core provides a SQLite-backed adaptive scorer that learns from explicit user ratings, evaluates proposed parameter changes on held-out feedback, requires reviewer approval, versions each change and supports rollback. The Android app has a separate local adaptive console. Browser, Android and Python states are not synchronized.
+
+The private-mesh foundation validates HMAC-authenticated message envelopes, approved-peer scopes, timestamps and replay protection. It does not yet provide encrypted transport, WireGuard provisioning, Android Keystore-backed peer keys, mutual-TLS listeners or live device sync. Network transport remains disabled. See [SKYNET OS architecture](docs/SKYNET_OS_ARCHITECTURE.md) and [private mesh policy](docs/SKYNET_PRIVATE_MESH_POLICY.json).
+
 ## Core and roadmap
 The Python module registry is validated by automated tests in GitHub Actions. Registry status is explicit: `present`, `partial`, `foundation` and `planned` are distinct. Planned and foundation modules are not complete capabilities. The self-model reports software state; it does not claim subjective consciousness, feelings or independent will.
 
