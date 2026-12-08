@@ -24,9 +24,9 @@ import com.tom_roush.pdfbox.text.PDFTextStripper;
  */
 public final class HiveActivity extends Activity {
     private static final int PICK_FILES = 7301;
-    private static final int MAX_FILES = 8;
-    private static final int MAX_BYTES = 15 * 1024 * 1024;
-    private static final int MAX_PDF_PAGES = 500;
+    private static final int MAX_FILES = 50;
+    private static final int MAX_BYTES = 40 * 1024 * 1024;
+    private static final int MAX_PDF_PAGES = 2500;
     private Store store;
     private TextView status, results;
     private EditText query;
@@ -51,7 +51,7 @@ public final class HiveActivity extends Activity {
         root.addView(title);
 
         TextView note = new TextView(this);
-        note.setText("Privat app-lokal kunnskapsbase. Velg PDF, TXT eller Markdown manuelt. Maks 8 filer per import, 15 MB per fil og 500 PDF-sider. Hver PDF-side lagres med kildehenvisning. Skannede PDF-er uten tekstlag krever OCR. Denne databasen er foreløpig separat fra Termux HIVE.");
+        note.setText("Privat app-lokal kunnskapsbase. Velg PDF, TXT eller Markdown manuelt. Maks 50 filer per import, 40 MB per fil og 2500 PDF-sider. Hver PDF-side lagres med kildehenvisning. Skannede PDF-er uten tekstlag krever OCR. Denne databasen er foreløpig separat fra Termux HIVE.");
         note.setTextColor(0xffb8c9dc);
         note.setPadding(0, dp(8), 0, dp(12));
         root.addView(note);
