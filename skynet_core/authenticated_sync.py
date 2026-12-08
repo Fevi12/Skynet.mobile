@@ -232,6 +232,13 @@ class AuthenticatedSyncEngine:
         message_id, remote_sender, _nonce, payload = self._verify(
             received_envelope, local_peer_id, allowed_peers, current
         )
+        encoded = json.dumps(received_envelope, sort_keys=True, separators=(",", ":"))
+        stored = self._db.execute(
+            "SELECT sender,envelope_json FROM auth_sync_nonces WHERE message_id=?",
+            (message_id,),
+        ).fetchone()
+        if stored is None or stored["sender"] != remote_sender or stored["envelope_json"] != encoded:
+            raise SyncError("cannot acknowledge a message before durable receive")
         key_id = received_envelope["key_id"]
         acknowledgement: dict[str, Any] = {
             "protocol": "skynet.sync.ack",
@@ -271,6 +278,7 @@ class AuthenticatedSyncEngine:
         ack = dict(acknowledgement)
         if (
             ack["protocol"] != "skynet.sync.ack"
+            or type(ack["version"]) is not int
             or ack["version"] != PROTOCOL_VERSION
             or ack["message_id"] != message_id
             or ack["sync_id"] != row["sync_id"]
@@ -278,6 +286,7 @@ class AuthenticatedSyncEngine:
             or ack["recipient"] != local_peer_id
             or ack["recipient"] != original["sender"]
             or ack["key_id"] != original["key_id"]
+            or not isinstance(ack["status"], str)
             or ack["status"] not in {"accepted", "duplicate"}
         ):
             raise AuthenticationError("acknowledgement does not match the outbound peer/message")
