@@ -50,19 +50,19 @@ public final class HiveActivity extends Activity {
         root.setBackgroundColor(0xff050c16);
 
         TextView title = new TextView(this);
-        title.setText("SKYNET HIVE // ANDROID");
+        title.setText(R.string.hive_title);
         title.setTextColor(0xffffffff);
         title.setTextSize(23);
         root.addView(title);
 
         TextView note = new TextView(this);
-        note.setText("Importer PDF, TXT eller Markdown til lokal HIVE. Maks 50 filer, 40 MB per fil og 2500 PDF-sider. Du kan også spørre den private Termux HIVE-serveren på samme telefon. Skannede PDF-er uten tekstlag krever OCR.");
+        note.setText(R.string.hive_note);
         note.setTextColor(0xffb8c9dc);
         note.setPadding(0, dp(8), 0, dp(12));
         root.addView(note);
 
         TextView serverLabel = new TextView(this);
-        serverLabel.setText("PRIVAT HIVE-SERVER // SAMME TELEFON");
+        serverLabel.setText(R.string.hive_server_label);
         serverLabel.setTextColor(0xff80d5ff);
         serverLabel.setTextSize(15);
         serverLabel.setPadding(0, dp(8), 0, dp(4));
@@ -70,8 +70,8 @@ public final class HiveActivity extends Activity {
 
         serverUrl = new EditText(this);
         serverUrl.setSingleLine(true);
-        serverUrl.setText("http://localhost:8766");
-        serverUrl.setHint("http://localhost:8766 eller HTTPS-adresse");
+        serverUrl.setText(R.string.hive_server_url);
+        serverUrl.setHint(R.string.hive_server_url_hint);
         serverUrl.setTextColor(0xffffffff);
         serverUrl.setHintTextColor(0xff9aabba);
         root.addView(serverUrl, new LinearLayout.LayoutParams(-1, dp(50)));
@@ -80,37 +80,37 @@ public final class HiveActivity extends Activity {
         serverToken.setSingleLine(true);
         serverToken.setInputType(android.text.InputType.TYPE_CLASS_TEXT |
             android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        serverToken.setHint("Lim inn privat HIVE-token");
+        serverToken.setHint(R.string.hive_server_token_hint);
         serverToken.setTextColor(0xffffffff);
         serverToken.setHintTextColor(0xff9aabba);
         root.addView(serverToken, new LinearLayout.LayoutParams(-1, dp(50)));
 
         Button serverAsk = new Button(this);
-        serverAsk.setText("Spør den private HIVE-serveren");
+        serverAsk.setText(R.string.hive_server_ask);
         serverAsk.setOnClickListener(v -> askServer());
         root.addView(serverAsk);
 
         TextView localLabel = new TextView(this);
-        localLabel.setText("LOKAL HIVE // OFFLINE DOKUMENTER");
+        localLabel.setText(R.string.hive_local_label);
         localLabel.setTextColor(0xff80d5ff);
         localLabel.setTextSize(15);
         localLabel.setPadding(0, dp(12), 0, dp(4));
         root.addView(localLabel);
 
         Button pick = new Button(this);
-        pick.setText("Importer PDF / tekstfiler");
+        pick.setText(R.string.hive_import_button);
         pick.setOnClickListener(v -> chooseFiles());
         root.addView(pick);
 
         query = new EditText(this);
         query.setSingleLine(true);
-        query.setHint("Søk i HIVE …");
+        query.setHint(R.string.hive_search_hint);
         query.setTextColor(0xffffffff);
         query.setHintTextColor(0xff9aabba);
         root.addView(query, new LinearLayout.LayoutParams(-1, dp(52)));
 
         Button search = new Button(this);
-        search.setText("Søk i kildene");
+        search.setText(R.string.hive_search_button);
         search.setOnClickListener(v -> search());
         root.addView(search);
 
@@ -128,7 +128,7 @@ public final class HiveActivity extends Activity {
         root.addView(results);
 
         Button back = new Button(this);
-        back.setText("Tilbake");
+        back.setText(R.string.hive_back);
         back.setOnClickListener(v -> finish());
         root.addView(back);
 
@@ -145,18 +145,18 @@ public final class HiveActivity extends Activity {
         final String token = serverToken.getText().toString().trim();
         final String question = query.getText().toString().trim();
         if (question.isEmpty()) {
-            results.setText("Skriv et spørsmål først.");
+            results.setText(R.string.hive_question_required);
             return;
         }
         if (token.isEmpty()) {
-            results.setText("Lim inn HIVE-tokenet fra Termux først.");
+            results.setText(R.string.hive_token_required);
             return;
         }
         if (!"http://localhost:8766".equals(base) && !base.startsWith("https://")) {
-            results.setText("Bruk http://localhost:8766 på samme telefon, eller en HTTPS-adresse.");
+            results.setText(R.string.hive_url_invalid);
             return;
         }
-        status.setText("Kontakter privat HIVE-server …");
+        status.setText(R.string.hive_connecting);
         new Thread(() -> {
             HttpURLConnection connection = null;
             try {
@@ -211,13 +211,13 @@ public final class HiveActivity extends Activity {
                 final String rendered = answer.toString();
                 runOnUiThread(() -> {
                     results.setText(rendered);
-                    status.setText("Svar fra privat Termux HIVE · kildehenvisninger inkludert");
+                    status.setText(R.string.hive_server_answer_status);
                 });
             } catch (Exception error) {
                 final String message = error.getMessage() == null ? "Tilkoblingen mislyktes." : error.getMessage();
                 runOnUiThread(() -> {
-                    results.setText("Kunne ikke hente svar fra privat HIVE: " + message);
-                    status.setText("Kontroller at Termux HIVE kjører og at tokenet er riktig.");
+                    results.setText(getString(R.string.hive_server_fetch_failed, message));
+                    status.setText(R.string.hive_server_check_status);
                 });
             } finally {
                 if (connection != null) connection.disconnect();
@@ -249,8 +249,7 @@ public final class HiveActivity extends Activity {
         } else if (data.getData() != null) {
             if (importOne(data.getData())) count++; else skipped++;
         }
-        status.setText("Importert: " + count + " · hoppet over: " + skipped +
-            " · lokale kilder totalt: " + store.count());
+        status.setText(getString(R.string.hive_import_result, count, skipped, store.count()));
     }
 
     private boolean importOne(Uri uri) {
@@ -317,14 +316,13 @@ public final class HiveActivity extends Activity {
     }
 
     private void refreshCount() {
-        status.setText("Lokale HIVE-kilder: " + store.count() +
-            " · lagres kun i SKYNET-appen");
+        status.setText(getString(R.string.hive_local_count, store.count()));
     }
 
     private void search() {
         String q = query.getText().toString().trim().toLowerCase(Locale.ROOT);
         if (q.isEmpty()) {
-            results.setText("Skriv et søkeord.");
+            results.setText(R.string.hive_search_term_required);
             return;
         }
         StringBuilder out = new StringBuilder();
@@ -341,8 +339,8 @@ public final class HiveActivity extends Activity {
             }
             if (hits >= 50) break;
         }
-        results.setText(hits == 0 ? "Ingen kildelinjer samsvarte." : out.toString());
-        status.setText("Søket ga " + hits + " linjetreff · kildehenvisning beholdt");
+        results.setText(hits == 0 ? getString(R.string.hive_no_matches) : out.toString());
+        status.setText(getString(R.string.hive_search_result, hits));
     }
 
     @Override protected void onDestroy() {
