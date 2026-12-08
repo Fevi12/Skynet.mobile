@@ -1,7 +1,7 @@
 # SKYNET Completion Blueprint
 
 **Status:** implementation and verification plan  
-**Baseline:** SKYNET 3.5 / Android package `no.skynet.mobile` (versionCode 8; repository main, 2026-12-04)  
+**Candidate:** SKYNET 3.8 / Android package `no.skynet.mobile` (versionCode 11; release candidate branch, 2026-12-08)  
 **Rule:** a capability is complete only when implementation, automated tests, device tests, privacy review, failure handling, and user documentation all pass.
 
 This document is an engineering control plan, not a claim that every item is already implemented.
@@ -24,7 +24,7 @@ A release is considered complete only when all applicable checks below are satis
 
 ## 2. Current verified baseline
 
-The repository currently provides (verified against the 2026-12-04 main revision):
+The repository currently provides (verified against the 2026-12-08 main revision):
 
 - Native Android assistant shell, speech input/output building blocks, network/device status, and God's Eye local status view.
 - Android HIVE for user-selected TXT/Markdown import with per-file size and count limits, private SQLite storage, and source-line search.
@@ -32,7 +32,9 @@ The repository currently provides (verified against the 2026-12-04 main revision
 - Metadata-only PDF/audio inventory by default, plus bounded optional PDF text extraction into the local Python knowledge base.
 - Functional self-model and a module registry with explicit capability states.
 - Static website dashboard and release download flow.
-- GitHub Actions for Android debug APK build/signature verification, core checks, and website checks.
+- GitHub Actions for Android debug APK build/signature verification, core checks, website checks, Termux shell syntax checks, and public module-status consistency checks.
+
+The 2026-12-08 SKYNET 3.8 candidate branch passed the 117-test Python/core suite, Termux shell syntax checks, website/documentation checks, Android debug APK compilation, Android lint, package identity verification, and APK signature verification. The CI artifact is available from the workflow run; it is not a production-signed release. Android lint reports **0 errors and 63 warnings**. Remaining warnings are chiefly hard-coded Norwegian UI strings, target/toolchain freshness, backup-rule metadata, storage-capacity guidance, and an optional Bouncy Castle trust-manager class detected inside the PDF dependency; these are not silently suppressed. Physical-device installation and upgrade remain separate gates.
 
 Known boundaries that must remain visible:
 
@@ -50,7 +52,8 @@ Known boundaries that must remain visible:
 
 - [ ] Add reproducible dependency and toolchain checks.
 - [ ] Add dependency vulnerability and secret scanning to CI.
-- [ ] Add Android lint and static analysis with documented suppressions.
+- [x] Add blocking Android lint to both APK CI workflows and upload the diagnostic report.
+- [ ] Resolve the remaining 63 lint warnings, including UI string resources and dependency/toolchain review.
 - [ ] Add release version/tag consistency checks.
 - [ ] Establish production signing using a user-controlled secret or signing process; never store keystores in the repository.
 - [ ] Document install, upgrade, backup, restore, and rollback.

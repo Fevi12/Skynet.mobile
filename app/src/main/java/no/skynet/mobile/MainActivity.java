@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
   int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
   TextView label(String s,int size){TextView v=new TextView(this);v.setText(s);v.setTextColor(Color.WHITE);v.setTextSize(size);v.setPadding(dp(6),dp(9),dp(6),dp(9));return v;}
   Button btn(String s,Runnable r){Button b=new Button(this);b.setText(s);b.setTextColor(Color.WHITE);b.setAllCaps(false);b.setOnClickListener(v->r.run());return b;}
-  LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(16),dp(12),dp(16),dp(20));l.setBackgroundColor(BG);return l;}
+  LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(dp(16),dp(12),dp(16),dp(20));l.setBackgroundColor(BG);return l;}
   @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);personality=new SkynetPersonality(this);
     distributedMemory=new SkynetMemoryStore(this);
     recovery=new SkynetRecovery(this);
@@ -83,9 +83,18 @@ public class MainActivity extends Activity {
   void searchWeb(){if(!needQuery())return;currentQuery=query();if(distributedMemory!=null)distributedMemory.remember("user",currentQuery);audit("web_search:"+currentQuery);showWeb("https://www.google.com/search?q="+Uri.encode(currentQuery));}
   void showWeb(String url){
     LinearLayout page=column();page.addView(label("SKYNET SEARCH",20));page.addView(btn("Tilbake til søk",()->home()));
-    web=new WebView(this);WebSettings st=web.getSettings();st.setJavaScriptEnabled(true);st.setDomStorageEnabled(true);st.setLoadsImagesAutomatically(true);st.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+    web=new WebView(this);Uri startUri=Uri.parse(url);String startHost=startUri.getHost();
+    boolean trustedDashboard="fevi12.github.io".equalsIgnoreCase(startHost);
+    WebSettings st=web.getSettings();st.setJavaScriptEnabled(trustedDashboard);st.setDomStorageEnabled(trustedDashboard);st.setLoadsImagesAutomatically(true);st.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
     web.setBackgroundColor(BG);web.setWebViewClient(new WebViewClient(){
-      @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req){String scheme=req.getUrl().getScheme();return !"https".equalsIgnoreCase(scheme);}
+      @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req){
+        Uri uri=req.getUrl();String scheme=uri.getScheme();String host=uri.getHost();
+        boolean googleHost=host!=null&&(host.equalsIgnoreCase("google.com")||host.toLowerCase(Locale.ROOT).endsWith(".google.com"));
+        boolean dashboardHost="fevi12.github.io".equalsIgnoreCase(host);
+        if("https".equalsIgnoreCase(scheme)&&(googleHost||dashboardHost))return false;
+        if("https".equalsIgnoreCase(scheme)){try{startActivity(new Intent(Intent.ACTION_VIEW,uri));}catch(Exception e){reply("Fant ingen nettleser for denne lenken.");}}
+        return true;
+      }
       @Override public void onReceivedSslError(WebView v,android.webkit.SslErrorHandler h,android.net.http.SslError e){h.cancel();}
     });
     page.addView(web,new LinearLayout.LayoutParams(-1,0,1));setContentView(page);web.loadUrl(url);
@@ -93,14 +102,14 @@ public class MainActivity extends Activity {
   void searchApps(){
     if(!needQuery())return;String q=query().toLowerCase(new Locale("nb","NO"));audit("app_search:"+query());
     LinearLayout page=column();page.addView(label("APP-SØK",22));page.addView(label("Installerte apper som matcher «"+query()+"»",14));page.addView(btn("Tilbake til søk",()->home()));
-    ScrollView sc=new ScrollView(this);LinearLayout results=new LinearLayout(this);results.setOrientation(1);
+    ScrollView sc=new ScrollView(this);LinearLayout results=new LinearLayout(this);results.setOrientation(LinearLayout.VERTICAL);
     Intent launcher=new Intent(Intent.ACTION_MAIN,null);launcher.addCategory(Intent.CATEGORY_LAUNCHER);
     PackageManager pm=getPackageManager();List<ResolveInfo> found=pm.queryIntentActivities(launcher,0);int count=0;
     Collections.sort(found,(a,b)->String.CASE_INSENSITIVE_ORDER.compare(String.valueOf(a.loadLabel(pm)),String.valueOf(b.loadLabel(pm))));
     for(ResolveInfo ri:found){String name=String.valueOf(ri.loadLabel(pm));String pkg=ri.activityInfo.packageName;if(!name.toLowerCase(new Locale("nb","NO")).contains(q)&&!pkg.toLowerCase(Locale.ROOT).contains(q))continue;
-      LinearLayout item=new LinearLayout(this);item.setOrientation(0);item.setPadding(dp(8),dp(8),dp(8),dp(8));item.setBackgroundColor(PANEL);
+      LinearLayout item=new LinearLayout(this);item.setOrientation(LinearLayout.HORIZONTAL);item.setPadding(dp(8),dp(8),dp(8),dp(8));item.setBackgroundColor(PANEL);
       ImageView icon=new ImageView(this);icon.setImageDrawable(ri.loadIcon(pm));item.addView(icon,new LinearLayout.LayoutParams(dp(42),dp(42)));
-      LinearLayout texts=new LinearLayout(this);texts.setOrientation(1);texts.addView(label(name,16));texts.addView(label(pkg,11));item.addView(texts,new LinearLayout.LayoutParams(0,-2,1));
+      LinearLayout texts=new LinearLayout(this);texts.setOrientation(LinearLayout.VERTICAL);texts.addView(label(name,16));texts.addView(label(pkg,11));item.addView(texts,new LinearLayout.LayoutParams(0,-2,1));
       item.setOnClickListener(v->{try{Intent app=pm.getLaunchIntentForPackage(pkg);if(app!=null){audit("app_launch:"+pkg);startActivity(app);}else reply("Android tilbyr ingen startaktivitet for denne appen.");}catch(Exception e){reply("Kunne ikke åpne appen.");}});
       results.addView(item,new LinearLayout.LayoutParams(-1,-2));View gap=new View(this);results.addView(gap,new LinearLayout.LayoutParams(1,dp(6)));count++;
     }
@@ -355,7 +364,7 @@ public class MainActivity extends Activity {
   }
 
   void configurePersonality(){
-    LinearLayout form=new LinearLayout(this); form.setOrientation(1);
+    LinearLayout form=new LinearLayout(this); form.setOrientation(LinearLayout.VERTICAL);
     EditText name=new EditText(this); name.setSingleLine(true); name.setHint("Navn");
     name.setText(personality.getName()); form.addView(name);
     Spinner style=new Spinner(this); String[] styles={"friendly","concise","curious"};

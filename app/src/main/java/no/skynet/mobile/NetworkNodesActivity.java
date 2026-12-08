@@ -45,7 +45,7 @@ public final class NetworkNodesActivity extends Activity {
         super.onCreate(b);
         nsd = (NsdManager) getSystemService(Context.NSD_SERVICE);
         LinearLayout root = new LinearLayout(this);
-        root.setOrientation(1); root.setPadding(dp(16), dp(12), dp(16), dp(16));
+        root.setOrientation(LinearLayout.VERTICAL); root.setPadding(dp(16), dp(12), dp(16), dp(16));
         root.setBackgroundColor(0xff050c16);
         root.addView(label("SKYNET • NETWORK NODES", 22));
         root.addView(label("Oppdag frivillige tjenesteannonseringer. Oppdagelse bekrefter ikke identitet eller tillit.", 14));
@@ -62,7 +62,7 @@ public final class NetworkNodesActivity extends Activity {
         root.addView(button("Tilbake", this::finish));
         root.addView(label("FUNNE NODER • LOKAL HISTORIKK", 17));
         ScrollView scroll = new ScrollView(this);
-        results = new LinearLayout(this); results.setOrientation(1);
+        results = new LinearLayout(this); results.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(results);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);

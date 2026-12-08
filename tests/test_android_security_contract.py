@@ -13,8 +13,8 @@ class AndroidSecurityContractTests(unittest.TestCase):
 
     def test_android_version_is_the_published_baseline(self):
         gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
-        self.assertIn("versionCode 10", gradle)
-        self.assertIn("versionName '3.7'", gradle)
+        self.assertIn("versionCode 11", gradle)
+        self.assertIn("versionName '3.8'", gradle)
 
     def test_android_hive_has_pdf_extraction_and_page_provenance(self):
         gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
@@ -38,9 +38,17 @@ class AndroidSecurityContractTests(unittest.TestCase):
         self.assertNotIn("ServerSocket", source)
         self.assertNotIn("registerService", source)
 
-    def test_webview_rejects_non_https_navigation(self):
+    def test_webview_only_enables_scripts_for_the_trusted_dashboard(self):
         source = (ROOT / "app/src/main/java/no/skynet/mobile/MainActivity.java").read_text(encoding="utf-8")
-        self.assertIn('return !"https".equalsIgnoreCase(scheme);', source)
+        self.assertIn('"fevi12.github.io".equalsIgnoreCase(startHost)', source)
+        self.assertIn("st.setJavaScriptEnabled(trustedDashboard)", source)
+        self.assertIn("st.setDomStorageEnabled(trustedDashboard)", source)
+        self.assertIn("WebSettings.MIXED_CONTENT_NEVER_ALLOW", source)
+        self.assertIn('host.equalsIgnoreCase("google.com")', source)
+        self.assertIn('host.toLowerCase(Locale.ROOT).endsWith(".google.com")', source)
+        self.assertIn('"fevi12.github.io".equalsIgnoreCase(host)', source)
+        self.assertIn("new Intent(Intent.ACTION_VIEW,uri)", source)
+        self.assertIn("h.cancel()", source)
 
     def test_gods_eye_does_not_claim_to_scan_or_detect_nodes(self):
         source = (ROOT / "app/src/main/java/no/skynet/mobile/GodsEyeActivity.java").read_text(encoding="utf-8")

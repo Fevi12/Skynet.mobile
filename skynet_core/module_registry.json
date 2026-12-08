@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "3.7-private-hive-community-foundation",
+  "release": "3.8-android-hardening-candidate",
   "modules": [
     {
       "id": "core",

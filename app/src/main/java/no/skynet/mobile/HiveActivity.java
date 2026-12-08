@@ -45,7 +45,7 @@ public final class HiveActivity extends Activity {
         PDFBoxResourceLoader.init(getApplicationContext());
         store = new Store();
         LinearLayout root = new LinearLayout(this);
-        root.setOrientation(1);
+        root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(16), dp(12), dp(16), dp(20));
         root.setBackgroundColor(0xff050c16);
 
