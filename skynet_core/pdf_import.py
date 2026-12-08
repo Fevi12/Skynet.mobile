@@ -33,7 +33,7 @@ def extract_pdf(path: Path) -> tuple[str, list[tuple[int, str]]]:
     except ImportError as exc:
         raise RuntimeError("pypdf is missing; install it with python -m pip install pypdf") from exc
     try:
-        reader = PdfReader(str(path), strict=True)
+        reader = PdfReader(str(path), strict=False)
         if reader.is_encrypted:
             raise ValueError("encrypted_pdf")
         if len(reader.pages) > MAX_PDF_PAGES:
