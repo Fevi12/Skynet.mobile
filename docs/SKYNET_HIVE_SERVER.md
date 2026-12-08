@@ -44,7 +44,7 @@ Do not upload private keys or token files to GitHub.
 ## Important boundaries
 
 - This API retrieves source excerpts. It is not yet a generative LLM and will not invent a prose answer unsupported by source text.
-- The HIVE website now has an optional connection panel. On the same phone as Termux, it can target `http://127.0.0.1:8766`, use the one-time token, import selected PDFs to the Termux database, and query that database. Chrome may ask permission for local-network access. The website still retains a separate browser-local index. The Android app database is also separate until authenticated app pairing is completed.
+- The HIVE website now has an optional connection panel. On the same phone as Termux, it can target `http://127.0.0.1:8766`, use the one-time token, import selected PDFs to the Termux database, and query that database. Chrome may ask permission for local-network access. The Android HIVE screen can also query `http://localhost:8766` with the same token; Android's network security config permits cleartext only to `localhost` and denies it everywhere else. The Android app retains a separate offline index for documents imported directly into the app.
 - Do not put PDF files, extracted text, SQLite databases, exports, tokens, certificates, or personal device paths in the public repository.
 - The API must be paired with the website and Android client using a secure HTTPS origin and explicit user-provided server address/token.
 
