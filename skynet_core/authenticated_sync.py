@@ -243,7 +243,7 @@ class AuthenticatedSyncEngine:
             raise EnvelopeError("invalid message lifetime")
         if issued > now + MAX_CLOCK_SKEW_SECONDS:
             raise EnvelopeError("message timestamp is in the future")
-        if expires < now:
+        if expires <= now:
             raise EnvelopeError("message has expired")
         payload = envelope["payload"]
         if not isinstance(payload, Mapping):
