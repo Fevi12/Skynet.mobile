@@ -63,7 +63,7 @@ def extract_pdf_pages(raw: bytes) -> list[tuple[int, str]]:
     except ImportError as exc:
         raise RuntimeError("PDF support requires pypdf. Install it with: python -m pip install pypdf") from exc
     try:
-        reader = PdfReader(io.BytesIO(raw), strict=True)
+        reader = PdfReader(io.BytesIO(raw), strict=False)
         if reader.is_encrypted:
             raise ValueError("Encrypted PDFs are not supported. Export an unlocked copy first.")
         if len(reader.pages) > MAX_PDF_PAGES:
