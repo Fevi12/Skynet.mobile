@@ -70,8 +70,9 @@ class AndroidSecurityContractTests(unittest.TestCase):
 
     def test_gods_eye_does_not_claim_to_scan_or_detect_nodes(self):
         source = (ROOT / "app/src/main/java/no/skynet/mobile/GodsEyeActivity.java").read_text(encoding="utf-8")
+        resources = (ROOT / "app/src/main/res/values/strings.xml").read_text(encoding="utf-8")
         self.assertIn("VISUAL STATUS ONLY - NO SCANNING", source)
-        self.assertIn("Lagrede nodeoppføringer", source)
+        self.assertIn("Lagrede nodeoppføringer", resources)
         self.assertNotIn("postDelayed", source)
         self.assertNotIn("LOCAL NETWORK RADAR", source)
 
