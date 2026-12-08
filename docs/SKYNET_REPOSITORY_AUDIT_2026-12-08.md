@@ -120,3 +120,13 @@ A fresh comparison found 17 non-main branches; all were divergent from current m
 
 Branch protection was not changed. The available GitHub connection does not expose a branch-protection write operation, and an API read attempt was denied. Do not interpret the new CI workflows as enforced required checks until repository rules are configured and verified.
 
+
+
+## Additional security hardening — latest main 70d75fc
+
+- The Android APK workflow now grants only `contents: read` to the build job. Publishing a GitHub Release is isolated in a separate job with `contents: write`, and it consumes the already-built, verified artifact. Pull-request builds do not run the release job.
+- README's opening version statement now matches the documented Android 3.9 / versionCode 12 baseline.
+- CodeQL initially exposed a configuration error: Python does not support the `autobuild` mode. The workflow was corrected to use separate matrix entries: Java/Kotlin with `autobuild`, Python with `none`. The corrected run is queued/pending at the time of this update; a successful CodeQL result has not yet been observed.
+- Dependabot created update PRs #18 (Gradle group) and #19 (GitHub Actions group). PR #19's Android build reached a successful debug-APK build step and was running lint when checked; it is not merged. Major action updates remain subject to full CI and compatibility review.
+
+Latest main ref at this follow-up: `70d75fc7e2655eb9b42935cab834a3553ed058ec`. The successful Core Verification run recorded above remains the latest confirmed Python test-suite pass; subsequent workflow-only edits have not yet been fully revalidated on main.
