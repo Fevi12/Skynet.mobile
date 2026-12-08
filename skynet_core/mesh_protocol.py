@@ -37,8 +37,8 @@ def sign_message(*,sender_id:str,message_type:str,scope:str,payload:Mapping[str,
                  secret:bytes,sent_at:str|None=None,message_id:str|None=None)->dict[str,Any]:
     sender=_uuid(sender_id,"sender_id"); identifier=_uuid(message_id or str(uuid.uuid4()),"message_id")
     key=_secret(secret)
-    if message_type not in ALLOWED_MESSAGES: raise ValueError("unsupported message_type")
-    if scope not in ALLOWED_SCOPES: raise ValueError("unsupported data scope")
+    if not isinstance(message_type,str) or message_type not in ALLOWED_MESSAGES: raise ValueError("unsupported message_type")
+    if not isinstance(scope,str) or scope not in ALLOWED_SCOPES: raise ValueError("unsupported data scope")
     if not isinstance(payload,Mapping): raise ValueError("payload must be a JSON object")
     stamp=sent_at or datetime.now(timezone.utc).isoformat().replace("+00:00","Z"); _timestamp(stamp)
     body={"schema_version":1,"message_id":identifier,"sender_id":sender,"message_type":message_type,
@@ -80,7 +80,8 @@ class MeshVerifier:
         peer=self.peers.get(sender_id)
         if peer is None: raise PermissionError("peer is not locally approved")
         message_type,scope=envelope["message_type"],envelope["scope"]
-        if message_type not in ALLOWED_MESSAGES or scope not in ALLOWED_SCOPES: raise ValueError("unsupported message type or scope")
+        if not isinstance(message_type,str) or message_type not in ALLOWED_MESSAGES or not isinstance(scope,str) or scope not in ALLOWED_SCOPES:
+            raise ValueError("unsupported message type or scope")
         if scope not in peer["scopes"]: raise PermissionError("peer is not approved for this data scope")
         if not isinstance(envelope["payload"],Mapping): raise ValueError("payload must be a JSON object")
         stamp=_timestamp(envelope["sent_at"]); clock=now or datetime.now(timezone.utc)
