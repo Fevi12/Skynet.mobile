@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import sqlite3
 from typing import Any
+from skynet_core.threat_intel import normalize_indicator
 
 STATUSES = {"new", "triage", "investigating", "contained", "resolved", "closed"}
 SEVERITIES = {"info", "low", "medium", "high", "critical"}
@@ -147,7 +148,7 @@ class CaseManager:
                        *, source_note: str = "") -> dict[str, Any]:
         if indicator_type not in {"ipv4","ipv6","domain","sha256"}:
             raise ValueError("unsupported indicator type")
-        value = _clean_text(value,253,"indicator",True)
+        value = normalize_indicator(indicator_type, value)
         source_note = _clean_text(source_note,500,"source note")
         with self.db:
             self._require_case(case_id)
