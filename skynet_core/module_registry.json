@@ -121,6 +121,18 @@
       "name": "SKYNET OS Experience",
       "status": "foundation",
       "scope": "Cross-platform architecture, local web console, Android adaptive console and Linux/Termux CLI; not an OS kernel or unified cross-device runtime"
+    },
+    {
+      "id": "research-lab",
+      "name": "SKYNET Research Lab",
+      "status": "present",
+      "scope": "Static GitHub Pages research portal for AI patent landscape, agent architecture and mobile OS research; documents are research, not implemented runtime capabilities."
+    },
+    {
+      "id": "evidence-ledger",
+      "name": "Shared Evidence Ledger",
+      "status": "foundation",
+      "scope": "Local append-only SQLite evidence records for HIVE/SENTINEL/God’s Eye adapters; source provenance, SHA-256 integrity, review states and hypothesis-labelled relations; no network collection or automated truth judgement"
     }
   ]
 }
