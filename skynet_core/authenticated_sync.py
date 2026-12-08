@@ -325,9 +325,13 @@ class AuthenticatedSyncEngine:
         journal_row = self._db.execute(
             "SELECT digest,state FROM sync_outbox WHERE sync_id=?", (row["sync_id"],)
         ).fetchone()
-        if journal_row is None or journal_row["state"] != "pending":
+        if journal_row is None:
             return False
-        self._journal.acknowledge(row["sync_id"], journal_row["digest"])
+        if journal_row["state"] == "pending":
+            self._journal.acknowledge(row["sync_id"], journal_row["digest"])
+        elif journal_row["state"] != "acknowledged":
+            return False
+        # Recover if the journal commit succeeded before the auth metadata write.
         with self._db:
             self._db.execute(
                 """UPDATE auth_sync_outbound
