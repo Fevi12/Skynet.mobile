@@ -117,7 +117,7 @@
       "id": "private-mesh",
       "name": "Private Device Mesh",
       "status": "foundation",
-      "scope": "Bounded HMAC-authenticated message envelopes, approved-peer scopes and replay protection; no TLS listener, VPN provisioning, key provisioning or active network transport"
+      "scope": "HMAC-authenticated peer envelopes, replay protection, signed acknowledgements and an opt-in TLS 1.2+ HTTPS transport with optional mTLS; no VPN provisioning, platform key enrollment, production certificate lifecycle or live multi-device deployment"
     },
     {
       "id": "skynet-os",
@@ -179,7 +179,8 @@
     "A durable local sync journal supports idempotent outbox/inbox records and bounded retry counters; incoming envelopes are validated and recorded but never applied, and no network transport exists.",
     "SKYNET Unified platform page and Android entry point are published; Windows/macOS/iOS native clients remain planned and live cross-device sync is not enabled.",
     "Authenticated peer sync now signs and verifies the existing consent-bound sync contract and maintains durable local queues; no device-to-device transport or platform key enrollment is enabled.",
-    "Authenticated sync includes an opt-in TLS-only HTTPS client/receiver with optional mutual TLS; no listener starts automatically, and production key/certificate provisioning plus HIVE/MIND integration remain disabled."
+    "Authenticated sync includes an opt-in TLS-only HTTPS client/receiver with optional mutual TLS; no listener starts automatically, and production key/certificate provisioning plus HIVE/MIND integration remain disabled.",
+    "The private-mesh module now has a reusable opt-in TLS HTTPS transport, but no peer pairing, production key/certificate provisioning, VPN or live deployment is enabled."
   ],
   "device_pairing": {
     "status": "disabled",
