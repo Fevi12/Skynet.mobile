@@ -2,8 +2,8 @@
 
 ## Implemented in this change
 
-`skynet_core/authenticated_sync.py` adds a durable, transport-independent peer
-sync engine:
+`skynet_core/authenticated_sync.py` adds an authenticated peer layer over the
+existing `skynet_core.sync_journal.SyncJournal` (not a parallel replacement):
 
 - HMAC-SHA-256 message authentication over canonical JSON.
 - Per-peer, per-key-id key lookup through an injected key resolver.
@@ -12,12 +12,14 @@ sync engine:
 - Direct validation through the existing `skynet_core.sync_contract` schema,
   including explicit consent, approved record types/scopes, bounded fields and
   rejection of credentials or other prohibited private fields.
-- Durable SQLite inbox/outbox with WAL, duplicate detection and sender-nonce
-  replay protection.
-- Pending inbox rows survive process restarts and failed domain handlers can
-  be retried.
-- Outbound messages remain queued until the transport reports successful
-  delivery and the caller marks them sent.
+- Reuses the existing `SyncJournal` tables for consent-bound inbox/outbox,
+  bounded retry counters, stable digests and acknowledgement state.
+- Adds a separate authentication/replay ledger and signed-envelope mapping,
+  without colliding with or replacing existing journal tables.
+- Pending inbox rows survive process restarts; failed domain handlers can be
+  retried through the existing durable journal plus an apply-state ledger.
+- Outbound messages remain in the existing journal until the host verifies a
+  peer-authenticated acknowledgement and calls `mark_sent`.
 
 The module has no default keys, no secret-generation side effect, no network
 listener, and no automatic execution of received commands.
@@ -77,7 +79,9 @@ by the platform host and are not implemented by this module.
 
 - HMAC-SHA-256 provides integrity and peer authentication only when keys are
   provisioned securely. It does not provide confidentiality or forward secrecy.
-- SQLite provides durable local queues, not a distributed consensus protocol.
+- The existing `SyncJournal` owns durable local queues, retry counters,
+  digests and acknowledgement state; the auth layer adds message-level replay
+  metadata. This is not a distributed consensus protocol.
 - The inbox rejects a repeated sender nonce and treats an identical
   `message_id` as a harmless duplicate.
 - A handler failure leaves the record pending. Because a process can stop after
@@ -92,7 +96,8 @@ by the platform host and are not implemented by this module.
 
 `tests/test_authenticated_sync.py` covers authentic delivery, signature
 tampering, peer/recipient rejection, expiry, duplicate messages, nonce replay,
-retry after handler failure, outbox acknowledgement, and short-key rejection.
+retry after handler failure, outbox acknowledgement, short-key rejection, and
+interoperability with the pre-existing `SyncJournal` tables.
 
 ## Release gates still open
 
