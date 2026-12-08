@@ -92,12 +92,12 @@ public final class GodsEyeActivity extends Activity {
         refreshData();
 
         LinearLayout root = new LinearLayout(this);
-        root.setOrientation(1);
+        root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(16), dp(12), dp(16), dp(16));
         root.setBackgroundColor(Color.rgb(5, 12, 22));
 
         TextView title = new TextView(this);
-        title.setText("GOD'S EYE VIEW // SKYNET 3.5");
+        title.setText("GOD'S EYE VIEW // SKYNET 3.7");
         title.setTextColor(Color.WHITE);
         title.setTextSize(25);
         root.addView(title);
