@@ -1,6 +1,6 @@
 # SKYNET Mobile
 
-SKYNET 3.8 is the current repository baseline: a native Android assistant shell, the SKYNET web dashboard, and a local Python knowledge core. The module registry is the source of truth for implementation status; not every roadmap component is complete.
+SKYNET 3.8 is the current Android release baseline, with a SKYNET OS 3.9 preview layered into the repository: a native Android assistant shell, local adaptive-learning consoles, a Linux/Termux CLI, a private-mesh protocol foundation, the SKYNET web dashboard and a local Python knowledge core. The module registry is the source of truth for implementation status; not every roadmap component is complete.
 
 ## Website
 The GitHub Pages site in `docs/` includes a multi-chat interface, browser speech input/output, local conversation history, APK downloads, and optional Google Gemini API integration. A Gemini API key is created by the user and stored only in browser local storage. Google free-tier limits and availability may change. Without a key, the website runs in a limited local mode; it is not a full language model.
@@ -27,7 +27,7 @@ python -m skynet_core.hive_cli stats
 python -m skynet_core.hive_cli search "your search terms"
 ```
 
-See `docs/SKYNET_COMPLETION_BLUEPRINT.md` for the verified completion gates and remaining work, `docs/SKYNET_HIVE_SEARCH.md` for local search commands, `docs/SKYNET_ANDROID_HIVE.md` for Android import boundaries, `docs/SKYNET_UNIFIED_3_3_MEDIA.md` for media ingestion boundaries, `docs/SKYNET_SELF_MODEL.md` for the functional self-model, and `docs/SKYNET_GODSEYE_ARCHITECTURE.md` for the God's Eye roadmap.
+See `docs/SKYNET_AI_FUTURE_ROADMAP.md` for curated GitHub AI architecture research, `docs/SKYNET_OS_ARCHITECTURE.md` for the private operating-layer design, `docs/SKYNET_OS_CLI.md` for Linux/Termux commands, and `docs/SKYNET_COMPLETION_BLUEPRINT.md` for verified completion gates and remaining work, `docs/SKYNET_HIVE_SEARCH.md` for local search commands, `docs/SKYNET_ANDROID_HIVE.md` for Android import boundaries, `docs/SKYNET_UNIFIED_3_3_MEDIA.md` for media ingestion boundaries, `docs/SKYNET_SELF_MODEL.md` for the functional self-model, and `docs/SKYNET_GODSEYE_ARCHITECTURE.md` for the God's Eye roadmap.
 
 ## SKYNET OS preview
 
