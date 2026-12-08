@@ -33,8 +33,8 @@ multi-device deployment. The host must provide:
 1. A secure key resolver backed by platform secret storage. Resolve the
    pairwise key by the remote peer ID and key version: the sender signs with
    its recipient's peer key, while the receiver verifies against the sender's
-   peer key. Use a distinct random key for each peer pair and version. Never commit keys, export
-   them in backups, or store them in ordinary preferences.
+   peer key. Use a distinct random key for each peer pair and version. Never
+   commit keys, export them in backups, or store them in ordinary preferences.
 2. A TLS 1.2+ (prefer TLS 1.3) transport with normal certificate validation.
    HMAC authenticates the message but does **not** encrypt its payload.
 3. A peer enrollment flow that verifies both devices out-of-band and supports
@@ -43,9 +43,9 @@ multi-device deployment. The host must provide:
    then applies the already schema-validated records transactionally to HIVE/MIND.
 5. An idempotency record in the domain database keyed by `message_id`. The
    handler must be safe to retry after a process crash.
-6. A TLS transport that carries the signed envelope and signed acknowledgement.
-   A plain HTTP 200 response is not proof that the intended peer accepted the
-   message.
+6. A delivery adapter that sends the envelope, validates the signed receipt,
+   and only then calls `mark_sent`. A plain HTTP 200 response is not proof that
+   the intended peer accepted the message.
 
 ## Minimal host wiring
 
@@ -69,7 +69,16 @@ result = engine.receive(
     allowed_peers={"approved-peer-id"},
 )
 
-# Only after domain-level validation and idempotent commit:
+# Return a signed receipt only after receive() has durably stored the envelope.
+ack = engine.create_acknowledgement(
+    received_envelope,
+    local_peer_id="this-device",
+    allowed_peers={"approved-peer-id"},
+)
+# Send `ack` through the TLS transport. The sender passes the returned ack to
+# mark_sent(message_id, ack, local_peer_id=...).
+
+# Apply only after domain-level validation and idempotent commit:
 engine.apply_pending(apply_validated_hive_mind_record)
 ```
 
