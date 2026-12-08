@@ -22,6 +22,7 @@ The Python core includes:
 - **Media ingestion:** metadata-only PDF/audio inventory by default; optional bounded PDF text extraction into HIVE. Audio content is not transcribed by this module.
 - **God's Eye event foundation:** validated GeoJSON event records, UTC timestamps, source provenance, confidence bounds, and local SQLite filtering. This is a data foundation, not a live feed.
 - **Functional self-model:** explicit module status, active inputs/outputs, limitations and evidence classification.
+- **Defensive threat intelligence:** local SQLite notebook for validated IP/domain/SHA-256 indicators, source provenance, confidence and TLP markings. Use `python -m skynet_core.ti_cli stats` or `python -m skynet_core.ti_cli search example.com`. It does not scan, fetch feeds or take automatic response actions. See [defensive intelligence design](docs/SKYNET_DEFENSIVE_INTELLIGENCE.md).
 
 Useful commands:
 ```sh
