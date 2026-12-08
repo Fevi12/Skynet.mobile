@@ -73,6 +73,7 @@ public class MainActivity extends Activity {
     root.addView(btn("🧠  SKYNET AI CORE",()->openAiCenter("")));
     root.addView(btn("🧬  SKYNET ADAPTIVE CORE",()->startActivity(new Intent(this,SkynetEvolutionActivity.class))));
     root.addView(btn("⌁  SKYNET LAB — AI & MOBILE OS",()->showWeb("https://fevi12.github.io/Skynet.mobile/skynet-lab.html")));
+    root.addView(btn("ℹ  Om SKYNET • About / Mission",this::showAbout));
     root.addView(btn("🌐  SKYNET DISTRIBUTED",this::openDistributed));
     output=label("Hei! Søk på nettet, finn en app eller søk i SKYNETs lokale logg.",15);output.setBackgroundColor(PANEL);root.addView(output);
     root.addView(label("Hurtigvalg",18));root.addView(btn("Status",()->command("status")));root.addView(btn("Personvern",()->command("personvern")));root.addView(btn("Åpne lokalt SKYNET-dashboard",this::dashboard));
@@ -80,6 +81,23 @@ public class MainActivity extends Activity {
     root.addView(label("Ingen bakgrunnslytting. Mikrofonen brukes manuelt. Lokal logg lagres på enheten.",12));
     ScrollView sc=new ScrollView(this);sc.addView(root);setContentView(sc);
   }
+
+  void showAbout(){
+    LinearLayout page=column();
+    page.addView(label("SKYNET • ABOUT / OM PROSJEKTET",23));
+    page.addView(btn("Tilbake",()->home()));
+    page.addView(label("Creator / Utvikler: Omed Mushir Nadheer",17));
+    page.addView(label("NORSK BOKMÅL",15));
+    page.addView(label("SKYNET er et privat, modulært system for kunnskap, AI, mobilteknologi, kart, cybersikkerhet, beredskap og kreativ utvikling. Systemet skal bevare kildehenvisninger, skille fakta fra hypoteser og kreve menneskelig godkjenning for viktige handlinger.",14));
+    page.addView(label("Eventuelle inntekter skal først brukes til drift, sikkerhet, vedlikehold og videre investering i SKYNET-prosjekter. Resterende netto midler er planlagt donert til dokumenterte organisasjoner som hjelper mennesker i fattigdom i Norge. Gjennomførte donasjoner skal rapporteres åpent. Dette er en prosjektintensjon, ikke en påstand om at penger allerede er mottatt eller donert.",14));
+    page.addView(label("ENGLISH",15));
+    page.addView(label("SKYNET is a private, modular platform for knowledge, AI, mobile technology, mapping, cybersecurity, emergency response and creative development. It preserves source references, distinguishes facts from hypotheses and requires human approval for consequential actions.",14));
+    page.addView(label("Any income is intended first for operations, security, maintenance and further SKYNET investment. Remaining net funds are intended for documented donations to organisations supporting people experiencing poverty in Norway. Completed donations will be reported transparently. This is a project intention, not a claim that funds have already been received or donated.",14));
+    page.addView(label("Additional interface translations are planned. Private bank details and payment credentials are deliberately not embedded in the app.",12));
+    page.addView(btn("Åpne fullstendig veikart / Full roadmap",()->showWeb("https://fevi12.github.io/Skynet.mobile/SKYNET_PUBLIC_MISSION_AND_SYSTEM_ROADMAP.md")));
+    setContentView(new ScrollView(this){{addView(page);}});
+  }
+
   String query(){return input==null?"":input.getText().toString().trim();}
   boolean needQuery(){if(query().isEmpty()){reply("Skriv hva du vil søke etter.");return false;}return true;}
   void searchWeb(){if(!needQuery())return;currentQuery=query();if(distributedMemory!=null)distributedMemory.remember("user",currentQuery);audit("web_search:"+currentQuery);showWeb("https://www.google.com/search?q="+Uri.encode(currentQuery));}
