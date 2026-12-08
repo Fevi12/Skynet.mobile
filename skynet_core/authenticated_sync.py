@@ -192,9 +192,17 @@ class AuthenticatedSyncEngine:
         journal_result = self._journal.enqueue(clean)
         sync_id = clean["sync_id"]
         existing = self._db.execute(
-            "SELECT message_id FROM auth_sync_outbound WHERE sync_id=?", (sync_id,)
+            "SELECT message_id,recipient,envelope_json FROM auth_sync_outbound WHERE sync_id=?",
+            (sync_id,),
         ).fetchone()
         if existing:
+            previous = json.loads(existing["envelope_json"])
+            if (
+                existing["recipient"] != recipient
+                or previous["sender"] != sender
+                or previous["key_id"] != key_id
+            ):
+                raise ReplayError("sync_id is already bound to a different peer or key")
             return existing["message_id"]
         encoded = json.dumps(envelope, sort_keys=True, separators=(",", ":"))
         with self._db:
