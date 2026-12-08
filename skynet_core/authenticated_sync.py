@@ -97,7 +97,8 @@ class AuthenticatedSyncEngine:
                 envelope_json TEXT NOT NULL,
                 created_at INTEGER NOT NULL,
                 state TEXT NOT NULL CHECK(state IN ('queued','sent')),
-                sent_at INTEGER
+                sent_at INTEGER,
+                acknowledgement_json TEXT
             );
             CREATE TABLE IF NOT EXISTS auth_sync_nonces (
                 message_id TEXT PRIMARY KEY,
