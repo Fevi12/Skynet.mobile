@@ -54,6 +54,25 @@ jobs:
               raise SystemExit("Forbidden generated/private files tracked:\n" + "\n".join(bad))
           print("Repository artifact hygiene: OK")
           PY
+      - name: Validate README local documentation links
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          readme = Path("README.md").read_text(encoding="utf-8")
+          links = re.findall(r"\\]\\(([^)]+)\\)", readme)
+          missing = []
+          for link in links:
+              if link.startswith(("https://", "http://", "mailto:", "#")):
+                  continue
+              target = link.split("#", 1)[0]
+              if target and not Path(target).exists():
+                  missing.append(link)
+          if missing:
+              raise SystemExit("Broken local README links:\\n" + "\\n".join(missing))
+          print(f"README local links: OK ({len(links)} checked)")
+          PY
       - name: Validate module registry and run tests
         run: |
           set -euo pipefail
