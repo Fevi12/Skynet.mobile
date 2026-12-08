@@ -30,7 +30,10 @@
     <string name="hive_local_count">Lokale HIVE-kilder: %1$d · lagres kun i SKYNET-appen</string>
     <string name="hive_search_term_required">Skriv et søkeord.</string>
     <string name="hive_no_matches">Ingen kildelinjer samsvarte.</string>
-    <string name="hive_search_result">Søket ga %1$d linjetreff · kildehenvisning beholdt</string>
+    <plurals name="hive_search_result">
+        <item quantity="one">Søket ga %1$d linjetreff · kildehenvisning beholdt</item>
+        <item quantity="other">Søket ga %1$d linjetreff · kildehenvisning beholdt</item>
+    </plurals>
 
     <string name="audit_log_toggle">Lokal hendelseslogg</string>
     <string name="distributed_memory_cleared">Lokal hukommelse er tømt.</string>
