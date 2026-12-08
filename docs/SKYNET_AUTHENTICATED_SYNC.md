@@ -1,0 +1,100 @@
+# SKYNET authenticated synchronization engine
+
+## Implemented in this change
+
+`skynet_core/authenticated_sync.py` adds a durable, transport-independent peer
+sync engine:
+
+- HMAC-SHA-256 message authentication over canonical JSON.
+- Per-peer, per-key-id key lookup through an injected key resolver.
+- Explicit sender allowlist and recipient binding.
+- Protocol version, timestamp, bounded TTL, nonce and message-id validation.
+- Durable SQLite inbox/outbox with WAL, duplicate detection and sender-nonce
+  replay protection.
+- Pending inbox rows survive process restarts and failed domain handlers can
+  be retried.
+- Outbound messages remain queued until the transport reports successful
+  delivery and the caller marks them sent.
+
+The module has no default keys, no secret-generation side effect, no network
+listener, and no automatic execution of received commands.
+
+## Integration boundary
+
+The engine is a protocol and persistence layer, not yet the complete live
+multi-device deployment. The host must provide:
+
+1. A secure key resolver backed by platform secret storage. Use a distinct
+   random key for each trusted peer and key version. Never commit keys, export
+   them in backups, or store them in ordinary preferences.
+2. A TLS 1.2+ (prefer TLS 1.3) transport with normal certificate validation.
+   HMAC authenticates the message but does **not** encrypt its payload.
+3. A peer enrollment flow that verifies both devices out-of-band and supports
+   key rotation and revocation.
+4. A domain handler that validates each payload against the HIVE/MIND schema,
+   checks consent and ownership, and applies changes transactionally.
+5. An idempotency record in the domain database keyed by `message_id`. The
+   handler must be safe to retry after a process crash.
+6. A signed acknowledgement protocol before the sender marks an outbox row
+   sent. A plain HTTP 200 response is not proof that the intended peer accepted
+   the message.
+
+## Minimal host wiring
+
+```python
+from skynet_core.authenticated_sync import AuthenticatedSyncEngine
+
+# Implement this using Android Keystore, iOS Keychain, macOS Keychain,
+# Windows DPAPI/Credential Manager, or a protected Linux secret service.
+def resolve_peer_key(peer_id: str, key_id: str) -> bytes:
+    return secure_secret_store.read(peer_id, key_id)
+
+engine = AuthenticatedSyncEngine(
+    database_path=private_app_data_path / "sync.sqlite3",
+    key_resolver=resolve_peer_key,
+)
+
+# On receive: authenticate and durably enqueue first.
+result = engine.receive(
+    received_envelope,
+    local_peer_id="this-device",
+    allowed_peers={"approved-peer-id"},
+)
+
+# Only after domain-level validation and idempotent commit:
+engine.apply_pending(apply_validated_hive_mind_record)
+```
+
+The example is an integration contract; `secure_secret_store`,
+`private_app_data_path`, and the HIVE/MIND handler are intentionally supplied
+by the platform host and are not implemented by this module.
+
+## Security and delivery semantics
+
+- HMAC-SHA-256 provides integrity and peer authentication only when keys are
+  provisioned securely. It does not provide confidentiality or forward secrecy.
+- SQLite provides durable local queues, not a distributed consensus protocol.
+- The inbox rejects a repeated sender nonce and treats an identical
+  `message_id` as a harmless duplicate.
+- A handler failure leaves the record pending. Because a process can stop after
+  a handler commits but before the inbox acknowledgement is stored, domain
+  writes must be idempotent using `message_id`.
+- No automatic last-write-wins merge is performed. HIVE/MIND conflict policy
+  must be domain-specific and auditable.
+- Received payloads are data, never executable instructions. The domain layer
+  must reject unknown fields and privileged actions.
+
+## Verification
+
+`tests/test_authenticated_sync.py` covers authentic delivery, signature
+tampering, peer/recipient rejection, expiry, duplicate messages, nonce replay,
+retry after handler failure, outbox acknowledgement, and short-key rejection.
+
+## Release gates still open
+
+This change does not claim live device-to-device sync. Before enabling it on
+phones or computers, add and test the real platform key stores, peer enrollment,
+TLS transport and signed acknowledgements, HIVE/MIND transactional adapter,
+key rotation/revocation, cross-platform clients, and a two-physical-device
+integration test. Do not enable automatic sync of private memory or smart-home
+actuation before explicit per-category consent and policy checks exist.
