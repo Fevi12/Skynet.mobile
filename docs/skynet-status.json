@@ -148,6 +148,12 @@
       "name": "Unified Sync Contract",
       "status": "foundation",
       "scope": "Versioned consent-bound envelope validation, durable local outbox/inbox journal, bounded retries, stable fingerprints and conflict classification; no authentication, domain-store application or network transport"
+    },
+    {
+      "id": "unified-platform",
+      "name": "SKYNET Unified Platform",
+      "status": "foundation",
+      "scope": "Shared cross-platform architecture and public roadmap; Android/web/Python clients exist, Windows/macOS/iOS clients planned; no unified runtime or live cross-device sync yet"
     }
   ],
   "notes": [
@@ -164,7 +170,8 @@
     "Defensive Threat Intelligence is a local indicator notebook; the Incident Case Manager stores local cases and a verifiable hash-chained audit history. Neither is connected to live feeds or automated response.",
     "Evidence Intake hashes only user-selected files locally; it stores metadata and SHA-256, not source contents or full paths. Android, Termux and website evidence records are separate.",
     "Unified Sync Contract v1 validates bounded, explicitly consented records and classifies duplicates/conflicts locally; it does not authenticate peers or transfer data.",
-    "A durable local sync journal supports idempotent outbox/inbox records and bounded retry counters; incoming envelopes are validated and recorded but never applied, and no network transport exists."
+    "A durable local sync journal supports idempotent outbox/inbox records and bounded retry counters; incoming envelopes are validated and recorded but never applied, and no network transport exists.",
+    "SKYNET Unified platform page and Android entry point are published; Windows/macOS/iOS native clients remain planned and live cross-device sync is not enabled."
   ],
   "device_pairing": {
     "status": "disabled",
