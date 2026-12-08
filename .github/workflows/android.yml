@@ -68,7 +68,24 @@ jobs:
           fi
 
       - name: Run Android lint
+        id: android_lint
+        continue-on-error: true
         run: ./gradlew --no-daemon --stacktrace :app:lintDebug
+
+      - name: Upload Android lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SKYNET-Android-Lint-Report
+          path: |
+            app/build/reports/lint-results-debug.html
+            app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Enforce Android lint result
+        if: steps.android_lint.outcome == 'failure'
+        run: exit 1
 
       - name: Verify and prepare APK
         run: |
