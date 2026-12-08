@@ -279,7 +279,14 @@ class Handler(BaseHTTPRequestHandler):
         if payload is None:
             return
         try:
-            if self.path == "/api/community":\n                result = self._community(payload)\n                if isinstance(result, tuple):\n                    self._send(result[1], result[0])\n                else:\n                    self._send(200, result)\n                return\n            if self.path == "/api/ask":
+            if self.path == "/api/community":
+                result = self._community(payload)
+                if isinstance(result, tuple):
+                    self._send(result[1], result[0])
+                else:
+                    self._send(200, result)
+                return
+            if self.path == "/api/ask":
                 query = payload.get("question")
                 if not isinstance(query, str) or not query.strip() or len(query) > 4096:
                     self._send(400, {"error": "question_required_or_too_long"})
