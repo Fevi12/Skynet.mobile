@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "README.md"
       - "skynet_core/**"
       - "tests/**"
       - ".github/workflows/core-verify.yml"
@@ -10,6 +11,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - "README.md"
       - "skynet_core/**"
       - "tests/**"
       - ".github/workflows/core-verify.yml"
@@ -18,6 +20,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: skynet-core-verify-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: true
 
 jobs:
   verify:
@@ -35,7 +41,7 @@ jobs:
           import subprocess
           from pathlib import Path
 
-          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0")
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\\0")
           forbidden_suffixes = {
               ".pyc", ".pyo", ".db", ".sqlite", ".sqlite3",
               ".jks", ".keystore", ".p12", ".pfx", ".pem", ".key", ".apk",
@@ -51,7 +57,7 @@ jobs:
               elif name.endswith(("-wal", "-shm")):
                   bad.append(path.as_posix())
           if bad:
-              raise SystemExit("Forbidden generated/private files tracked:\n" + "\n".join(bad))
+              raise SystemExit("Forbidden generated/private files tracked:\\n" + "\\n".join(bad))
           print("Repository artifact hygiene: OK")
           PY
       - name: Validate README local documentation links
@@ -60,18 +66,24 @@ jobs:
           python - <<'PY'
           import re
           from pathlib import Path
+
           readme = Path("README.md").read_text(encoding="utf-8")
           links = re.findall(r"\\]\\(([^)]+)\\)", readme)
+          checked = 0
           missing = []
-          for link in links:
-              if link.startswith(("https://", "http://", "mailto:", "#")):
+          for raw_link in links:
+              link = raw_link.strip()
+              if not link or link.startswith(("https://", "http://", "mailto:", "#")):
                   continue
-              target = link.split("#", 1)[0]
-              if target and not Path(target).exists():
+              target = link.split("#", 1)[0].split("?", 1)[0]
+              if not target:
+                  continue
+              checked += 1
+              if not Path(target).exists():
                   missing.append(link)
           if missing:
               raise SystemExit("Broken local README links:\\n" + "\\n".join(missing))
-          print(f"README local links: OK ({len(links)} checked)")
+          print(f"README local links: OK ({checked} local links checked)")
           PY
       - name: Validate module registry and run tests
         run: |
