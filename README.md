@@ -1,6 +1,6 @@
 # SKYNET Mobile
 
-SKYNET 3.7 is the current repository baseline: a native Android assistant shell, the SKYNET web dashboard, and a local Python knowledge core. The module registry is the source of truth for implementation status; not every roadmap component is complete.
+SKYNET 3.8 is the current repository baseline: a native Android assistant shell, the SKYNET web dashboard, and a local Python knowledge core. The module registry is the source of truth for implementation status; not every roadmap component is complete.
 
 ## Website
 The GitHub Pages site in `docs/` includes a multi-chat interface, browser speech input/output, local conversation history, APK downloads, and optional Google Gemini API integration. A Gemini API key is created by the user and stored only in browser local storage. Google free-tier limits and availability may change. Without a key, the website runs in a limited local mode; it is not a full language model.
@@ -10,7 +10,7 @@ The GitHub Pages site in `docs/` includes a multi-chat interface, browser speech
 The God's Eye self-model panel displays the published module registry snapshot. This is release information, not live phone telemetry. The browser HIVE panel currently imports text/Markdown locally; it does not automatically access Android storage or the Termux HIVE database.
 
 ## Android
-The current Android baseline is version 3.7 (versionCode 10; application ID `no.skynet.mobile`). Cleartext network traffic is disabled; a future Termux companion must use authenticated TLS and explicit device pairing.
+The current Android baseline is version 3.8 (versionCode 11; application ID `no.skynet.mobile`). Cleartext network traffic is disabled; a future Termux companion must use authenticated TLS and explicit device pairing.
 The Android app includes native search, app discovery, manual speech input, text-to-speech, local AI modules, device/network status, optional local audit logs, and Android HIVE for user-selected bounded TXT/Markdown import and source-line search. Android HIVE uses a private app database separate from Termux HIVE. No always-on microphone or hidden device control.
 
 ## Local core
