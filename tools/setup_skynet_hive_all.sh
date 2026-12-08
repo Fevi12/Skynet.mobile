@@ -1,12 +1,12 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# One-command SKYNET HIVE setup: update code, install private server, import PDF archive.
+# One-command SKYNET HIVE setup: safely update code, install private server, import PDF archive.
 set -Eeuo pipefail
 
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-if [[ -z "\${PREFIX:-}" || "$PREFIX" != /data/data/com.termux/files/usr ]]; then
-  echo "STOPP: Åpne Termux på Samsung-telefonen og kjør denne filen der."
+if [[ -z "${PREFIX:-}" || "$PREFIX" != /data/data/com.termux/files/usr ]]; then
+  echo "STOPP: Åpne Termux på Android og kjør denne filen der."
   exit 2
 fi
 if [[ ! -d .git || ! -f skynet_core/hive_server.py ]]; then
@@ -14,13 +14,40 @@ if [[ ! -d .git || ! -f skynet_core/hive_server.py ]]; then
   exit 2
 fi
 
+# Never try to stash or update while Git is resolving another operation.
+if git rev-parse --verify -q REBASE_HEAD >/dev/null 2>&1 ||
+   git rev-parse --verify -q MERGE_HEAD >/dev/null 2>&1 ||
+   git rev-parse --verify -q CHERRY_PICK_HEAD >/dev/null 2>&1; then
+  echo "STOPP: En Git-rebase, merge eller cherry-pick pågår."
+  echo "Fullfør eller løs den operasjonen før HIVE-oppsettet startes."
+  echo "Ingen filer er tilbakestilt eller slettet."
+  exit 3
+fi
+
+CURRENT_BRANCH="$(git branch --show-current)"
+if [[ "$CURRENT_BRANCH" != "main" ]]; then
+  echo "STOPP: Forventet branch 'main', fant '${CURRENT_BRANCH:-detached HEAD}'."
+  echo "Bytt til main etter at eventuell Git-integrering er ferdig."
+  exit 3
+fi
+
 # Preserve local work before updating. Never reset or clean the repository.
 if [[ -n "$(git status --porcelain)" ]]; then
-  echo "Lokale endringer funnet. Lagrer dem trygt i Git-stash før oppdatering."
+  echo "Lokale endringer funnet. Lagrer dem i Git-stash før oppdatering."
   git stash push --include-untracked -m "SKYNET pre-HIVE setup $(date +%Y%m%d-%H%M%S)"
 fi
+
 git fetch origin main
-git pull --ff-only origin main
+if git merge-base --is-ancestor HEAD origin/main; then
+  git merge --ff-only origin/main
+elif git merge-base --is-ancestor origin/main HEAD; then
+  echo "Lokal main inneholder allerede origin/main; ingen oppdatering nødvendig."
+else
+  echo "STOPP: Lokal main og GitHub main har divergerende historikk."
+  echo "Lokal sikkerhetskopi ligger i Git-stash hvis endringer ble lagret."
+  echo "Synkroniser historikken kontrollert før HIVE-oppsettet startes."
+  exit 3
+fi
 
 if [[ ! -d "$HOME/storage/downloads" ]]; then
   if command -v termux-setup-storage >/dev/null 2>&1; then
