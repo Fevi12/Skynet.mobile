@@ -31,6 +31,16 @@ python -m skynet_core.hive_cli search "your search terms"
 
 See `docs/SKYNET_AI_FUTURE_ROADMAP.md` for curated GitHub AI architecture research, `docs/SKYNET_OS_ARCHITECTURE.md` for the private operating-layer design, `docs/SKYNET_OS_CLI.md` for Linux/Termux commands, and `docs/SKYNET_COMPLETION_BLUEPRINT.md` for verified completion gates and remaining work, `docs/SKYNET_HIVE_SEARCH.md` for local search commands, `docs/SKYNET_ANDROID_HIVE.md` for Android import boundaries, `docs/SKYNET_UNIFIED_3_3_MEDIA.md` for media ingestion boundaries, `docs/SKYNET_SELF_MODEL.md` for the functional self-model, and `docs/SKYNET_GODSEYE_ARCHITECTURE.md` for the God's Eye roadmap.
 
+## SKYNET OS — independent distribution
+
+The strategic direction is now an independently versioned AOSP-derived mobile OS distribution, with its own SKYNET product configuration, system UX, security defaults, services, update policy and release process. It reuses upstream Linux/AOSP foundations rather than claiming a new kernel or copying proprietary components.
+
+- [SKYNET OS distribution plan](docs/SKYNET_OS_DISTRIBUTION.md)
+- [OnePlus Nord 4 / CPH2663 (avalon) device profile and safety gates](docs/SKYNET_OS_DEVICE_AVALON.md)
+- [Mobile OS research and upstream comparison](docs/SKYNET_MOBILE_OS_RESEARCH.md)
+
+The OnePlus Nord 4 CPH2663 is the leading device candidate because an upstream LineageOS device definition lists the model under `avalon`. This is a development target only: no SKYNET image has been built or flashed. The daily-use phone remains untouched until a separate test and recovery plan is approved.
+
 ## SKYNET OS preview
 
 Open the [SKYNET OS console](https://fevi12.github.io/Skynet.mobile/skynet-os.html) for the local adaptive-policy demo and the documented private-mesh trust boundary. The new Python core provides a SQLite-backed adaptive scorer that learns from explicit user ratings, evaluates proposed parameter changes on held-out feedback, requires reviewer approval, versions each change and supports rollback. The Android app has a separate local adaptive console. Browser, Android and Python states are not synchronized.
@@ -39,10 +49,10 @@ The private-mesh foundation validates HMAC-authenticated message envelopes, appr
 A local Linux/Termux CLI is available with `python -m skynet_core.os_cli status`, adaptive-policy review/rollback commands and a default-deny mesh policy inspector; it does not start a network daemon. See [SKYNET OS CLI](docs/SKYNET_OS_CLI.md).
 
 ## Core and roadmap
-The Python module registry is validated by automated tests in GitHub Actions. Registry status is explicit: `present`, `partial`, `foundation` and `planned` are distinct. Planned and foundation modules are not complete capabilities. The self-model reports software state; it does not claim subjective consciousness, feelings or independent will.
+The repository includes automated checks for the Python module registry and other core components. Registry status is explicit: `present`, `partial`, `foundation` and `planned` are distinct. Planned and foundation modules are not complete capabilities. The self-model reports software state; it does not claim subjective consciousness, feelings or independent will.
 
 ## Build
 GitHub Actions builds the SKYNET Android debug APK, verifies its package identity and APK signature, uploads a workflow artifact, and publishes the APK as a GitHub Release. The APK is a debug build for testing, not a production-signed release. Download the [latest APK release](https://github.com/Fevi12/Skynet.mobile/releases/latest/download/SKYNET-debug.apk).
 
 ## Privacy
-The static website does not send chat history to a SKYNET backend. If Gemini is configured, the current conversation context is sent directly from the browser to Google's API. Local media indexing is opt-in and bounded; source PDFs and recordings are not uploaded to GitHub or GitHub Pages. HIVE may contain private excerpts and must remain on the user's device; never commit its database. Do not paste secrets into public chats or commit them to Git.
+The static website does not send chat history to a SKYNET backend. If Gemini is configured, the current conversation context is sent directly from the browser to Google's API. Local media indexing is opt-in and bounded; source PDFs and recordings are not uploaded to GitHub or GitHub Pages. HIVE may contain private excerpts and must remain on the user's device; never commit its database.
