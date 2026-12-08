@@ -139,6 +139,12 @@
       "name": "Local Evidence Intake",
       "status": "partial",
       "scope": "User-selected regular files only; streaming SHA-256, size and provenance manifest, bounded to 2 GiB per file; Android private hash register; no source modification, content upload, disk imaging or deleted-file recovery"
+    },
+    {
+      "id": "sync-contract",
+      "name": "Unified Sync Contract",
+      "status": "foundation",
+      "scope": "Versioned consent-bound envelope validation, bounded records, stable fingerprints and conflict classification; no authentication or network transport"
     }
   ]
 }
