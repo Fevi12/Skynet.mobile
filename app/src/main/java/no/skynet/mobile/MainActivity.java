@@ -83,12 +83,15 @@ public class MainActivity extends Activity {
   void searchWeb(){if(!needQuery())return;currentQuery=query();if(distributedMemory!=null)distributedMemory.remember("user",currentQuery);audit("web_search:"+currentQuery);showWeb("https://www.google.com/search?q="+Uri.encode(currentQuery));}
   void showWeb(String url){
     LinearLayout page=column();page.addView(label("SKYNET SEARCH",20));page.addView(btn("Tilbake til søk",()->home()));
-    web=new WebView(this);WebSettings st=web.getSettings();st.setJavaScriptEnabled(false);st.setDomStorageEnabled(false);st.setLoadsImagesAutomatically(true);st.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+    web=new WebView(this);Uri startUri=Uri.parse(url);String startHost=startUri.getHost();
+    boolean trustedDashboard="fevi12.github.io".equalsIgnoreCase(startHost);
+    WebSettings st=web.getSettings();st.setJavaScriptEnabled(trustedDashboard);st.setDomStorageEnabled(trustedDashboard);st.setLoadsImagesAutomatically(true);st.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
     web.setBackgroundColor(BG);web.setWebViewClient(new WebViewClient(){
       @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req){
         Uri uri=req.getUrl();String scheme=uri.getScheme();String host=uri.getHost();
         boolean googleHost=host!=null&&(host.equalsIgnoreCase("google.com")||host.toLowerCase(Locale.ROOT).endsWith(".google.com"));
-        if("https".equalsIgnoreCase(scheme)&&googleHost)return false;
+        boolean dashboardHost="fevi12.github.io".equalsIgnoreCase(host);
+        if("https".equalsIgnoreCase(scheme)&&(googleHost||dashboardHost))return false;
         if("https".equalsIgnoreCase(scheme)){try{startActivity(new Intent(Intent.ACTION_VIEW,uri));}catch(Exception e){reply("Fant ingen nettleser for denne lenken.");}}
         return true;
       }
