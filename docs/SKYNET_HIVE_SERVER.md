@@ -47,3 +47,14 @@ Do not upload private keys or token files to GitHub.
 - The HIVE website now has an optional connection panel. On the same phone as Termux, it can target `http://127.0.0.1:8766`, use the one-time token, import selected PDFs to the Termux database, and query that database. Chrome may ask permission for local-network access. The website still retains a separate browser-local index. The Android app database is also separate until authenticated app pairing is completed.
 - Do not put PDF files, extracted text, SQLite databases, exports, tokens, certificates, or personal device paths in the public repository.
 - The API must be paired with the website and Android client using a secure HTTPS origin and explicit user-provided server address/token.
+
+
+## Bulk import from a PDF folder
+
+After extracting the user's private PDF archive into a local folder, run this from the repository root in Termux:
+
+```sh
+bash tools/import_pdf_folder_termux.sh "$HOME/storage/downloads/SKYNET_PDF_LIBRARY"
+```
+
+The helper creates and verifies a SQLite backup before import, then calls `skynet_core.pdf_import`. Each PDF page becomes a separately searchable HIVE source. Identical documents are naturally deduplicated by content hash; original files are never changed. The importer accepts files up to 40 MiB and 2,500 pages. Scanned/image-only PDFs are skipped with an explicit OCR-required reason.
