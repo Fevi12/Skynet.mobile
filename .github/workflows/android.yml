@@ -72,6 +72,17 @@ jobs:
         continue-on-error: true
         run: ./gradlew --no-daemon --stacktrace :app:lintDebug
 
+      - name: Print Android lint diagnostics
+        if: always()
+        run: |
+          REPORT="app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt"
+          if [ -s "$REPORT" ]; then
+            echo '===== FULL ANDROID LINT REPORT ====='
+            cat "$REPORT"
+          else
+            echo 'No text lint report was generated.'
+          fi
+
       - name: Upload Android lint report
         if: always()
         uses: actions/upload-artifact@v4
