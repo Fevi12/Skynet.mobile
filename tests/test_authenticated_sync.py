@@ -2,6 +2,7 @@ import copy
 import hashlib
 import hmac
 import shutil
+import sqlite3
 import subprocess
 import tempfile
 import threading
@@ -287,6 +288,69 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
             server.server_close()
             worker.join(timeout=3)
             receiver.close()
+
+    def test_replay_ledger_pruning_only_removes_expired_messages(self):
+        envelope = self.envelope(now=1_800_000_000)
+        self.engine.receive(
+            envelope, "phone-b", {"phone-a"}, now=1_800_000_001
+        )
+        self.assertEqual(
+            self.engine.prune_expired_replay_records(now=1_800_000_100), 0
+        )
+        self.assertEqual(
+            self.engine.prune_expired_replay_records(
+                now=envelope["expires_at"] + 300 + 1
+            ), 1
+        )
+
+    def test_previous_preview_database_schema_migrates_without_data_loss(self):
+        legacy_path = str(Path(self.temp.name) / "legacy.sqlite3")
+        legacy = sqlite3.connect(legacy_path)
+        legacy.executescript("""
+            CREATE TABLE auth_sync_outbound (
+                sync_id TEXT PRIMARY KEY, message_id TEXT NOT NULL UNIQUE,
+                recipient TEXT NOT NULL, envelope_json TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                state TEXT NOT NULL CHECK(state IN ('queued','sent'))
+            );
+            CREATE TABLE auth_sync_nonces (
+                message_id TEXT PRIMARY KEY, sync_id TEXT NOT NULL,
+                sender TEXT NOT NULL, nonce TEXT NOT NULL,
+                envelope_json TEXT NOT NULL, received_at INTEGER NOT NULL,
+                UNIQUE(sender, nonce)
+            );
+            INSERT INTO auth_sync_nonces
+                (message_id,sync_id,sender,nonce,envelope_json,received_at)
+                VALUES ('old-message','old-sync','phone-a','old-nonce','{}',100);
+        """)
+        legacy.commit()
+        legacy.close()
+        migrated = AuthenticatedSyncEngine(
+            legacy_path, lambda _peer, _key_id: b"K" * 32
+        )
+        try:
+            outbound_columns = {
+                row["name"] for row in migrated._db.execute(
+                    "PRAGMA table_info(auth_sync_outbound)"
+                )
+            }
+            nonce_columns = {
+                row["name"] for row in migrated._db.execute(
+                    "PRAGMA table_info(auth_sync_nonces)"
+                )
+            }
+            self.assertIn("sent_at", outbound_columns)
+            self.assertIn("acknowledgement_json", outbound_columns)
+            self.assertIn("expires_at", nonce_columns)
+            row = migrated._db.execute(
+                "SELECT expires_at FROM auth_sync_nonces WHERE message_id='old-message'"
+            ).fetchone()
+            self.assertEqual(row["expires_at"], 100 + 24 * 60 * 60)
+            self.assertEqual(
+                migrated.prune_expired_replay_records(now=100 + 24 * 60 * 60 + 301), 1
+            )
+        finally:
+            migrated.close()
 
     def test_transport_rejects_wrong_path_and_query_endpoint(self):
         client = SyncHTTPSClient()
