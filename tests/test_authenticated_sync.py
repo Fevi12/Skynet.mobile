@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from skynet_core.sync_journal import SyncJournal
+
 from skynet_core.authenticated_sync import (
     AuthenticatedSyncEngine,
     AuthenticationError,
