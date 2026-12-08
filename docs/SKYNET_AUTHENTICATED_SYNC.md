@@ -2,7 +2,7 @@
 
 ## Implemented in this change
 
-`skynet_core/sync_transport.py` now provides a TLS 1.2+ HTTPS sender and TLS-only receiver. It rejects plaintext HTTP and redirects, verifies normal CA/hostname chains, supports optional mutual TLS, caps request/acknowledgement sizes, avoids logging payloads, and marks an outbox item delivered only after verifying the peer's signed acknowledgement.
+`app/src/main/java/no/skynet/mobile/security/SkynetPeerKeyStore.java` provides Android Keystore-backed pairwise HMAC key import, signing, verification and revocation by key ID. It never exports key material and refuses to overwrite an existing key ID. It is a native storage primitive, not yet connected to an Android pairing flow or the Python resolver.\n\n`skynet_core/sync_transport.py` provides a TLS 1.2+ HTTPS sender and TLS-only receiver. It rejects plaintext HTTP and redirects, verifies normal CA/hostname chains, supports optional mutual TLS, caps request/acknowledgement sizes, avoids logging payloads, and marks an outbox item delivered only after verifying the peer's signed acknowledgement.
 
 `skynet_core/authenticated_sync.py` adds an authenticated peer layer over the
 existing `skynet_core.sync_journal.SyncJournal` (not a parallel replacement):
@@ -31,7 +31,7 @@ The authentication module has no default keys or secret-generation side effect. 
 The engine is a protocol and persistence layer, not yet the complete live
 multi-device deployment. The host must provide:
 
-1. A secure key resolver backed by platform secret storage. Resolve the
+1. A secure key resolver backed by platform secret storage. The Android Keystore helper is present, but host wiring and equivalent iOS/macOS/Windows/Linux adapters remain to be implemented. Resolve the
    pairwise key by the remote peer ID and key version: the sender signs with
    its recipient's peer key, while the receiver verifies against the sender's
    peer key. Use a distinct random key for each peer pair and version. Never
@@ -98,9 +98,10 @@ automatically; the host owns certificate issuance/rotation, endpoint discovery,
 firewall policy and service supervision.
 
 The sync payload is validated by `validate_sync_envelope` before it is signed
-and again when received. The example is an integration contract;
-`secure_secret_store`, `private_app_data_path`, certificate issuance/rotation,
-endpoint discovery and the HIVE/MIND domain handler are supplied by the host.
+and again when received. The example is an integration contract; `secure_secret_store`,
+`private_app_data_path`, Android-to-Python key bridging, iOS/macOS/Windows/Linux
+key-store adapters, certificate issuance/rotation, endpoint discovery and the
+HIVE/MIND domain handler are supplied by the host.
 
 ## Security and delivery semantics
 
@@ -133,7 +134,7 @@ short-key rejection, and interoperability with the pre-existing `SyncJournal`.
 ## Release gates still open
 
 This change does not claim live device-to-device sync. Before enabling it on
-phones or computers, add and test the real platform key stores, peer enrollment,
+phones or computers, wire and test the Android Keystore helper, implement iOS/macOS/Windows/Linux key stores and peer enrollment,
 production certificate provisioning/rotation, endpoint discovery, HIVE/MIND transactional adapter,
 key rotation/revocation, cross-platform clients, and a two-physical-device
 integration test. Do not enable automatic sync of private memory or smart-home
