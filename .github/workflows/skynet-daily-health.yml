@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    - cron: '20 4 * * *'
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -18,9 +18,9 @@ concurrency:
 
 jobs:
   health:
-    name: Core and website checks
+    name: Core, website and support checks
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out SKYNET
         uses: actions/checkout@v4
@@ -52,6 +52,17 @@ jobs:
           grep -q 'id="send"' docs/index.html
           grep -q 'id="selfPanel"' docs/index.html
           echo "SKYNET website entry point: OK"
+
+      - name: Validate public support page and navigation
+        run: |
+          set -euo pipefail
+          test -s docs/support.html
+          grep -q 'href="./support.html"' docs/index.html
+          grep -qi 'frivillig' docs/support.html
+          grep -qi 'ingen garanti' docs/support.html
+          grep -q 'id="account"' docs/support.html
+          test -s docs/SKYNET_REVENUE_PLAN.md
+          echo "Public support page: present, linked and transparent"
 
       - name: Check required project documentation
         run: |
