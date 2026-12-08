@@ -125,6 +125,12 @@
       "status": "foundation",
       "scope": "Cross-platform architecture, local web console, Android adaptive console and Linux/Termux CLI; not an OS kernel or unified cross-device runtime"
     }
+    ,{
+      "id": "research-lab",
+      "name": "SKYNET Research Lab",
+      "status": "present",
+      "scope": "Static research portal for AI patent landscape and mobile OS research; not an executable AI or OS capability"
+    }
   ],
   "notes": [
     "This is a published capability snapshot, not live phone or server telemetry.",
