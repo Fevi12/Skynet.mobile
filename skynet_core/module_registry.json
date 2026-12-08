@@ -121,6 +121,12 @@
       "name": "SKYNET OS Experience",
       "status": "foundation",
       "scope": "Cross-platform architecture, local web console, Android adaptive console and Linux/Termux CLI; not an OS kernel or unified cross-device runtime"
+    },
+    {
+      "id": "research-lab",
+      "name": "SKYNET Research Lab",
+      "status": "present",
+      "scope": "Static GitHub Pages research portal for AI patent landscape, agent architecture and mobile OS research; documents are research, not implemented runtime capabilities."
     }
   ]
 }
