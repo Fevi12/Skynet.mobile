@@ -146,5 +146,11 @@
       "status": "foundation",
       "scope": "Versioned consent-bound envelope validation, durable local outbox/inbox journal, bounded retries, stable fingerprints and conflict classification; no authentication, domain-store application or network transport"
     }
+    ,{
+      "id": "unified-platform",
+      "name": "SKYNET Unified Platform",
+      "status": "foundation",
+      "scope": "Shared cross-platform architecture and public roadmap; Android/web/Python clients exist, Windows/macOS/iOS clients planned; no unified runtime or live cross-device sync yet"
+    }
   ]
 }
