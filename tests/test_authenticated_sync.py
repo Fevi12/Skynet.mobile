@@ -99,6 +99,10 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
         with self.assertRaises(AuthenticationError):
             self.engine.receive(self.envelope(), "phone-b", set(), now=1_800_000_001)
 
+    def test_string_is_not_accepted_as_peer_allowlist(self):
+        with self.assertRaises(AuthenticationError):
+            self.engine.receive(self.envelope(), "phone-b", "phone-a", now=1_800_000_001)
+
     def test_wrong_recipient_is_rejected(self):
         with self.assertRaises(AuthenticationError):
             self.engine.receive(self.envelope(), "phone-c", {"phone-a"}, now=1_800_000_001)
