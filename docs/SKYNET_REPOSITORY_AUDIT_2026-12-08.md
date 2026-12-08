@@ -1,0 +1,96 @@
+# SKYNET repository audit — 2026-12-08
+
+**Scope:** remote GitHub repository state, default branch, open pull requests/issues, all currently listed branches, current module/status documentation, and the latest inspectable health-check run. This is a point-in-time repository audit, not a claim that every historical commit or every physical device has been exhaustively tested.
+
+## Executive result
+
+- Repository: `Fevi12/Skynet.mobile`, public, default branch `main`.
+- The linked GitHub connection has admin, maintain, push and pull permissions.
+- Main head at audit time: `2bd9ee857b2449c9ad3371f91f0d57aaed61a15b`.
+- One open issue: none.
+- One open pull request: #17, still a draft; 48 commits, 24 files, 65 commits behind main, and GitHub reports `mergeable: false`.
+- Seventeen non-main branches are present. Every compared branch has diverged from current main; none should be merged wholesale without reviewing its unique changes against the current code.
+- All listed branches are unprotected. This is a governance gap: accidental direct pushes or force updates are not blocked by branch protection.
+- Latest inspected Daily Health Check was run #316 on commit `5904121081f4d713757acf47a421816d4029225b` and completed successfully. Its job passed compilation, Python unit tests, Termux shell syntax, website entry-point and required-documentation checks.
+- The subsequent main commit `2bd9ee8` adds sync-journal restart-recovery tests. No workflow run or combined commit status was returned for that exact commit during this audit; those new tests are therefore not yet verified as passing by CI.
+
+## Branch inventory and disposition
+
+Ahead/behind counts are relative to the current `main` head at the time of audit.
+
+| Branch | Ahead | Behind | Unique change area | Disposition |
+|---|---:|---:|---|---|
+| `automation/skynet-daily-health-check` | 2 | 181 | Daily health workflow and autopilot guide | Review workflow intent; do not merge stale branch wholesale |
+| `docs/skynet-completion-blueprint` | 1 | 168 | Completion blueprint | Compare against current blueprint; likely superseded |
+| `feature/audio-pdf-intelligence` | 47 | 171 | Android HIVE, media ingestion, self-model, tests | Historical feature branch; compare file-by-file, most content appears represented in main |
+| `feature/hive-evidence-engine` | 3 | 175 | HIVE engine and tests | Historical branch; verify against current HIVE implementation before any cherry-pick |
+| `feature/hive-web-library` | 2 | 172 | Website HIVE navigation | Historical branch; inspect current site before reuse |
+| `feature/skynet-community-matrix-ui` | 2 | 98 | Community UI | Historical branch; compare with current community pages |
+| `feature/skynet-godseye-foundation` | 11 | 168 | God’s Eye event store, map and tests | Historical branch; compare with current God’s Eye implementation |
+| `feature/skynet-private-pdf-assistant` | 26 | 113 | Private HIVE server, PDF import and Termux scripts | Historical branch; review security and current equivalents before reuse |
+| `research/ai-patents-mobile-os-2026` | 48 | 65 | Research portal, OS strategy, evidence ledger, evolution evaluator and funding pages | PR #17; keep draft until rebased, reviewed and CI-tested |
+| `skynet/ai-future-roadmap-20261208` | 3 | 66 | AI roadmap and completion plan | Review unique documentation and cherry-pick only if still current |
+| `skynet/android-api36-build-toolchain-20261208` | 4 | 72 | Android toolchain and API 36 build configuration | Compare with current Android build configuration |
+| `skynet/android-lint-release-gate-20261208` | 27 | 82 | Lint gate, Android changes and UI | Review carefully; do not merge stale app files wholesale |
+| `skynet/android-string-resources-20261208` | 12 | 74 | Android string resources and UI | Compare resource coverage and current UI before reuse |
+| `skynet/lint-warning-reduction-20261208` | 7 | 76 | Backup rules and tool registry lint cleanup | Review unique changes and tests |
+| `skynet/os-cli-control-plane-20261208` | 8 | 67 | OS CLI and tests | Compare with current CLI before reuse |
+| `skynet/private-os-adaptive-mesh-20261208` | 20 | 68 | Adaptive policy, mesh and OS preview | Compare against current implementations and security gates |
+| `skynet/termux-safety-docs-20261208` | 3 | 83 | Termux setup script and health workflow | Review shell changes before reuse |
+
+**Important:** divergence does not mean a branch is bad or that its code is missing. Several branches contain work that may already have been cherry-picked or independently reimplemented on main. The ahead/behind count is not a merge recommendation. Preserve the branches until a file-level comparison proves they are redundant.
+
+## Pull request #17 — blocking review items
+
+PR #17 is open as a draft and cannot currently be merged cleanly. It is 65 commits behind main and GitHub reports it is not mergeable.
+
+Before it can be considered:
+1. Rebase or recreate the work on the current main head in a new review branch.
+2. Re-run all CI checks against that exact head.
+3. Review Android changes separately from documentation and Python modules.
+4. Resolve public-funding wording. The existing main support page intentionally publishes bank-transfer information, while the PR README says account details are only available privately. The PR's funding policy says the details are public. These statements conflict and must be made consistent with the owner's explicit publication choice.
+5. Confirm author attribution and all public claims before merging.
+6. Keep the draft open until the review and checks pass.
+
+Do not merge the 48-commit PR merely to preserve its work. Do not force-push over main or delete the source branch.
+
+## Verified current capability boundaries
+
+The main README and module registry distinguish implemented, partial, foundation and planned modules. Current documented boundaries include:
+- Android, Termux and browser HIVE/memory stores are not automatically synchronized.
+- The sync contract and local journal do not provide authenticated network transport or apply incoming records to HIVE/MIND.
+- Private mesh transport, TLS listener, VPN provisioning and device-key provisioning are not enabled.
+- God’s Eye web map data is synthetic/demo data, not live phone telemetry.
+- Audio ingestion catalogs files; end-to-end transcription is not implemented.
+- The Android APK produced by CI is a debug build, not a production-signed release.
+- A bootable SKYNET OS image has not been built or flashed.
+- Older Termux-only projects and local phone data cannot be audited by remote GitHub workflows unless deliberately exported; private databases and backups must not be committed.
+
+## Release and quality gaps already recorded in the completion blueprint
+
+The current completion blueprint still lists outstanding work:
+- Dependency vulnerability and secret scanning in CI.
+- Release tag/version consistency checks.
+- Production signing and documented install/upgrade/rollback.
+- Resolution or explicit device validation of the remaining Android lint warnings.
+- Physical-device installation, upgrade, lifecycle, accessibility and permission-denial tests.
+- Android UI/instrumentation coverage for critical journeys.
+- HIVE schema migration, backup/restore, deletion, indexing and recovery tests.
+- Authenticated device pairing, key provisioning/revocation, TLS and real two-device sync tests.
+- OCR and audio transcription as separately tested opt-in features.
+
+These are genuine release gates, not items that can be marked complete by changing documentation.
+
+## Immediate remediation order
+
+1. Protect `main` with required pull-request review and passing checks; prevent force-pushes and deletion.
+2. Run CI on the current main head and the newly added sync recovery tests.
+3. Reconcile PR #17's funding language and rebase its unique work into a fresh review branch.
+4. Compare each legacy branch to main and record keep/cherry-pick/archive decisions; do not mass-merge.
+5. Add dependency and secret scanning, then version/release consistency checks.
+6. Complete real-device and authenticated two-device tests before enabling any network sync.
+7. Update status pages only when code and tests demonstrate the capability.
+
+## Audit integrity
+
+No branch was deleted, no pull request was merged, no device was modified, and no private local database or phone backup was uploaded. This audit records observed repository facts and outstanding work; it does not certify the project as bug-free.
