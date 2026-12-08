@@ -18,8 +18,9 @@ existing `skynet_core.sync_journal.SyncJournal` (not a parallel replacement):
   without colliding with or replacing existing journal tables.
 - Pending inbox rows survive process restarts; failed domain handlers can be
   retried through the existing durable journal plus an apply-state ledger.
-- Outbound messages remain in the existing journal until the host verifies a
-  peer-authenticated acknowledgement and calls `mark_sent`.
+- The receiver can create a peer-signed acknowledgement; the sender verifies
+  its signature, peer identities, message/sync IDs and timestamp before
+  `mark_sent` acknowledges the existing journal digest.
 
 The module has no default keys, no secret-generation side effect, no network
 listener, and no automatic execution of received commands.
@@ -40,9 +41,9 @@ multi-device deployment. The host must provide:
    then applies the already schema-validated records transactionally to HIVE/MIND.
 5. An idempotency record in the domain database keyed by `message_id`. The
    handler must be safe to retry after a process crash.
-6. A signed acknowledgement protocol before the sender marks an outbox row
-   sent. A plain HTTP 200 response is not proof that the intended peer accepted
-   the message.
+6. A TLS transport that carries the signed envelope and signed acknowledgement.
+   A plain HTTP 200 response is not proof that the intended peer accepted the
+   message.
 
 ## Minimal host wiring
 
@@ -79,6 +80,9 @@ by the platform host and are not implemented by this module.
 
 - HMAC-SHA-256 provides integrity and peer authentication only when keys are
   provisioned securely. It does not provide confidentiality or forward secrecy.
+- Signed acknowledgements are bound to the message ID, sync ID, peer identities,
+  key ID and message lifetime. The sender verifies the receipt before the
+  existing journal is marked acknowledged.
 - The existing `SyncJournal` owns durable local queues, retry counters,
   digests and acknowledgement state; the auth layer adds message-level replay
   metadata. This is not a distributed consensus protocol.
@@ -96,14 +100,14 @@ by the platform host and are not implemented by this module.
 
 `tests/test_authenticated_sync.py` covers authentic delivery, signature
 tampering, peer/recipient rejection, expiry, duplicate messages, nonce replay,
-retry after handler failure, outbox acknowledgement, short-key rejection, and
-interoperability with the pre-existing `SyncJournal` tables.
+retry after handler failure, signed acknowledgement verification and tampering,
+short-key rejection, and interoperability with the pre-existing `SyncJournal`.
 
 ## Release gates still open
 
 This change does not claim live device-to-device sync. Before enabling it on
 phones or computers, add and test the real platform key stores, peer enrollment,
-TLS transport and signed acknowledgements, HIVE/MIND transactional adapter,
+TLS transport, HIVE/MIND transactional adapter,
 key rotation/revocation, cross-platform clients, and a two-physical-device
 integration test. Do not enable automatic sync of private memory or smart-home
 actuation before explicit per-category consent and policy checks exist.
