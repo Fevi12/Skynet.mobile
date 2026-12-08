@@ -65,7 +65,7 @@ def validate_action_intent(value: Any, catalog: list[dict[str, Any]]) -> dict[st
  result["requested_at"]=_timestamp(value["requested_at"],"requested_at")
  requester=value["requested_by"]
  if not isinstance(requester,str) or not requester.strip() or len(requester)>80: raise ValueError("requested_by must be a bounded non-empty label")
- device=next((d for d in catalog if d["entity_id"]==value["entity_id"]),None)
+ normalized_catalog=validate_device_catalog(catalog)\n device=next((d for d in normalized_catalog if d["entity_id"]==value["entity_id"]),None)
  if device is None: raise PermissionError("device is not in the approved local catalog")
  if device["safety_class"] in FORBIDDEN_SAFETY_CLASSES: return {**result,"decision":"deny","reason":"safety-critical device class"}
  domain=device["domain"]; action=value["action"]
