@@ -1,7 +1,6 @@
 package no.skynet.mobile;
 
 import android.app.Activity;
-import android.content.ContentResolver;
 import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -9,21 +8,25 @@ import android.database.sqlite.SQLiteOpenHelper;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
-import android.view.View;
 import android.widget.*;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Locale;
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader;
+import com.tom_roush.pdfbox.pdmodel.PDDocument;
+import com.tom_roush.pdfbox.text.PDFTextStripper;
 
-/** User-selected, bounded text/Markdown import and line-level search.
+/** User-selected, bounded PDF/text import and source-aware local search.
  * Data stays in this app's private SQLite database; it is not shared with Termux HIVE.
  */
 public final class HiveActivity extends Activity {
     private static final int PICK_FILES = 7301;
     private static final int MAX_FILES = 8;
-    private static final int MAX_BYTES = 512 * 1024;
+    private static final int MAX_BYTES = 15 * 1024 * 1024;
+    private static final int MAX_PDF_PAGES = 500;
     private Store store;
     private TextView status, results;
     private EditText query;
@@ -34,6 +37,7 @@ public final class HiveActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        PDFBoxResourceLoader.init(getApplicationContext());
         store = new Store();
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(1);
@@ -47,13 +51,13 @@ public final class HiveActivity extends Activity {
         root.addView(title);
 
         TextView note = new TextView(this);
-        note.setText("Privat app-lokal kunnskapsbase. Velg TXT/Markdown-filer manuelt. Maks 8 filer per import og 512 KB per fil. Denne databasen er separat fra Termux HIVE.");
+        note.setText("Privat app-lokal kunnskapsbase. Velg PDF, TXT eller Markdown manuelt. Maks 8 filer per import, 15 MB per fil og 500 PDF-sider. Hver PDF-side lagres med kildehenvisning. Denne databasen er foreløpig separat fra Termux HIVE.");
         note.setTextColor(0xffb8c9dc);
         note.setPadding(0, dp(8), 0, dp(12));
         root.addView(note);
 
         Button pick = new Button(this);
-        pick.setText("Importer valgte tekstfiler");
+        pick.setText("Importer PDF / tekstfiler");
         pick.setOnClickListener(v -> chooseFiles());
         root.addView(pick);
 
@@ -98,7 +102,7 @@ public final class HiveActivity extends Activity {
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
         intent.putExtra(Intent.EXTRA_MIME_TYPES,
-            new String[]{"text/plain", "text/markdown", "text/x-markdown"});
+            new String[]{"application/pdf", "text/plain", "text/markdown", "text/x-markdown"});
         intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         startActivityForResult(intent, PICK_FILES);
     }
@@ -124,8 +128,10 @@ public final class HiveActivity extends Activity {
     private boolean importOne(Uri uri) {
         String name = displayName(uri);
         String lower = name.toLowerCase(Locale.ROOT);
-        if (!lower.endsWith(".txt") && !lower.endsWith(".md") &&
-            !lower.endsWith(".markdown")) return false;
+        boolean pdf = lower.endsWith(".pdf");
+        boolean textFile = lower.endsWith(".txt") || lower.endsWith(".md") ||
+            lower.endsWith(".markdown");
+        if (!pdf && !textFile) return false;
         try (InputStream in = getContentResolver().openInputStream(uri)) {
             if (in == null) return false;
             ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -136,14 +142,34 @@ public final class HiveActivity extends Activity {
                 if (total > MAX_BYTES) return false;
                 out.write(buffer, 0, read);
             }
-            String text = new String(out.toByteArray(), StandardCharsets.UTF_8);
+            byte[] bytes = out.toByteArray();
+            if (pdf) return importPdf(name, bytes);
+            String text = new String(bytes, StandardCharsets.UTF_8);
             if (text.trim().isEmpty()) return false;
-            String id = digest(name + "\n" + text);
-            store.add(id, name, text);
+            store.add(digest(name + "\n" + text), name, text);
             return true;
         } catch (Exception ignored) {
             return false;
         }
+    }
+
+    private boolean importPdf(String name, byte[] bytes) throws Exception {
+        int imported = 0;
+        try (PDDocument document = PDDocument.load(new ByteArrayInputStream(bytes))) {
+            int pages = document.getNumberOfPages();
+            if (pages < 1 || pages > MAX_PDF_PAGES) return false;
+            PDFTextStripper stripper = new PDFTextStripper();
+            for (int page = 1; page <= pages; page++) {
+                stripper.setStartPage(page);
+                stripper.setEndPage(page);
+                String text = stripper.getText(document).trim();
+                if (text.isEmpty()) continue;
+                store.add(digest(name + "\n" + page + "\n" + text),
+                    name + " · side " + page, text);
+                imported++;
+            }
+        }
+        return imported > 0;
     }
 
     private String displayName(Uri uri) {
@@ -209,7 +235,7 @@ public final class HiveActivity extends Activity {
             values.put("content", content);
             values.put("imported_at", System.currentTimeMillis());
             getWritableDatabase().insertWithOnConflict("sources", null, values,
-                SQLiteDatabase.CONFLICT_REPLACE);
+                SQLiteDatabase.CONFLICT_IGNORE);
         }
         int count() {
             try (Cursor c = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM sources", null)) {
