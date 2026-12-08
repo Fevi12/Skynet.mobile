@@ -138,6 +138,17 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
         applied = self.engine.apply_pending(lambda *_args: None)
         self.assertEqual(applied, [env["message_id"]])
 
+    def test_authenticated_layer_reuses_existing_sync_journal(self):
+        env = self.envelope()
+        result = self.engine.receive(env, "phone-b", {"phone-a"}, now=1_800_000_001)
+        self.assertEqual(result.status, "accepted")
+        journal = SyncJournal(self.db)
+        try:
+            duplicate = journal.accept_inbox(env["payload"])
+            self.assertEqual(duplicate["result"], "duplicate")
+        finally:
+            journal.close()
+
     def test_outbox_is_durable_until_transport_ack(self):
         message_id = self.engine.queue_outbound(
             "phone-a", "phone-b", self.sync_payload(value=8), "a-v1",
