@@ -492,6 +492,12 @@ class AuthenticatedSyncEngine:
             applied.append(row["message_id"])
         return applied
 
+    def record_delivery_attempt(self, sync_id: str, maximum_attempts: int = 8) -> int:
+        """Increment the existing journal's bounded retry counter."""
+        return self._journal.record_attempt(
+            sync_id, maximum_attempts=maximum_attempts
+        )
+
     def inbox_counts(self) -> dict[str, int]:
         rows = self._db.execute(
             "SELECT state,COUNT(*) AS amount FROM auth_sync_apply GROUP BY state"
