@@ -34,11 +34,19 @@ if [[ -f "$PID" ]] && kill -0 "$(cat "$PID")" 2>/dev/null; then
  echo "SKYNET HIVE kjører allerede (PID $(cat "$PID"))."
 else
  rm -f "$PID"
- nohup "$PYTHON" -m skynet_core.hive_server --db "$DB" --token-file "$TOKEN" --host 127.0.0.1 --port 8766 >>"$LOG" 2>&1 </dev/null &
+ nohup "$PYTHON" -m skynet_core.hive_server --db "$DB" --token-file "$TOKEN" --host 127.0.0.1 --port 8766 --allow-origin https://fevi12.github.io >>"$LOG" 2>&1 </dev/null &
  echo $! > "$PID"; chmod 600 "$PID" "$LOG" 2>/dev/null || true
 fi
 sleep 2
-if command -v curl >/dev/null 2>&1 && curl --fail --silent http://127.0.0.1:8766/health >/dev/null; then
+if "$PYTHON" - <<'PY'
+import urllib.request
+try:
+    with urllib.request.urlopen("http://127.0.0.1:8766/health", timeout=3) as response:
+        raise SystemExit(0 if response.status == 200 else 1)
+except Exception:
+    raise SystemExit(1)
+PY
+then
  echo "SKYNET HIVE: OK"
 else
  echo "HIVE startet ikke. Logg: $LOG"; tail -40 "$LOG" 2>/dev/null || true; exit 1
