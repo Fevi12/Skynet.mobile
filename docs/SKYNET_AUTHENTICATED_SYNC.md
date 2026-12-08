@@ -2,6 +2,8 @@
 
 ## Implemented in this change
 
+`skynet_core/sync_transport.py` now provides a TLS 1.2+ HTTPS sender and TLS-only receiver. It rejects plaintext HTTP and redirects, verifies normal CA/hostname chains, supports optional mutual TLS, caps request/acknowledgement sizes, avoids logging payloads, and marks an outbox item delivered only after verifying the peer's signed acknowledgement.
+
 `skynet_core/authenticated_sync.py` adds an authenticated peer layer over the
 existing `skynet_core.sync_journal.SyncJournal` (not a parallel replacement):
 
@@ -22,8 +24,7 @@ existing `skynet_core.sync_journal.SyncJournal` (not a parallel replacement):
   its signature, peer identities, message/sync IDs and timestamp before
   `mark_sent` acknowledges the existing journal digest.
 
-The module has no default keys, no secret-generation side effect, no network
-listener, and no automatic execution of received commands.
+The authentication module has no default keys or secret-generation side effect. The transport module opens no sockets until the host explicitly creates a TLS server or invokes the HTTPS client. Received messages are never executed as commands.
 
 ## Integration boundary
 
@@ -35,22 +36,20 @@ multi-device deployment. The host must provide:
    its recipient's peer key, while the receiver verifies against the sender's
    peer key. Use a distinct random key for each peer pair and version. Never
    commit keys, export them in backups, or store them in ordinary preferences.
-2. A TLS 1.2+ (prefer TLS 1.3) transport with normal certificate validation.
-   HMAC authenticates the message but does **not** encrypt its payload.
+2. Provisioned TLS server certificates and trusted CA roots. The HTTPS transport enforces TLS 1.2+ and normal certificate/hostname validation; configure mutual TLS with a client CA where possible. HMAC authenticates the message but does **not** encrypt its payload.
 3. A peer enrollment flow that verifies both devices out-of-band and supports
    key rotation and revocation.
 4. A domain handler that checks device ownership and current per-record consent,
    then applies the already schema-validated records transactionally to HIVE/MIND.
 5. An idempotency record in the domain database keyed by `message_id`. The
    handler must be safe to retry after a process crash.
-6. A delivery adapter that sends the envelope, validates the signed receipt,
-   and only then calls `mark_sent`. A plain HTTP 200 response is not proof that
-   the intended peer accepted the message.
+6. The host's peer-to-endpoint directory and supervised server lifecycle. `SyncHTTPSClient.deliver_pending` sends queued messages, validates signed receipts and only then acknowledges the journal. A plain HTTP 200 response is not proof that the intended peer accepted the message.
 
 ## Minimal host wiring
 
 ```python
 from skynet_core.authenticated_sync import AuthenticatedSyncEngine
+from skynet_core.sync_transport import SyncHTTPSClient, create_tls_server
 
 # Implement this using Android Keystore, iOS Keychain, macOS Keychain,
 # Windows DPAPI/Credential Manager, or a protected Linux secret service.
@@ -69,6 +68,15 @@ result = engine.receive(
     allowed_peers={"approved-peer-id"},
 )
 
+# A host can expose the receiver with TLS (and mutual TLS when configured):
+# server = create_tls_server(engine, ("0.0.0.0", 8765), cert, key,
+#                            "this-device", {"approved-peer-id"}, client_ca_file=ca)
+# server.serve_forever()  # run under a supervised service manager
+
+# Send queued messages through verified HTTPS and signed receipts:
+# client = SyncHTTPSClient(ca_file=ca, client_cert=cert, client_key=key)
+# client.deliver_pending(engine, endpoint_for_peer, local_peer_id="this-device")
+
 # Return a signed receipt only after receive() has durably stored the envelope.
 ack = engine.create_acknowledgement(
     received_envelope,
@@ -84,8 +92,8 @@ engine.apply_pending(apply_validated_hive_mind_record)
 
 The sync payload is validated by `validate_sync_envelope` before it is signed
 and again when received. The example is an integration contract; `secure_secret_store`,
-`private_app_data_path`, and the HIVE/MIND handler are intentionally supplied
-by the platform host and are not implemented by this module.
+`private_app_data_path`, certificate issuance/rotation, endpoint discovery and
+the HIVE/MIND handler are intentionally supplied by the platform host.
 
 ## Security and delivery semantics
 
@@ -119,7 +127,7 @@ short-key rejection, and interoperability with the pre-existing `SyncJournal`.
 
 This change does not claim live device-to-device sync. Before enabling it on
 phones or computers, add and test the real platform key stores, peer enrollment,
-TLS transport, HIVE/MIND transactional adapter,
+production certificate provisioning/rotation, endpoint discovery, HIVE/MIND transactional adapter,
 key rotation/revocation, cross-platform clients, and a two-physical-device
 integration test. Do not enable automatic sync of private memory or smart-home
 actuation before explicit per-category consent and policy checks exist.
