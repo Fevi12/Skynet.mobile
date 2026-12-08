@@ -104,7 +104,8 @@
     "Termux HIVE supports local, selected-record JSON export/import with consent, size limits, SHA-256 verification and copy-only idempotent import; Android HIVE and MIND remain separate.",
     "Community web interface is deployed and calls the authenticated private /api/community endpoint when connected; it is not a public multi-user service.",
     "The local Termux server and private PDF import have not been confirmed running on the user's phone; deployment cannot start or access a phone-local process.",
-    "Community attachments are disabled until secure server-side file storage, quotas, malware scanning and access controls are implemented."
+    "Community attachments are disabled until secure server-side file storage, quotas, malware scanning and access controls are implemented.",
+    "Community API automated tests cover post/reply/reaction, rooms/messages and invalid payload rejection; repository core verification passes."
   ],
   "device_pairing": {
     "status": "disabled",
