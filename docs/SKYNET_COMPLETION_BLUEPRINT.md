@@ -1,7 +1,7 @@
 # SKYNET Completion Blueprint
 
 **Status:** implementation and verification plan  
-**Baseline:** SKYNET 3.5 / Android package `no.skynet.mobile` (versionCode 8; repository main, 2026-12-04)  
+**Baseline:** SKYNET 3.7 / Android package `no.skynet.mobile` (versionCode 10; repository main, 2026-12-08)  
 **Rule:** a capability is complete only when implementation, automated tests, device tests, privacy review, failure handling, and user documentation all pass.
 
 This document is an engineering control plan, not a claim that every item is already implemented.
@@ -24,7 +24,7 @@ A release is considered complete only when all applicable checks below are satis
 
 ## 2. Current verified baseline
 
-The repository currently provides (verified against the 2026-12-04 main revision):
+The repository currently provides (verified against the 2026-12-08 main revision):
 
 - Native Android assistant shell, speech input/output building blocks, network/device status, and God's Eye local status view.
 - Android HIVE for user-selected TXT/Markdown import with per-file size and count limits, private SQLite storage, and source-line search.
@@ -32,7 +32,9 @@ The repository currently provides (verified against the 2026-12-04 main revision
 - Metadata-only PDF/audio inventory by default, plus bounded optional PDF text extraction into the local Python knowledge base.
 - Functional self-model and a module registry with explicit capability states.
 - Static website dashboard and release download flow.
-- GitHub Actions for Android debug APK build/signature verification, core checks, and website checks.
+- GitHub Actions for Android debug APK build/signature verification, core checks, website checks, Termux shell syntax checks, and public module-status consistency checks.
+
+The 2026-12-08 remote verification run passed Python compilation, the unit-test suite, shell syntax checks, and the website entry-point/documentation checks. The Android APK build and physical-device install are separate gates; the most recent published APK remains a debug build. Android lint is being added as a required step in the APK workflow and must pass before this workstream can be marked complete.
 
 Known boundaries that must remain visible:
 
