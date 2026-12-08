@@ -47,3 +47,7 @@ GitHub Actions builds the SKYNET Android debug APK, verifies its package identit
 
 ## Privacy
 The static website does not send chat history to a SKYNET backend. If Gemini is configured, the current conversation context is sent directly from the browser to Google's API. Local media indexing is opt-in and bounded; source PDFs and recordings are not uploaded to GitHub or GitHub Pages. HIVE may contain private excerpts and must remain on the user's device; never commit its database. Do not paste secrets into public chats or commit them to Git.
+
+
+## Defensive Operations
+The [Defensive Operations page](https://fevi12.github.io/Skynet.mobile/defense.html) documents the MISP, TheHive/Cortex, MITRE ATT&CK and Autopsy-inspired architecture. The Python core includes local SQLite incident cases, analyst notes, indicator references and a verifiable SHA-256 hash-chained audit history. Use `python -m skynet_core.case_cli --help` for commands. The Android app has a separate private local case register; it is not synchronized with Termux or the website. See [technical design](docs/SKYNET_DEFENSIVE_OPERATIONS.md).
