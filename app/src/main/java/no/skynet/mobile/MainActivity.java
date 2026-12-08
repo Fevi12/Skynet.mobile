@@ -95,6 +95,7 @@ public class MainActivity extends Activity {
     page.addView(label("Any income is intended first for operations, security, maintenance and further SKYNET investment. Remaining net funds are intended for documented donations to organisations supporting people experiencing poverty in Norway. Completed donations will be reported transparently. This is a project intention, not a claim that funds have already been received or donated.",14));
     page.addView(label("Additional interface translations are planned. Private bank details and payment credentials are deliberately not embedded in the app.",12));
     page.addView(btn("Åpne fullstendig veikart / Full roadmap",()->showWeb("https://fevi12.github.io/Skynet.mobile/SKYNET_PUBLIC_MISSION_AND_SYSTEM_ROADMAP.md")));
+    page.addView(btn("Åpen finansiering og donasjoner / Funding transparency",()->showWeb("https://fevi12.github.io/Skynet.mobile/donate.html")));
     setContentView(new ScrollView(this){{addView(page);}});
   }
 
