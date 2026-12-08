@@ -288,6 +288,13 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
             worker.join(timeout=3)
             receiver.close()
 
+    def test_transport_rejects_wrong_path_and_query_endpoint(self):
+        client = SyncHTTPSClient()
+        with self.assertRaises(TransportError):
+            client._post("https://127.0.0.1:8765/other", {})
+        with self.assertRaises(TransportError):
+            client._post("https://127.0.0.1:8765/v1/sync?token=bad", {})
+
     def test_transport_rejects_plain_http_endpoint(self):
         client = SyncHTTPSClient()
         with self.assertRaises(TransportError):
