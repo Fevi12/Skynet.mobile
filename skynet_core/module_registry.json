@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "3.8-android-hardening",
+  "release": "3.8-android-hardening-main",
   "modules": [
     {
       "id": "core",
