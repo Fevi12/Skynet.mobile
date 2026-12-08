@@ -15,6 +15,8 @@ class AndroidSecurityContractTests(unittest.TestCase):
         gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
         self.assertIn("versionCode 11", gradle)
         self.assertIn("versionName '3.8'", gradle)
+        self.assertIn("compileSdk 36", gradle)
+        self.assertIn("targetSdk 35", gradle)
 
     def test_android_hive_has_pdf_extraction_and_page_provenance(self):
         gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
