@@ -10,6 +10,16 @@ on:
       - "gradle.properties"
       - "settings.gradle"
       - ".github/workflows/android.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "*.gradle"
+      - "gradlew"
+      - "gradle.properties"
+      - "settings.gradle"
+      - ".github/workflows/android.yml"
   workflow_dispatch:
 
 permissions:
@@ -84,6 +94,7 @@ jobs:
           retention-days: 30
 
       - name: Publish downloadable APK release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-${{ github.run_number }}
