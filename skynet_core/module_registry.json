@@ -121,6 +121,12 @@
       "name": "SKYNET OS Experience",
       "status": "foundation",
       "scope": "Cross-platform architecture, local web console, Android adaptive console and Linux/Termux CLI; not an OS kernel or unified cross-device runtime"
+    },
+    {
+      "id": "threat-intel",
+      "name": "Defensive Threat Intelligence Notebook",
+      "status": "partial",
+      "scope": "Local SQLite IOC notebook with source provenance, confidence, TLP markings and bounded search; no network collection, scanning or automatic response"
     }
   ]
 }
