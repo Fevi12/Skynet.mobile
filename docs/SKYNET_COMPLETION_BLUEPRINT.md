@@ -1,7 +1,7 @@
 # SKYNET Completion Blueprint
 
 **Status:** implementation and verification plan  
-**Baseline:** SKYNET Android 3.8 / OS preview 3.9 / package `no.skynet.mobile` (versionCode 11; main, 2026-12-08)  
+**Baseline:** SKYNET Android 3.9 / OS preview 3.9 / package `no.skynet.mobile` (versionCode 12; main, 2026-12-08)  
 **Rule:** a capability is complete only when implementation, automated tests, device tests, privacy review, failure handling, and user documentation all pass.
 
 This document is an engineering control plan, not a claim that every item is already implemented.
