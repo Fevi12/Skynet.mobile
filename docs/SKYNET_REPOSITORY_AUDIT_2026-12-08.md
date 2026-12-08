@@ -94,3 +94,29 @@ These are genuine release gates, not items that can be marked complete by changi
 ## Audit integrity
 
 No branch was deleted, no pull request was merged, no device was modified, and no private local database or phone backup was uploaded. This audit records observed repository facts and outstanding work; it does not certify the project as bug-free.
+
+
+## Follow-up remediation — 2026-12-08 (latest verified main: 7ca59d1)
+
+The following repository-level changes were made after the initial audit:
+
+- Added `.github/workflows/codeql.yml` for scheduled and push/PR CodeQL analysis of Python and Android Java/Kotlin, with read-only repository permissions plus the required security-events write permission.
+- Added `.github/dependabot.yml` for weekly grouped Gradle and GitHub Actions dependency updates, capped at five open update PRs per ecosystem.
+- Extended `core-verify.yml` with a check that local documentation links referenced by the README resolve to tracked repository paths.
+- Removed an accidental root-level file named `t application-id ` containing terminal pager help text; it was unrelated to SKYNET source code.
+- Added a review comment to PR #17 documenting its stale base, the need for separate review of Android/core/docs changes, and the required consistency with the owner's explicit public-funding publication choice.
+
+### Follow-up verification
+
+- Latest main commit at this update: `7ca59d1ee9bd036e1a40e4ecad681907888a5b50`.
+- GitHub Actions run `48073640704` — **SKYNET Core Verification: success**. All steps passed, including repository artifact hygiene, the new README local-link check, module registry validation and the Python unit-test suite.
+- GitHub Actions run `48073640715` — **SKYNET Daily Health Check: success**.
+- CodeQL run `48073640738` was created for the latest main head but remained pending when this follow-up was recorded. It is not counted as a successful security scan.
+- Dependabot accepted the configuration and started grouped Gradle and GitHub Actions update runs. Their resulting PRs and CI outcomes still require review.
+
+### Updated branch and PR caution
+
+A fresh comparison found 17 non-main branches; all were divergent from current main. PR #17's head is `f06b00c68faec250ecd3267d9b3545926d47d298`, 68 commits behind main, and GitHub reports it is not mergeable. The original branch inventory above is a historical snapshot; use fresh GitHub comparisons before any integration decision.
+
+Branch protection was not changed. The available GitHub connection does not expose a branch-protection write operation, and an API read attempt was denied. Do not interpret the new CI workflows as enforced required checks until repository rules are configured and verified.
+
