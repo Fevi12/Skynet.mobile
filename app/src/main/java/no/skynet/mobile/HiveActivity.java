@@ -340,7 +340,7 @@ public final class HiveActivity extends Activity {
             if (hits >= 50) break;
         }
         results.setText(hits == 0 ? getString(R.string.hive_no_matches) : out.toString());
-        status.setText(getString(R.string.hive_search_result, hits));
+        status.setText(getResources().getQuantityString(R.plurals.hive_search_result, hits, hits));
     }
 
     @Override protected void onDestroy() {
