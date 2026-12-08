@@ -6,13 +6,13 @@
 
 - Repository: `Fevi12/Skynet.mobile`, public, default branch `main`.
 - The linked GitHub connection has admin, maintain, push and pull permissions.
-- Main head at audit time: `2bd9ee857b2449c9ad3371f91f0d57aaed61a15b`.
+- Main head at latest follow-up: `ff4cea6fa0d8b06a04603411236c4733ad4564ad`.
 - One open issue: none.
-- One open pull request: #17, still a draft; 48 commits, 24 files, 65 commits behind main, and GitHub reports `mergeable: false`.
-- Seventeen non-main branches are present. Every compared branch has diverged from current main; none should be merged wholesale without reviewing its unique changes against the current code.
+- Three open pull requests: #17 (draft research PR, 48 commits / 24 files, 84 commits behind main, not mergeable), #18 (major Gradle/AGP update, not mergeable), and #20 (11 GitHub Actions major updates, not mergeable).
+- Eighteen non-main branches are present in the latest branch inventory. File-level comparisons confirm substantial divergence; no branch should be merged wholesale without reviewing its unique changes against current main.
 - All listed branches are unprotected. This is a governance gap: accidental direct pushes or force updates are not blocked by branch protection.
-- Latest inspected Daily Health Check was run #316 on commit `5904121081f4d713757acf47a421816d4029225b` and completed successfully. Its job passed compilation, Python unit tests, Termux shell syntax, website entry-point and required-documentation checks.
-- The subsequent main commit `2bd9ee8` adds sync-journal restart-recovery tests. No workflow run or combined commit status was returned for that exact commit during this audit; those new tests are therefore not yet verified as passing by CI.
+- Latest inspected Daily Health Check was run #342 on commit `ff4cea6fa0d8b06a04603411236c4733ad4564ad` and completed successfully. It passed compilation, all 177 Python tests, Termux shell syntax, website entry-point, public support-page/navigation/transparency, and required-documentation checks.
+- Latest Core Verification run #208 on commit `ff4cea6fa0d8b06a04603411236c4733ad4564ad` passed repository artifact/credential-pattern checks, README local-link validation, module registry validation, and all 177 Python/core tests. CodeQL run #22 was still in progress at the time of this follow-up; it is not counted as a completed scan.
 
 ## Branch inventory and disposition
 
@@ -42,7 +42,7 @@ Ahead/behind counts are relative to the current `main` head at the time of audit
 
 ## Pull request #17 — blocking review items
 
-PR #17 is open as a draft and cannot currently be merged cleanly. It is 65 commits behind main and GitHub reports it is not mergeable.
+PR #17 is open as a draft and cannot currently be merged cleanly. It is 84 commits behind main and GitHub reports it is not mergeable.
 
 Before it can be considered:
 1. Rebase or recreate the work on the current main head in a new review branch.
@@ -155,3 +155,33 @@ Latest main ref at this follow-up: `70d75fc7e2655eb9b42935cab834a3553ed058ec`. T
 - Android/Termux/browser stores remain separate; authenticated transport, key provisioning, TLS and applying incoming sync records remain incomplete.
 - The latest CodeQL result must finish successfully before it can be counted as verified security analysis.
 - The public support page can receive voluntary bank transfers, but cannot guarantee or create income. No transfer or donation is visible to this audit.
+
+
+## Follow-up remediation — 2026-12-08 (main: ff4cea6)
+
+### Completed and verified
+- Android workflow now publishes CI-built debug APKs as testing-only prereleases (tag pattern `android-test-*`), with `prerelease: true` and `make_latest: false`. This prevents an unsigned-for-production debug build from being advertised as the stable latest release.
+- Android build run **#205 / 48077826635: success**. Build, Android lint, package identity verification, APK signature verification, artifact upload and testing-prerelease publication all completed successfully.
+- README now accurately directs testers to the Releases page and distinguishes testing prereleases from a production release.
+- Core Verification now runs on every push to main and every pull request targeting main, without narrow path filters.
+- Core Verification adds a high-confidence credential-pattern scan for private-key headers and common GitHub, AWS, Google and Slack token formats, and rejects tracked private databases, keystores, signing files, APK/AAB artifacts and environment files. This is a preventative pattern scan, not a full secret-scanning service or a scan of all historical Git objects.
+- Core Verification run **#208 / 48078552214: success**; all **177 Python/core tests** passed, along with artifact/credential checks and README local-link validation.
+- Daily Health Check run **#342 / 48078552270: success**; all **177 Python/core tests**, compilation, Termux shell syntax, website checks, and the public support-page presence/link/transparency checks passed.
+- Daily Health Check is now scheduled every six hours through GitHub Actions. This is periodic CI health monitoring, not a continuously running autonomous developer.
+- The public support page remains linked from the homepage. Its health check confirms that it is present and states that support is voluntary and not guaranteed.
+
+### Pull request and branch disposition
+- Current open PRs: **#17, #18 and #20**. None has been merged.
+- PR #17 remains a stale draft; keep it separated into reviewable components rather than merging its 48-commit bundle.
+- PR #18 changes Android Gradle Plugin 8.11.1 → 9.5.3 and Gradle 8.14.8 → 9.9.3. A review comment requests a rebase and fresh build/lint/core checks. The major toolchain jump is not approved for merge.
+- PR #20 changes 11 GitHub Actions major versions. A review comment requests a rebase and fresh Android, lint, CodeQL, Pages and core checks. Older PR-head checks passed, but the current PR is not mergeable against latest main.
+- A fresh branch inventory shows 18 non-main branches. Selected high-impact branches were compared file-by-file; all examined historical branches are diverged from main. Existing branches are preserved and no wholesale merge, force-push or deletion was performed.
+- Branch protection and required-check enforcement remain unconfigured/unverified; the available GitHub connection does not expose a branch-protection/ruleset management action.
+
+### Remaining critical gates
+- CodeQL run **#22 / 48078552207** was still running when checked. Wait for both Java/Kotlin and Python jobs before claiming a successful full CodeQL scan.
+- Full dependency vulnerability scanning and Git-history secret scanning are still outstanding.
+- Production APK signing, install/upgrade/rollback validation and physical-device tests remain outstanding.
+- Android, Termux and browser memory stores remain separate. Authenticated transport, secure key provisioning, TLS and applying incoming sync records are not complete.
+- No bootable SKYNET OS image, live God's Eye device telemetry, or verified real two-device sync has been produced.
+- No donation or bank transfer is confirmed; the public page is a voluntary bank-transfer route, not a guaranteed source of income.
