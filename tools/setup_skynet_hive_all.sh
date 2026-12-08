@@ -51,8 +51,7 @@ bash tools/install_hive_termux.sh
 bash tools/import_pdf_folder_termux.sh "$PDF_DIR"
 
 TOKEN="$HOME/.skynet_private/hive_api.token"
-if command -v termux-clipboard-set >/dev/null 2>&1; then
-  cat "$TOKEN" | termux-clipboard-set
+if command -v termux-clipboard-set >/dev/null 2>&1 && cat "$TOKEN" | termux-clipboard-set >/dev/null 2>&1; then
   echo "Privat HIVE-token er kopiert til utklippstavlen."
 else
   echo
