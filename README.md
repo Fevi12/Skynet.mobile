@@ -62,12 +62,12 @@ The [public project presentation](https://fevi12.github.io/Skynet.mobile/press.h
 The Python core now includes a durable authenticated peer-sync foundation in
 `skynet_core/authenticated_sync.py`: canonical HMAC-SHA-256 envelopes,
 per-peer injected key lookup, approved-sender and recipient checks, expiry and
-nonce replay protection, plus the existing SQLite `SyncJournal` inbox/outbox, retry and digest queue, and peer-signed acknowledgements. See
+nonce replay protection, plus the existing SQLite `SyncJournal` inbox/outbox, retry and digest queue, peer-signed acknowledgements, and an opt-in TLS 1.2+ HTTPS transport with optional mutual TLS. See
 [`docs/SKYNET_AUTHENTICATED_SYNC.md`](docs/SKYNET_AUTHENTICATED_SYNC.md).
 
 **Status boundary:** this is not yet live device-to-device synchronization.
 HMAC authenticates messages but does not encrypt them. Secure platform key
-stores, explicit peer enrollment, TLS transport, signed acknowledgements and
+stores, explicit peer enrollment, deployment certificates, signed acknowledgements and
 the transactional HIVE/MIND adapter remain required before enabling sync
 between phones or computers. No secrets or private memory records are stored
 in the repository.
