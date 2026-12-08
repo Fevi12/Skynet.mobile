@@ -49,6 +49,11 @@ public final class SkynetPeerKeyStore {
             throw new IllegalArgumentException("Peer key must contain 32 to 64 bytes");
         }
 
+        String alias = aliasFor(peerId, keyId);
+        if (keyStore.containsAlias(alias)) {
+            throw new java.security.KeyStoreException(
+                    "Peer key ID already exists; rotate using a new key ID");
+        }
         byte[] temporary = sharedSecret.clone();
         try {
             SecretKey imported = new SecretKeySpec(temporary, ALGORITHM);
@@ -57,7 +62,7 @@ public final class SkynetPeerKeyStore {
                     .setDigests(KeyProperties.DIGEST_SHA256)
                     .build();
             keyStore.setEntry(
-                    aliasFor(peerId, keyId),
+                    alias,
                     new KeyStore.SecretKeyEntry(imported),
                     protection);
         } finally {
