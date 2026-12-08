@@ -65,24 +65,30 @@ def validate_action_intent(value: Any, catalog: list[dict[str, Any]]) -> dict[st
  result["requested_at"]=_timestamp(value["requested_at"],"requested_at")
  requester=value["requested_by"]
  if not isinstance(requester,str) or not requester.strip() or len(requester)>80: raise ValueError("requested_by must be a bounded non-empty label")
- normalized_catalog=validate_device_catalog(catalog)\n device=next((d for d in normalized_catalog if d["entity_id"]==value["entity_id"]),None)
+ normalized_catalog=validate_device_catalog(catalog)
+ device=next((d for d in normalized_catalog if d["entity_id"]==value["entity_id"]),None)
  if device is None: raise PermissionError("device is not in the approved local catalog")
  if device["safety_class"] in FORBIDDEN_SAFETY_CLASSES: return {**result,"decision":"deny","reason":"safety-critical device class"}
  domain=device["domain"]; action=value["action"]
+ if not isinstance(action,str): raise ValueError("action must be a string")
  if domain in READ_ONLY_DOMAINS or action not in ACTIONS.get(domain,set()): raise PermissionError("action is not allowed for this device domain")
  if action not in device["capabilities"]: raise PermissionError("action is not declared by the device capability list")
  params=value["parameters"]
  if not isinstance(params,dict) or len(params)>32: raise ValueError("parameters must be a bounded object")
  if action=="set_temperature":
+  if set(params)!={"temperature"}: raise ValueError("set_temperature requires only temperature")
   target=params.get("temperature")
   if type(target) not in (int,float) or not 5<=target<=35: raise ValueError("temperature must be between 5 and 35 degrees")
  elif action=="set_percentage":
+  if set(params)!={"percentage"}: raise ValueError("set_percentage requires only percentage")
   target=params.get("percentage")
   if type(target) not in (int,float) or not 0<=target<=100: raise ValueError("percentage must be between 0 and 100")
  elif action=="volume_set":
+  if set(params)!={"volume_level"}: raise ValueError("volume_set requires only volume_level")
   target=params.get("volume_level")
   if type(target) not in (int,float) or not 0<=target<=1: raise ValueError("volume_level must be between 0 and 1")
  elif action=="set_hvac_mode":
+  if set(params)!={"hvac_mode"}: raise ValueError("set_hvac_mode requires only hvac_mode")
   if params.get("hvac_mode") not in {"off","heat","cool","auto"}: raise ValueError("unsupported HVAC mode")
  elif params: raise ValueError("this action does not accept parameters")
  return {**result,"decision":"approval_required","reason":"actuator action requires explicit human confirmation","execution":"not_implemented"}
