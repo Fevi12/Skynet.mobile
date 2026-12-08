@@ -1,11 +1,15 @@
 import copy
 import hashlib
 import hmac
+import shutil
+import subprocess
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
 from skynet_core.sync_journal import SyncJournal
+from skynet_core.sync_transport import SyncHTTPSClient, TransportError, create_tls_server
 
 from skynet_core.authenticated_sync import (
     AuthenticatedSyncEngine,
@@ -236,6 +240,58 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
             self.assertEqual(len(self.engine.pending_outbound()), 1)
         finally:
             receiver.close()
+
+    def test_tls_transport_sends_and_verifies_signed_acknowledgement(self):
+        if shutil.which("openssl") is None:
+            self.skipTest("openssl is unavailable")
+        cert_dir = Path(self.temp.name) / "certs"
+        cert_dir.mkdir()
+        cert = cert_dir / "peer.crt"
+        key = cert_dir / "peer.key"
+        subprocess.run([
+            "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+            "-keyout", str(key), "-out", str(cert), "-days", "1",
+            "-subj", "/CN=127.0.0.1",
+            "-addext", "subjectAltName=IP:127.0.0.1",
+        ], check=True, capture_output=True)
+
+        receiver = AuthenticatedSyncEngine(
+            str(Path(self.temp.name) / "tls-receiver.sqlite3"),
+            lambda peer, key_id: self.keys[(peer, key_id)],
+        )
+        server = create_tls_server(
+            receiver, ("127.0.0.1", 0), str(cert), str(key),
+            "phone-b", {"phone-a"}, client_ca_file=str(cert),
+        )
+        worker = threading.Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        try:
+            host, port = server.server_address
+            client = SyncHTTPSClient(
+                ca_file=str(cert), client_cert=str(cert), client_key=str(key)
+            )
+            message_id = self.engine.queue_outbound(
+                "phone-a", "phone-b", self.sync_payload(value=42), "a-v1"
+            )
+            envelope = self.engine.pending_outbound()[0]
+            result = client.deliver_one(
+                self.engine, envelope, f"https://{host}:{port}/v1/sync",
+                local_peer_id="phone-a",
+            )
+            self.assertEqual(result["status"], "acknowledged")
+            self.assertEqual(result["message_id"], message_id)
+            self.assertEqual(self.engine.pending_outbound(), [])
+            self.assertEqual(receiver.inbox_counts()["pending"], 1)
+        finally:
+            server.shutdown()
+            server.server_close()
+            worker.join(timeout=3)
+            receiver.close()
+
+    def test_transport_rejects_plain_http_endpoint(self):
+        client = SyncHTTPSClient()
+        with self.assertRaises(TransportError):
+            client._post("http://127.0.0.1:8765/v1/sync", {})
 
     def test_consent_is_mandatory_in_domain_payload(self):
         with self.assertRaises(EnvelopeError):
