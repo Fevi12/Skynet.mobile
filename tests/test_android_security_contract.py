@@ -35,10 +35,13 @@ class AndroidSecurityContractTests(unittest.TestCase):
     def test_android_12_backup_rules_exclude_private_app_data(self):
         manifest = (ROOT / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
         rules = (ROOT / "app/src/main/res/xml/data_extraction_rules.xml").read_text(encoding="utf-8")
+        legacy_rules = (ROOT / "app/src/main/res/xml/backup_rules.xml").read_text(encoding="utf-8")
         self.assertIn('android:allowBackup="false"', manifest)
         self.assertIn('android:dataExtractionRules="@xml/data_extraction_rules"', manifest)
+        self.assertIn('android:fullBackupContent="@xml/backup_rules"', manifest)
         for domain in ("root", "file", "database", "sharedpref", "external"):
             self.assertIn(f'domain="{domain}" path="."', rules)
+            self.assertIn(f'domain="{domain}" path="."', legacy_rules)
 
     def test_storage_status_uses_allocatable_bytes_with_legacy_fallback(self):
         source = (ROOT / "app/src/main/java/no/skynet/mobile/runtime/SkynetToolRegistry.java").read_text(encoding="utf-8")
