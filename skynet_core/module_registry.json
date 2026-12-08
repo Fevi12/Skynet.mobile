@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "3.6-device-nexus-foundation",
+  "release": "3.7-private-hive-community-foundation",
   "modules": [
     {
       "id": "core",
@@ -85,6 +85,24 @@
       "name": "God's Eye View",
       "status": "foundation",
       "scope": "MapLibre web visualization with synthetic GeoJSON timeline plus bounded local SQLite event storage; 2D/3D coordinates and ordered time-window validation; no live device telemetry"
+    },
+    {
+      "id": "community-api",
+      "name": "Private Community API",
+      "status": "foundation",
+      "scope": "Bearer-token-protected SQLite API on local Termux HIVE server for posts, replies, reactions, rooms and messages; no public accounts or realtime delivery."
+    },
+    {
+      "id": "community-ui",
+      "name": "Community Web UI",
+      "status": "partial",
+      "scope": "Matrix-themed forum and Messenger client connected to the private API; user must start local server and provide token; attachments disabled."
+    },
+    {
+      "id": "matrix-avatar",
+      "name": "SKYNET Matrix Avatar",
+      "status": "present",
+      "scope": "Generated avatar image served from docs/assets and displayed in main, HIVE and Community pages."
     }
   ]
 }
