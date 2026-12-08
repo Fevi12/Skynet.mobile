@@ -31,6 +31,8 @@ class CaseManagerTests(unittest.TestCase):
         detail=self.manager.get_case(case["case_id"])
         self.assertEqual(len(detail["indicators"]),1)
         self.assertEqual(detail["events"][-1]["event_type"],"indicator_linked")
+        with self.assertRaises(ValueError): self.manager.link_indicator(case["case_id"],"domain","not a valid domain")
+        with self.assertRaises(ValueError): self.manager.link_indicator(case["case_id"],"ipv4","example.org")
 
     def test_audit_chain_detects_tampering(self):
         case=self.manager.create_case("Audit check")
@@ -41,6 +43,13 @@ class CaseManagerTests(unittest.TestCase):
         result=self.manager.verify_audit_chain()
         self.assertFalse(result["valid"])
         self.assertEqual(result["failed_event_id"],2)
+
+    def test_severity_change_is_audited(self):
+        case=self.manager.create_case("Severity review")
+        updated=self.manager.set_severity(case["case_id"],"critical")
+        self.assertEqual(updated["severity"],"critical")
+        self.assertEqual(updated["events"][-1]["event_type"],"severity_changed")
+        self.assertTrue(self.manager.verify_audit_chain()["valid"])
 
     def test_list_limit_is_bounded(self):
         with self.assertRaises(ValueError): self.manager.list_cases(limit=501)
