@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "release": "3.6-device-nexus-foundation",
-  "published_at": "2026-12-04",
+  "release": "3.7-private-hive-community-foundation",
+  "published_at": "2026-12-08",
   "source": "SKYNET module registry snapshot",
   "live_device_telemetry": false,
   "modules": [
@@ -75,6 +75,24 @@
       "id": "gods-eye",
       "name": "God's Eye View",
       "status": "foundation"
+    },
+    {
+      "id": "community-api",
+      "name": "Private Community API",
+      "status": "foundation",
+      "scope": "Authenticated token-protected SQLite API for forum posts, replies, reactions, rooms and messages on the local Termux HIVE server."
+    },
+    {
+      "id": "community-ui",
+      "name": "Community Web UI",
+      "status": "partial",
+      "scope": "Matrix-themed forum and Messenger client; requires the user's private HIVE server and token. Accounts, realtime sync and file transfer are not implemented."
+    },
+    {
+      "id": "matrix-avatar",
+      "name": "SKYNET Matrix Avatar",
+      "status": "present",
+      "scope": "Generated Matrix portrait published as a website asset and used by main, HIVE and Community pages."
     }
   ],
   "notes": [
@@ -83,7 +101,10 @@
     "Foundation and planned modules are not complete capabilities.",
     "Private files, paths, transcripts and user data are never included.",
     "Local node discovery is an untrusted hint only; authenticated pairing, network publication and cross-device data sync are disabled.",
-    "Termux HIVE supports local, selected-record JSON export/import with consent, size limits, SHA-256 verification and copy-only idempotent import; Android HIVE and MIND remain separate."
+    "Termux HIVE supports local, selected-record JSON export/import with consent, size limits, SHA-256 verification and copy-only idempotent import; Android HIVE and MIND remain separate.",
+    "Community web interface is deployed and calls the authenticated private /api/community endpoint when connected; it is not a public multi-user service.",
+    "The local Termux server and private PDF import have not been confirmed running on the user's phone; deployment cannot start or access a phone-local process.",
+    "Community attachments are disabled until secure server-side file storage, quotas, malware scanning and access controls are implemented."
   ],
   "device_pairing": {
     "status": "disabled",
