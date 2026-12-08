@@ -30,8 +30,10 @@ listener, and no automatic execution of received commands.
 The engine is a protocol and persistence layer, not yet the complete live
 multi-device deployment. The host must provide:
 
-1. A secure key resolver backed by platform secret storage. Use a distinct
-   random key for each trusted peer and key version. Never commit keys, export
+1. A secure key resolver backed by platform secret storage. Resolve the
+   pairwise key by the remote peer ID and key version: the sender signs with
+   its recipient's peer key, while the receiver verifies against the sender's
+   peer key. Use a distinct random key for each peer pair and version. Never commit keys, export
    them in backups, or store them in ordinary preferences.
 2. A TLS 1.2+ (prefer TLS 1.3) transport with normal certificate validation.
    HMAC authenticates the message but does **not** encrypt its payload.
