@@ -5,6 +5,8 @@ SKYNET 3.8 is the current Android release baseline, with a SKYNET OS 3.9 preview
 ## Website
 The GitHub Pages site in `docs/` includes a multi-chat interface, browser speech input/output, local conversation history, APK downloads, and optional Google Gemini API integration. A Gemini API key is created by the user and stored only in browser local storage. Google free-tier limits and availability may change. Without a key, the website runs in a limited local mode; it is not a full language model.
 
+**Project transparency:** see the [public project status](https://fevi12.github.io/Skynet.mobile/status.html) for implemented capabilities, partial foundations, limitations and priorities. The [28-day execution plan](docs/SKYNET_28_DAY_EXECUTION_PLAN.md) defines verifiable work gates; it is a plan, not a claim that future work is already complete.
+
 **God's Eye View:** open [the map and timeline](https://fevi12.github.io/Skynet.mobile/godseye.html). The current implementation provides a MapLibre map, GeoJSON demo events and route, a time filter, and a validated local event-store foundation. The visible map records are synthetic demonstration data. This page does not receive live phone location, sensor feeds, or remote device telemetry. See [the architecture and integration plan](docs/SKYNET_GODSEYE_ARCHITECTURE.md).
 
 The God's Eye self-model panel displays the published module registry snapshot. This is release information, not live phone telemetry. The browser HIVE panel currently imports text/Markdown locally; it does not automatically access Android storage or the Termux HIVE database.
