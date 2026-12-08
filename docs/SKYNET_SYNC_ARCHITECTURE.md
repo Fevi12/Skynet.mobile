@@ -12,7 +12,7 @@ Provide one consistent data contract for Android, Termux/Linux and the web conso
 - Only `hive.note`, `mind.memory` and `status.snapshot` are currently allowed, each behind a named scope.
 - Envelopes are limited to 100 records and 1 MB; individual records are limited to 64 KB.
 - Sensitive field names (credentials, private keys, account numbers, phone numbers, precise location and absolute paths) are rejected recursively.
-- SHA-256 fingerprints support duplicate detection.
+- SHA-256 fingerprints support duplicate detection.\n- `skynet_core.sync_journal` adds a durable local outbox/inbox journal, idempotent enqueue/receive, digest-checked acknowledgements and bounded retry counters. Inbox records are stored but never applied to HIVE/MIND.
 - A higher revision can supersede a lower revision. Equal-revision records with different content are classified as conflicts and must be quarantined for user review; timestamps never silently decide a winner.
 
 ## Required end-to-end architecture
@@ -29,7 +29,7 @@ Provide one consistent data contract for Android, Termux/Linux and the web conso
 GitHub Actions should validate schemas, run unit and integration tests, scan for secrets/private artifacts, build Android and publish only software artifacts. CI must not upload local databases, HIVE/MIND contents, evidence files, phone backups, tokens or device telemetry. A successful CI run proves repository checks only; it does not prove two physical devices have synchronized.
 
 ## Not enabled yet
-The new validator performs no network I/O and does not authenticate senders. Android/Termux mutual TLS, platform key provisioning, QR pairing, durable outbox/inbox, cross-platform integration, live website connection and real-device failure tests remain release gates. Keep `SkynetMeshAgent.start()` disabled until those gates pass.
+The validator and journal perform no network I/O and do not authenticate senders. Android/Termux mutual TLS, platform key provisioning, QR pairing, durable outbox/inbox, cross-platform integration, live website connection and real-device failure tests remain release gates. Keep `SkynetMeshAgent.start()` disabled until those gates pass.
 
 ## Safe rollout order
 1. Freeze and test the schema.
