@@ -40,6 +40,12 @@ class AdaptivePolicyTests(unittest.TestCase):
             self.policy.reject(proposal["proposal_id"],reviewer="owner")
             with self.assertRaises(ValueError): self.policy.approve(proposal["proposal_id"],reviewer="owner")
         self.assertEqual(self.policy.status()["version"],1)
+    def test_feedback_and_policy_history_are_append_only(self):
+        self.policy.record_feedback(self.features(),0.5)
+        with self.assertRaisesRegex(Exception,"append-only"):
+            self.policy.db.execute("UPDATE adaptive_feedback SET rating=0 WHERE feedback_id=1")
+        with self.assertRaisesRegex(Exception,"immutable"):
+            self.policy.db.execute("UPDATE adaptive_versions SET reviewer='tampered' WHERE version=1")
     def test_stale_proposal_cannot_overwrite_newer_policy(self):
         for _ in range(12): self.policy.record_feedback(self.features(),1.0)
         first=self.policy.propose_update(); second=self.policy.propose_update()
