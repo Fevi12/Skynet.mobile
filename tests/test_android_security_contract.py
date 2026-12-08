@@ -13,8 +13,8 @@ class AndroidSecurityContractTests(unittest.TestCase):
 
     def test_android_version_is_the_published_baseline(self):
         gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
-        self.assertIn("versionCode 9", gradle)
-        self.assertIn("versionName '3.6'", gradle)
+        self.assertIn("versionCode 10", gradle)
+        self.assertIn("versionName '3.7'", gradle)
 
     def test_android_hive_has_pdf_extraction_and_page_provenance(self):
         gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
@@ -23,6 +23,14 @@ class AndroidSecurityContractTests(unittest.TestCase):
         self.assertIn("PDFTextStripper", source)
         self.assertIn('" · side " + page', source)
         self.assertIn("MAX_PDF_PAGES", source)
+        self.assertIn('Authorization", "Bearer " + token', source)
+        self.assertIn("http://localhost:8766", source)
+
+    def test_local_hive_cleartext_is_restricted_to_localhost(self):
+        config = (ROOT / "app/src/main/res/xml/network_security_config.xml").read_text(encoding="utf-8")
+        self.assertIn('base-config cleartextTrafficPermitted="false"', config)
+        self.assertIn('<domain includeSubdomains="false">localhost</domain>', config)
+        self.assertIn('android:networkSecurityConfig="@xml/network_security_config"', (ROOT / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8"))
 
     def test_mesh_publication_is_disabled_until_authenticated_pairing(self):
         source = (ROOT / "app/src/main/java/no/skynet/mobile/SkynetMeshAgent.java").read_text(encoding="utf-8")
