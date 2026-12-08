@@ -133,6 +133,12 @@
       "name": "Defensive Incident Case Manager",
       "status": "partial",
       "scope": "Local SQLite cases, severity/status, analyst notes, IOC references and hash-chained audit history; Android private case UI; no network collection or automated response"
+    },
+    {
+      "id": "evidence-intake",
+      "name": "Local Evidence Intake",
+      "status": "partial",
+      "scope": "User-selected regular files only; streaming SHA-256, size and provenance manifest, bounded to 2 GiB per file; Android private hash register; no source modification, content upload, disk imaging or deleted-file recovery"
     }
   ]
 }
