@@ -60,6 +60,22 @@ class AdaptivePolicy:
                 status TEXT NOT NULL CHECK(status IN ('pending','approved','rejected','stale')),
                 created_at TEXT NOT NULL, reviewer TEXT
             );
+            CREATE TRIGGER IF NOT EXISTS adaptive_versions_no_update
+            BEFORE UPDATE ON adaptive_versions BEGIN
+                SELECT RAISE(ABORT, 'adaptive versions are immutable');
+            END;
+            CREATE TRIGGER IF NOT EXISTS adaptive_versions_no_delete
+            BEFORE DELETE ON adaptive_versions BEGIN
+                SELECT RAISE(ABORT, 'adaptive versions are immutable');
+            END;
+            CREATE TRIGGER IF NOT EXISTS adaptive_feedback_no_update
+            BEFORE UPDATE ON adaptive_feedback BEGIN
+                SELECT RAISE(ABORT, 'adaptive feedback is append-only');
+            END;
+            CREATE TRIGGER IF NOT EXISTS adaptive_feedback_no_delete
+            BEFORE DELETE ON adaptive_feedback BEGIN
+                SELECT RAISE(ABORT, 'adaptive feedback is append-only');
+            END;
         """)
         now = self._now()
         with self.db:
