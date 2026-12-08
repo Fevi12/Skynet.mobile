@@ -33,6 +33,8 @@ python -m skynet_core.case_cli list
 python -m skynet_core.case_cli show SKY-CASEID
 python -m skynet_core.case_cli note SKY-CASEID "Reviewed approved training evidence."
 python -m skynet_core.case_cli status SKY-CASEID investigating
+python -m skynet_core.case_cli severity SKY-CASEID high
+python -m skynet_core.case_cli link-indicator SKY-CASEID --type domain --value example.org --source-note "Training indicator"
 python -m skynet_core.case_cli verify-audit
 ~~~
 
