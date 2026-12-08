@@ -4,7 +4,7 @@ SKYNET 3.8 is the current Android release baseline, with a SKYNET OS 3.9 preview
 
 ## Funding and transparency
 
-- [Public funding and donation preview](docs/donate.html) — no payments are active until recipient eligibility, provider onboarding and legal/accounting checks are complete.
+- [Public funding and donation preview](docs/donate.html) — voluntary project support by bank transfer is available on private request; account details are never published publicly. Automated checkout and charitable donation collection are not currently active.
 - [Funding and ethical growth policy](docs/SKYNET_FUNDING_AND_ETHICAL_GROWTH.md) — transparent allocation, reporting, PR principles and measurable operating goals.
 
 ## Website
@@ -71,4 +71,4 @@ SKYNET is developed under the project creator attribution **Omed Mushir Nadheer*
 Any future project income is intended first for operating costs, security, maintenance and reinvestment; remaining net funds are intended for documented donations to organisations supporting people experiencing poverty in Norway. This is a stated project intention, not a claim that funds have been received or donated. Private bank details and payment credentials are deliberately excluded from public files.
 
 ## Privacy
-The static website does not send chat history to a SKYNET backend. If Gemini is configured, the current conversation context is sent directly from the browser to Google's API. Local media indexing is opt-in and bounded; source PDFs and recordings are not uploaded to GitHub or GitHub Pages. HIVE may contain private excerpts and must remain on the user's device; never commit its database.
+The static website does not send chat history to a SKYNET backend. If Gemini is configured, the current conversation context is sent directly from the browser to Google's API. Local media indexing is opt-in and bounded; source PDFs and recordings are not uploaded to GitHub or GitHub Pages. HIVE may contain private excerpts and must remain on the user's device.
