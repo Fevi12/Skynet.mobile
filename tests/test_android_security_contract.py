@@ -13,10 +13,20 @@ class AndroidSecurityContractTests(unittest.TestCase):
 
     def test_android_version_is_the_published_baseline(self):
         gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
-        self.assertIn("versionCode 11", gradle)
-        self.assertIn("versionName '3.8'", gradle)
+        self.assertIn("versionCode 12", gradle)
+        self.assertIn("versionName '3.9'", gradle)
         self.assertIn("compileSdk 36", gradle)
         self.assertIn("targetSdk 35", gradle)
+
+    def test_evidence_intake_is_user_selected_bounded_and_local(self):
+        source = (ROOT / "app/src/main/java/no/skynet/mobile/EvidenceIntakeActivity.java").read_text(encoding="utf-8")
+        manifest = (ROOT / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+        self.assertIn("Intent.ACTION_OPEN_DOCUMENT", source)
+        self.assertIn("MAX_BYTES=2L*1024L*1024L*1024L", source)
+        self.assertIn('MessageDigest.getInstance("SHA-256")', source)
+        self.assertIn("skynet_evidence.db", source)
+        self.assertNotIn("HttpURLConnection", source)
+        self.assertIn('android:name=".EvidenceIntakeActivity"', manifest)
 
     def test_android_hive_has_pdf_extraction_and_page_provenance(self):
         gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
