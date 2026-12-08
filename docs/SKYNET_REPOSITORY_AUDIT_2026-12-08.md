@@ -130,3 +130,28 @@ Branch protection was not changed. The available GitHub connection does not expo
 - Dependabot created update PRs #18 (Gradle group) and #19 (GitHub Actions group). PR #19's Android build reached a successful debug-APK build step and was running lint when checked; it is not merged. Major action updates remain subject to full CI and compatibility review.
 
 Latest main ref at this follow-up: `70d75fc7e2655eb9b42935cab834a3553ed058ec`. The successful Core Verification run recorded above remains the latest confirmed Python test-suite pass; subsequent workflow-only edits have not yet been fully revalidated on main.
+
+
+## Live remediation update — 2026-12-08 (latest main: 5de3caac)
+
+### Repairs and verification
+- Fixed the README-link checker in `.github/workflows/core-verify.yml`. The prior regular expression was over-escaped and could return zero matches without checking links. The replacement scans Markdown link destinations directly, checks local paths, and reports the count.
+- Added `README.md` to the push and pull-request path filters so README-only changes trigger Core Verification.
+- Corrected the tracked-file NUL splitting in the repository hygiene step using `bytes([0])`.
+- Main Core Verification run **#204 / 48076081015: success**. The log confirms **10 local README links checked** and **177 Python/core tests passed**.
+- Main Daily Health Check run **#335 / 48076081150: success**. Compilation, Python tests, Termux shell syntax, website entry-point and required-documentation checks passed.
+- Main CodeQL run **#15 / 48076081063: in progress** at the time of this update. It is not counted as a successful scan.
+- The public homepage already links to `support.html`; the support page describes voluntary contributions, the named recipient and bank-transfer method, and clearly says donations are not guaranteed income. No payment was initiated and no donation is confirmed.
+
+### Open pull-request triage
+- **PR #17** remains a draft, stale and not mergeable. Preserve its research work; rebase/review it in smaller components before considering integration.
+- **PR #18** proposes major Android Gradle Plugin and Gradle wrapper upgrades (8.11.1 → 9.5.3 and 8.14.8 → 9.9.3). Its Android build and PR verification passed on the old PR head, but the PR is not mergeable against the latest main. Its earlier CodeQL run failed on the pre-correction CodeQL configuration. Rebase and rerun all checks before any merge decision.
+- **PR #20** proposes 11 major GitHub Actions upgrades, including Node 24 action lines. Its Core Verification, Daily Health Check, Android PR verification, Android APK build and CodeQL runs passed on its PR head. It is still not mergeable against the latest main; rebase and rerun the checks before integration.
+- No open PR was merged, no branch was deleted, and no force-push was performed.
+
+### Remaining blockers
+- Branch protection and required checks are still not configured/verified through the available connection.
+- No physical Android install/upgrade or real two-device test has been performed by this remote audit.
+- Android/Termux/browser stores remain separate; authenticated transport, key provisioning, TLS and applying incoming sync records remain incomplete.
+- The latest CodeQL result must finish successfully before it can be counted as verified security analysis.
+- The public support page can receive voluntary bank transfers, but cannot guarantee or create income. No transfer or donation is visible to this audit.
