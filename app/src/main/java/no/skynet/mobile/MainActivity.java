@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
     root.addView(btn("GOD'S EYE VIEW",()->startActivity(new Intent(this,GodsEyeActivity.class))));
     root.addView(btn("SKYNET CORE",()->startActivity(new Intent(this,SkynetCoreActivity.class))));
     root.addView(btn("⬡  SKYNET UNIFIED — PC / Mac / Mobile / iOS",()->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://fevi12.github.io/Skynet.mobile/skynet-unified.html")));}catch(Exception e){reply("Kunne ikke åpne SKYNET Unified-siden.");}}));
+    root.addView(btn("⌂  SKYNET SMART HOME — hjemmeautomasjon",()->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://fevi12.github.io/Skynet.mobile/smart-home.html")));}catch(Exception e){reply("Kunne ikke åpne SKYNET Smart Home-siden.");}}));
     root.addView(btn("⌕  SKYNET HIVE — lokale dokumenter",()->startActivity(new Intent(this,HiveActivity.class))));
     root.addView(btn("▣  SKYNET INCIDENT CASES — saksregister",()->startActivity(new Intent(this,IncidentActivity.class))));
     root.addView(btn("⌑  SKYNET EVIDENCE INTAKE — SHA-256",()->startActivity(new Intent(this,EvidenceIntakeActivity.class))));
