@@ -222,26 +222,95 @@ class AuthenticatedSyncEngine:
                 result.append(json.loads(row["envelope_json"]))
         return result
 
-    def mark_sent(self, message_id: str, now: int | None = None) -> bool:
-        """Acknowledge only after the transport verifies the peer's signed ACK."""
+    def create_acknowledgement(
+        self, received_envelope: Mapping[str, Any], local_peer_id: str,
+        allowed_peers: Iterable[str], now: int | None = None,
+    ) -> dict[str, Any]:
+        """Create a signed receipt after receive() has accepted the envelope."""
+        current = int(time.time()) if now is None else int(now)
+        message_id, remote_sender, _nonce, payload = self._verify(
+            received_envelope, local_peer_id, allowed_peers, current
+        )
+        key_id = received_envelope["key_id"]
+        acknowledgement: dict[str, Any] = {
+            "protocol": "skynet.sync.ack",
+            "version": PROTOCOL_VERSION,
+            "message_id": message_id,
+            "sync_id": payload["sync_id"],
+            "sender": local_peer_id,
+            "recipient": remote_sender,
+            "key_id": key_id,
+            "accepted_at": current,
+            "status": "accepted",
+        }
+        acknowledgement["signature"] = hmac.new(
+            self._key(remote_sender, key_id), _canonical(acknowledgement),
+            hashlib.sha256,
+        ).hexdigest()
+        return acknowledgement
+
+    def mark_sent(
+        self, message_id: str, acknowledgement: Mapping[str, Any],
+        local_peer_id: str, now: int | None = None,
+    ) -> bool:
+        """Mark sent only after verifying the recipient's signed acknowledgement."""
         row = self._db.execute(
-            "SELECT sync_id,state FROM auth_sync_outbound WHERE message_id=?",
+            "SELECT sync_id,state,envelope_json FROM auth_sync_outbound WHERE message_id=?",
             (message_id,),
         ).fetchone()
         if row is None or row["state"] != "queued":
             return False
+        original = json.loads(row["envelope_json"])
+        required = {
+            "protocol", "version", "message_id", "sync_id", "sender",
+            "recipient", "key_id", "accepted_at", "status", "signature",
+        }
+        if not isinstance(acknowledgement, Mapping) or set(acknowledgement) != required:
+            raise AuthenticationError("acknowledgement fields are invalid")
+        ack = dict(acknowledgement)
+        if (
+            ack["protocol"] != "skynet.sync.ack"
+            or ack["version"] != PROTOCOL_VERSION
+            or ack["message_id"] != message_id
+            or ack["sync_id"] != row["sync_id"]
+            or ack["sender"] != original["recipient"]
+            or ack["recipient"] != local_peer_id
+            or ack["recipient"] != original["sender"]
+            or ack["key_id"] != original["key_id"]
+            or ack["status"] not in {"accepted", "duplicate"}
+        ):
+            raise AuthenticationError("acknowledgement does not match the outbound peer/message")
+        accepted_at = ack["accepted_at"]
+        current = int(time.time()) if now is None else int(now)
+        if (
+            not isinstance(accepted_at, int) or isinstance(accepted_at, bool)
+            or accepted_at < original["issued_at"]
+            or accepted_at > original["expires_at"]
+            or accepted_at > current + MAX_CLOCK_SKEW_SECONDS
+        ):
+            raise EnvelopeError("acknowledgement timestamp is outside message lifetime")
+        signature = ack["signature"]
+        if not isinstance(signature, str) or len(signature) != 64:
+            raise AuthenticationError("acknowledgement signature format is invalid")
+        expected = hmac.new(
+            self._key(original["recipient"], original["key_id"]),
+            _canonical({key: value for key, value in ack.items() if key != "signature"}),
+            hashlib.sha256,
+        ).hexdigest()
+        if not hmac.compare_digest(signature, expected):
+            raise AuthenticationError("acknowledgement signature is invalid")
         journal_row = self._db.execute(
             "SELECT digest,state FROM sync_outbox WHERE sync_id=?", (row["sync_id"],)
         ).fetchone()
         if journal_row is None or journal_row["state"] != "pending":
             return False
-        # SyncJournal validates the digest and owns the acknowledged state.
         self._journal.acknowledge(row["sync_id"], journal_row["digest"])
-        sent_at = int(time.time()) if now is None else int(now)
         with self._db:
             self._db.execute(
-                "UPDATE auth_sync_outbound SET state='sent',sent_at=? WHERE message_id=?",
-                (sent_at, message_id),
+                """UPDATE auth_sync_outbound
+                   SET state='sent',sent_at=?,acknowledgement_json=?
+                   WHERE message_id=?""",
+                (current, json.dumps(ack, sort_keys=True, separators=(",", ":")), message_id),
             )
         return True
 
