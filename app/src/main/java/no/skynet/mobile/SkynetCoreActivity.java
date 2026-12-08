@@ -81,8 +81,8 @@ public final class SkynetCoreActivity extends Activity {
         bus.subscribe(e->runOnUiThread(()->{
             String stamp=new SimpleDateFormat(
                 "HH:mm:ss",Locale.ROOT).format(new Date(e.timestamp));
-            events.setText(stamp+" "+e.type+" ["+
-                e.source+"] "+e.detail+"\n"+events.getText());
+            events.setText(getString(R.string.core_event_line,
+                stamp, e.type, e.source, e.detail, events.getText()));
         }));
     }
 
@@ -97,11 +97,9 @@ public final class SkynetCoreActivity extends Activity {
 
         SkynetOrchestrator.Result r=core.handle(q);
 
-        result.setText(
-            "INTENSJON: "+r.intent+
-            "\nVERKTØY: "+(r.tool.isEmpty()?"Ingen":r.tool)+
-            "\nUTFØRT: "+(r.executed?"JA":"NEI")+
-            "\n\n"+r.text);
+        result.setText(getString(R.string.core_result, r.intent,
+            r.tool.isEmpty() ? getString(R.string.core_no_tool) : r.tool,
+            getString(r.executed ? R.string.core_yes : R.string.core_no), r.text));
     }
 
     @Override protected void onDestroy() {

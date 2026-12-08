@@ -97,13 +97,13 @@ public final class GodsEyeActivity extends Activity {
         root.setBackgroundColor(Color.rgb(5, 12, 22));
 
         TextView title = new TextView(this);
-        title.setText("GOD'S EYE VIEW // SKYNET 3.8");
+        title.setText(R.string.gods_eye_title);
         title.setTextColor(Color.WHITE);
         title.setTextSize(25);
         root.addView(title);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("LOCAL DEVICE STATUS • MANUAL REFRESH");
+        subtitle.setText(R.string.gods_eye_subtitle);
         subtitle.setTextColor(Color.CYAN);
         root.addView(subtitle);
 
@@ -120,7 +120,7 @@ public final class GodsEyeActivity extends Activity {
         updateInfo();
 
         Button refresh = new Button(this);
-        refresh.setText("Oppdater nettverksdata");
+        refresh.setText(R.string.gods_eye_refresh);
         refresh.setOnClickListener(v -> {
             refreshData();
             updateInfo();
@@ -129,14 +129,14 @@ public final class GodsEyeActivity extends Activity {
         root.addView(refresh);
 
         Button openNodes = new Button(this);
-        openNodes.setText("Åpne Network Nodes");
+        openNodes.setText(R.string.gods_eye_open_nodes);
         openNodes.setOnClickListener(v ->
             startActivity(new android.content.Intent(
                 this, NetworkNodesActivity.class)));
         root.addView(openNodes);
 
         Button back = new Button(this);
-        back.setText("Tilbake");
+        back.setText(R.string.gods_eye_back);
         back.setOnClickListener(v -> finish());
         root.addView(back);
 
@@ -159,16 +159,9 @@ public final class GodsEyeActivity extends Activity {
 
     void updateInfo() {
         if (info == null) return;
-        info.setText(
-            "APP STATUS: RUNNING\n\n" +
-            "Nettverk: " + network + "\n" +
-            "Lokal IP: " + ip + "\n" +
-            "Lagrede nodeoppføringer: " + nodes + "\n" +
-            "Ledig intern lagring: " + appStorage +
-            "\n\nKilder: Android nettverksstatus, lokalt noderegister og intern lagring.\n" +
-            "Kun faktiske lokale målinger vises.\n\n" +
-            SkynetSelfModel.report(this)
-        );
+        info.setText(getString(R.string.gods_eye_info,
+            network, ip, String.valueOf(nodes), appStorage,
+            SkynetSelfModel.report(this)));
     }
 
     final class Radar extends View {

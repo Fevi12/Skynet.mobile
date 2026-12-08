@@ -56,7 +56,7 @@ public final class NetworkNodesActivity extends Activity {
             state.setText(SkynetMeshAgent.unavailableReason());
         }));
         root.addView(button("Status for nodepublisering", () ->
-            state.setText("Ingen lokal nettverkstjeneste kjører.")
+            state.setText(R.string.network_no_service)
         ));
         root.addView(button("Stopp oppdagelse", this::stopDiscovery));
         root.addView(button("Tilbake", this::finish));
@@ -74,7 +74,7 @@ public final class NetworkNodesActivity extends Activity {
         discovery = new NsdManager.DiscoveryListener() {
             @Override public void onDiscoveryStarted(String type) {
                 active = true;
-                runOnUiThread(() -> state.setText("Oppdagelse aktiv: " + TYPE));
+                runOnUiThread(() -> state.setText(getString(R.string.network_discovery_active, TYPE)));
             }
             @Override public void onServiceFound(NsdServiceInfo service) {
                 if (!TYPE.equals(service.getServiceType())) return;
@@ -92,24 +92,24 @@ public final class NetworkNodesActivity extends Activity {
                 });
             }
             @Override public void onServiceLost(NsdServiceInfo service) {
-                runOnUiThread(() -> state.setText("En annonsert node forsvant. Historikken beholdes."));
+                runOnUiThread(() -> state.setText(R.string.network_service_lost));
             }
             @Override public void onDiscoveryStopped(String type) {
                 active = false;
-                runOnUiThread(() -> state.setText("Oppdagelse stoppet. Historikken er lagret lokalt."));
+                runOnUiThread(() -> state.setText(R.string.network_discovery_stopped));
             }
             @Override public void onStartDiscoveryFailed(String type, int error) {
                 active = false; nsd.stopServiceDiscovery(this);
-                runOnUiThread(() -> state.setText("Startfeil: " + error));
+                runOnUiThread(() -> state.setText(getString(R.string.network_start_error, error)));
             }
             @Override public void onStopDiscoveryFailed(String type, int error) {
                 nsd.stopServiceDiscovery(this);
-                runOnUiThread(() -> state.setText("Stoppfeil: " + error));
+                runOnUiThread(() -> state.setText(getString(R.string.network_stop_error, error)));
             }
         };
         try { nsd.discoverServices(TYPE, NsdManager.PROTOCOL_DNS_SD, discovery); }
         catch (RuntimeException e) {
-            active = false; state.setText("Oppdagelse utilgjengelig: " + e.getClass().getSimpleName());
+            active = false; state.setText(getString(R.string.network_discovery_unavailable, e.getClass().getSimpleName()));
         }
     }
 

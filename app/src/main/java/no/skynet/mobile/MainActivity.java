@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
     root.addView(btn("🌐  SKYNET DISTRIBUTED",this::openDistributed));
     output=label("Hei! Søk på nettet, finn en app eller søk i SKYNETs lokale logg.",15);output.setBackgroundColor(PANEL);root.addView(output);
     root.addView(label("Hurtigvalg",18));root.addView(btn("Status",()->command("status")));root.addView(btn("Personvern",()->command("personvern")));root.addView(btn("Åpne lokalt SKYNET-dashboard",this::dashboard));
-    CheckBox cb=new CheckBox(this);cb.setText("Lokal hendelseslogg");cb.setTextColor(Color.WHITE);cb.setChecked(auditOn);cb.setOnCheckedChangeListener((v,on)->{auditOn=on;if(on)audit("audit_enabled");});root.addView(cb);
+    CheckBox cb=new CheckBox(this);cb.setText(R.string.audit_log_toggle);cb.setTextColor(Color.WHITE);cb.setChecked(auditOn);cb.setOnCheckedChangeListener((v,on)->{auditOn=on;if(on)audit("audit_enabled");});root.addView(cb);
     root.addView(label("Ingen bakgrunnslytting. Mikrofonen brukes manuelt. Lokal logg lagres på enheten.",12));
     ScrollView sc=new ScrollView(this);sc.addView(root);setContentView(sc);
   }
@@ -342,7 +342,7 @@ public class MainActivity extends Activity {
       new android.app.AlertDialog.Builder(this).setTitle("Tømme hukommelsen?")
         .setMessage("Dette sletter SKYNETs lokale samtalehistorikk på denne enheten.")
         .setNegativeButton("Avbryt",null).setPositiveButton("Tøm",(d,w)->{
-          distributedMemory.clear(); distributedOutput.setText("Lokal hukommelse er tømt.");
+          distributedMemory.clear(); distributedOutput.setText(R.string.distributed_memory_cleared);
           audit("distributed_memory_cleared");
         }).show();
     }));
@@ -359,7 +359,7 @@ public class MainActivity extends Activity {
 
   void appendDistributed(String message){
     runOnUiThread(()->{ if(distributedOutput!=null){
-      distributedOutput.setText(distributedOutput.getText().toString()+"\n\n"+message);
+      distributedOutput.setText(getString(R.string.distributed_output_append, distributedOutput.getText().toString(), message));
     }});
   }
 
