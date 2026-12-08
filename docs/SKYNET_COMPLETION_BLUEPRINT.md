@@ -1,7 +1,7 @@
 # SKYNET Completion Blueprint
 
 **Status:** implementation and verification plan  
-**Baseline:** SKYNET 3.8 / Android package `no.skynet.mobile` (versionCode 11; main, 2026-12-08)  
+**Baseline:** SKYNET Android 3.8 / OS preview 3.9 / package `no.skynet.mobile` (versionCode 11; main, 2026-12-08)  
 **Rule:** a capability is complete only when implementation, automated tests, device tests, privacy review, failure handling, and user documentation all pass.
 
 This document is an engineering control plan, not a claim that every item is already implemented.
@@ -30,11 +30,11 @@ The repository currently provides (verified against the 2026-12-08 main revision
 - Android HIVE for user-selected TXT/Markdown import with per-file size and count limits, private SQLite storage, and source-line search.
 - Python HIVE knowledge storage and CLI with source provenance.
 - Metadata-only PDF/audio inventory by default, plus bounded optional PDF text extraction into the local Python knowledge base.
-- Functional self-model and a module registry with explicit capability states.
+- Functional self-model and a module registry with explicit capability states.\n- SKYNET AdaptivePolicy, a local Linux/Termux CLI, a local web OS console, an Android adaptive console, and a default-deny private-mesh message-verification foundation.
 - Static website dashboard and release download flow.
 - GitHub Actions for Android debug APK build/signature verification, core checks, website checks, Termux shell syntax checks, and public module-status consistency checks.
 
-The 2026-12-08 SKYNET 3.8 main revision passed the 119-test Python/core suite, Termux shell syntax checks, website/documentation checks, Android debug APK compilation, Android lint, package identity verification, and APK signature verification. GitHub Release `android-158` now publishes `SKYNET-debug.apk`; it is a debug build, not a production-signed release. Android lint reports **0 errors and 4 warnings**. The app compiles against Android 16 / API 36 with Build Tools 36.0.0 and Gradle 8.14.8, while `targetSdk 35` is deliberately retained until edge-to-edge and Android 16 runtime behavior are tested on physical devices. Android 12+ and legacy backup rules exclude all private app data; storage status uses Android's allocatable-space estimate; and the Android UI uses string resources and plural formatting. The four remaining warnings are one deliberate target-SDK compatibility warning and three warnings for an optional Bouncy Castle trust-manager class inside the PDF dependency. They are documented rather than silently suppressed. Physical-device installation and upgrade remain separate gates.
+The 2026-12-08 SKYNET main revision passed the 139-test Python/core suite, Termux shell syntax checks, website/documentation checks, Android debug APK compilation, Android lint, package identity verification, and APK signature verification. GitHub Release `android-160` now publishes `SKYNET-debug.apk`; it is a debug build, not a production-signed release. Android lint reports **0 errors and 4 warnings**. The app compiles against Android 16 / API 36 with Build Tools 36.0.0 and Gradle 8.14.8, while `targetSdk 35` is deliberately retained until edge-to-edge and Android 16 runtime behavior are tested on physical devices. Android 12+ and legacy backup rules exclude all private app data; storage status uses Android's allocatable-space estimate; and the Android UI uses string resources and plural formatting. The four remaining warnings are one deliberate target-SDK compatibility warning and three warnings for an optional Bouncy Castle trust-manager class inside the PDF dependency. They are documented rather than silently suppressed. Physical-device installation and upgrade remain separate gates.
 
 Known boundaries that must remain visible:
 
@@ -44,7 +44,7 @@ Known boundaries that must remain visible:
 - Scanned PDF OCR is not implemented as a verified end-to-end feature.
 - The local MIND runtime and older Termux projects have not been inspected or integrated by the remote repository workflow.
 - The Android APK published by CI is a debug build, not a production-signed distribution build.
-- The self-model is software observability; it does not establish subjective consciousness, feelings, or independent will.
+- The self-model is software observability; it does not establish subjective consciousness, feelings, or independent will.\n- Adaptive state is separate in Python, Android and the browser; it is not synchronized.\n- The mesh protocol authenticates messages but does not encrypt transport; no VPN, TLS listener, key provisioning or live device sync is enabled.\n- The Linux/Termux CLI is a one-shot local control plane, not a background service or daemon.
 
 ## 3. Workstreams and acceptance criteria
 
@@ -181,9 +181,15 @@ The preview branch adds:
 - An Android adaptive console in `SkynetEvolutionActivity`, linked from the home screen. It stores its independent policy in app-private SharedPreferences.
 - A Python `AdaptivePolicy` reference engine with explicit feedback, bounded features, holdout-evaluated proposals, reviewer approval, immutable version history and rollback.
 - A private-mesh message contract with HMAC-SHA256 authentication, approved-peer scope checks, timestamp limits and SQLite replay rejection.
-- A default-deny private-mesh policy document and architecture guide.
+- A default-deny private-mesh policy document and architecture guide.\n- A local Linux/Termux CLI for status, adaptive feedback, candidate review, history and rollback.
 
 These are separate local implementations; browser, Android and Python state is not synchronized. The mesh verifier authenticates message content but does not encrypt transport. It opens no network listener. WireGuard setup, mutual TLS, Android Keystore keys, QR-based pairing, revocation across connected devices, live HIVE sync and real two-device interoperability remain incomplete. Do not advertise a connected mesh until those are implemented and verified.
 
 The design draws on public GitHub patterns from LangGraph (durable stateful workflows), OpenClaw (personal assistant and tool ecosystem), LightAgent (guardrails and lifecycle hooks), and agent-infrastructure catalogs (sandboxing, memory, observability and evaluation). No external source code is copied into this preview. Verify each upstream license and dependency before adopting code.
+
+## 7. Curated AI ecosystem roadmap
+
+The curated GitHub research and prioritized adoption map is maintained in `docs/SKYNET_AI_FUTURE_ROADMAP.md`. It covers durable agent workflows, assistant tool ecosystems, lifecycle guardrails, local agent harnesses, retrieval, MCP, sandboxing, evaluation, voice and controlled self-improvement. These are design references, not dependencies already installed in SKYNET.
+
+The next implementation order is: authenticated private device pairing and transport; durable orchestrator checkpoints; scoped MCP/tool adapters; sandboxed code evaluation; hybrid HIVE retrieval; user-triggered multimodal features; and offline regression/evaluation gates. Every capability must be marked in the module registry and pass its tests before the website or app presents it as active.
 
