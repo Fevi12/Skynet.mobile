@@ -13,6 +13,7 @@ import java.security.MessageDigest;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.TimeZone;
 
 public class IncidentActivity extends Activity {
   private final int bg=Color.rgb(5,12,22), panel=Color.rgb(17,29,43);
@@ -23,7 +24,7 @@ public class IncidentActivity extends Activity {
   private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
   private TextView label(String s,int size){TextView v=new TextView(this);v.setText(s);v.setTextColor(Color.WHITE);v.setTextSize(size);v.setPadding(dp(6),dp(8),dp(6),dp(8));return v;}
   private Button button(String s,Runnable action){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setOnClickListener(v->action.run());return b;}
-  private String now(){return new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",Locale.US).format(new Date());}
+  private String now(){SimpleDateFormat f=new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",Locale.US);f.setTimeZone(TimeZone.getTimeZone("UTC"));return f.format(new Date());}
   @Override public void onCreate(Bundle state){super.onCreate(state);helper=new CasesDb();build();}
   private void build(){
     LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(16),dp(12),dp(16),dp(20));root.setBackgroundColor(bg);
