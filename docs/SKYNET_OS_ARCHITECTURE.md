@@ -18,6 +18,10 @@ SKYNET OS is a cross-device application and service layer, not a replacement And
 | Private Mesh | Approved peer messages | Signed protocol foundation; transport off |
 | Evolution Lab | Review, version, rollback | New adaptive proposal workflow |
 
+## Linux and Termux control plane
+
+The local CLI (`python -m skynet_core.os_cli`) provides system/module status, adaptive-policy scoring, explicit feedback, proposal review, version history and rollback. It runs as a one-shot process, stores its adaptive database in the user's data directory with restrictive permissions, and never starts a network daemon or executes arbitrary shell commands. Full usage is documented in `docs/SKYNET_OS_CLI.md`.
+
 ## Private network model
 1. Default deny; Wi-Fi/Bluetooth visibility never grants trust.
 2. Use a user-administered WireGuard overlay or equivalent private VPN. Do not publish mesh services to the public internet.
