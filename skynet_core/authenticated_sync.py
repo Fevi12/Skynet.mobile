@@ -369,7 +369,15 @@ class AuthenticatedSyncEngine:
         if not all(isinstance(v, str) and 1 <= len(v) <= 128
                    for v in (sender, recipient, key_id, message_id, nonce)):
             raise EnvelopeError("invalid identity, key, message id or nonce")
-        if sender not in set(allowed_peers):
+        if isinstance(allowed_peers, (str, bytes)):
+            raise AuthenticationError("peer allowlist must be a collection of peer IDs")
+        try:
+            approved_peers = set(allowed_peers)
+        except TypeError as exc:
+            raise AuthenticationError("peer allowlist is invalid") from exc
+        if any(not isinstance(peer, str) or not peer for peer in approved_peers):
+            raise AuthenticationError("peer allowlist contains an invalid identity")
+        if sender not in approved_peers:
             raise AuthenticationError("sender is not an approved peer")
         if recipient != local_peer_id:
             raise AuthenticationError("message is addressed to another device")
