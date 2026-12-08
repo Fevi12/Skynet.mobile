@@ -144,7 +144,7 @@
       "id": "sync-contract",
       "name": "Unified Sync Contract",
       "status": "foundation",
-      "scope": "Versioned consent-bound envelopes, durable SQLite inbox/outbox, bounded retries, stable fingerprints, conflict classification and a separate HMAC-authenticated peer engine with nonce replay protection; TLS transport, secure key provisioning and domain-store application remain release gates"
+      "scope": "Versioned consent-bound envelope validation, durable SQLite inbox/outbox, bounded retries, stable fingerprints and conflict classification, integrated with HMAC-authenticated peer envelopes and opt-in TLS 1.2+ HTTPS/mTLS transport; secure platform key provisioning, peer enrollment and HIVE/MIND domain application remain disabled"
     },
     {
       "id": "unified-platform",
