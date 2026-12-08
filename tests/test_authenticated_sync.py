@@ -21,6 +21,7 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
         self.db = str(Path(self.temp.name) / "sync.sqlite3")
         self.keys = {
             ("phone-a", "a-v1"): b"A" * 32,
+            ("phone-b", "a-v1"): b"A" * 32,
             ("phone-b", "b-v1"): b"B" * 32,
         }
         self.engine = AuthenticatedSyncEngine(
@@ -149,7 +150,7 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
         finally:
             journal.close()
 
-    def test_outbox_is_durable_until_transport_ack(self):
+    def test_outbox_is_durable_until_peer_signed_acknowledgement(self):
         message_id = self.engine.queue_outbound(
             "phone-a", "phone-b", self.sync_payload(value=8), "a-v1",
             now=1_800_000_000,
@@ -157,9 +158,52 @@ class AuthenticatedSyncEngineTests(unittest.TestCase):
         pending = self.engine.pending_outbound()
         self.assertEqual(len(pending), 1)
         self.assertEqual(pending[0]["message_id"], message_id)
-        self.assertTrue(self.engine.mark_sent(message_id, now=1_800_000_002))
-        self.assertFalse(self.engine.mark_sent(message_id, now=1_800_000_003))
-        self.assertEqual(self.engine.pending_outbound(), [])
+
+        receiver = AuthenticatedSyncEngine(
+            str(Path(self.temp.name) / "receiver.sqlite3"),
+            lambda peer, key_id: self.keys[(peer, key_id)],
+        )
+        try:
+            received = receiver.receive(
+                pending[0], "phone-b", {"phone-a"}, now=1_800_000_001
+            )
+            self.assertEqual(received.status, "accepted")
+            ack = receiver.create_acknowledgement(
+                pending[0], "phone-b", {"phone-a"}, now=1_800_000_001
+            )
+            self.assertTrue(self.engine.mark_sent(
+                message_id, ack, local_peer_id="phone-a", now=1_800_000_002
+            ))
+            self.assertFalse(self.engine.mark_sent(
+                message_id, ack, local_peer_id="phone-a", now=1_800_000_003
+            ))
+            self.assertEqual(self.engine.pending_outbound(), [])
+        finally:
+            receiver.close()
+
+    def test_outbox_rejects_tampered_acknowledgement(self):
+        message_id = self.engine.queue_outbound(
+            "phone-a", "phone-b", self.sync_payload(value=9), "a-v1",
+            now=1_800_000_000,
+        )
+        receiver = AuthenticatedSyncEngine(
+            str(Path(self.temp.name) / "receiver-tamper.sqlite3"),
+            lambda peer, key_id: self.keys[(peer, key_id)],
+        )
+        try:
+            envelope = self.engine.pending_outbound()[0]
+            receiver.receive(envelope, "phone-b", {"phone-a"}, now=1_800_000_001)
+            ack = receiver.create_acknowledgement(
+                envelope, "phone-b", {"phone-a"}, now=1_800_000_001
+            )
+            ack["status"] = "duplicate"
+            with self.assertRaises(AuthenticationError):
+                self.engine.mark_sent(
+                    message_id, ack, local_peer_id="phone-a", now=1_800_000_002
+                )
+            self.assertEqual(len(self.engine.pending_outbound()), 1)
+        finally:
+            receiver.close()
 
     def test_consent_is_mandatory_in_domain_payload(self):
         with self.assertRaises(EnvelopeError):
