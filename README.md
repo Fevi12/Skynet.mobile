@@ -71,3 +71,7 @@ stores, explicit peer enrollment, deployment certificates and
 the transactional HIVE/MIND adapter remain required before enabling sync
 between phones or computers. No secrets or private memory records are stored
 in the repository.
+
+Wearable integration
+
+The [SKYNET Wearable Bridge design](docs/SKYNET_WEARABLE_INTEGRATION.md) documents vendor-app integrations for Xiaomi Smart Band 10 (Mi Fitness) and Hama Fit Watch 5010 / Smartwatch 7010 (Hama FIT Move), using Android Health Connect where supported and explicitly authorized. The Android app now contains a read-only Health Connect screen for consented seven-day steps, heart-rate, sleep and exercise summaries. Xiaomi and Hama watches still pair through their vendor apps; Health Connect only exposes data those apps actually share. The rebased PR head passed the latest GitHub Actions checks: Android debug APK build, lint, package/signature verification, Android PR verification, core tests, documentation validation and CodeQL. The APK has not been installed or tested on the physical phone. The adapter does not prove per-watch attribution and does not sync health records across devices. Health records are excluded from cross-device sync by default.

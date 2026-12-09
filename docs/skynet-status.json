@@ -163,9 +163,9 @@
     },
     {
       "id": "wearable-bridge",
-      "name": "Wearable Bridge",
-      "status": "foundation",
-      "scope": "Read-only Health Connect summaries and bounded foreground BLE advertisement diagnostics are in PR #24; vendor-app pairing remains external; physical phone/watch validation and source-device attribution are not verified."
+      "name": "SKYNET Wearable Bridge",
+      "status": "partial",
+      "scope": "Android Health Connect adapter source reads consented 7-day steps aggregate and heart-rate, sleep and exercise record counts; Xiaomi Smart Band 10 and Hama 5010/7010 still depend on vendor-app sharing. An earlier PR head passed Android debug APK build, lint and package/signature CI; latest hardening commits await a fresh CI run. Runtime permissions, per-watch attribution and physical-device validation remain unverified."
     },
     {
       "id": "penetration-testing-lab",
@@ -216,7 +216,8 @@
     "Wearable Bridge remains a draft integration until physical phone/watch permission and data-flow tests pass; Health Connect is read-only and does not guarantee per-watch attribution.",
     "Drone & Robotics Lab is planned and simulation-first; no real-vehicle control, weapons, target tracking, offensive swarm control or GPS-denied deployment is enabled.",
     "Penetration Testing Lab is planned for explicitly authorized defensive assessment and isolated training only; tool registry entries do not mean tools are installed or executable.",
-    "The isolated simulation worker and shared Audit & Policy Engine are planned; no simulator, aircraft, drone, phone or watch is remotely controlled by this status snapshot."
+    "The isolated simulation worker and shared Audit & Policy Engine are planned; no simulator, aircraft, drone, phone or watch is remotely controlled by this status snapshot.",
+    "Wearable Bridge supports a documented vendor-app route for Xiaomi Smart Band 10 (Mi Fitness) and Hama Fit Watch 5010 / Smartwatch 7010 (Hama FIT Move), with Health Connect as a consent-gated candidate data path; no SKYNET watch app, direct BLE control, live pairing or physical-device validation is implemented."
   ],
   "device_pairing": {
     "status": "disabled",

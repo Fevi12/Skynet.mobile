@@ -160,9 +160,9 @@
     },
     {
       "id": "wearable-bridge",
-      "name": "Wearable Bridge",
-      "status": "foundation",
-      "scope": "Read-only Health Connect summaries and bounded foreground BLE advertisement diagnostics are in PR #24; vendor-app pairing remains external; physical phone/watch validation and source-device attribution are not verified."
+      "name": "SKYNET Wearable Bridge",
+      "status": "partial",
+      "scope": "Android Health Connect adapter source reads consented 7-day steps aggregate and heart-rate, sleep and exercise record counts; Xiaomi Smart Band 10 and Hama 5010/7010 still depend on vendor-app sharing. An earlier PR head passed Android debug APK build, lint and package/signature CI; latest hardening commits await a fresh CI run. Runtime permissions, per-watch attribution and physical-device validation remain unverified."
     },
     {
       "id": "penetration-testing-lab",
