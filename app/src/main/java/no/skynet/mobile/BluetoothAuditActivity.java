@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothManager;
 import android.bluetooth.le.BluetoothLeScanner;
 import android.bluetooth.le.ScanCallback;
 import android.bluetooth.le.ScanResult;
+import android.bluetooth.le.ScanSettings;
 import android.bluetooth.le.ScanRecord;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -38,6 +39,7 @@ public final class BluetoothAuditActivity extends Activity {
   private TextView output;
   private Button startButton;
   private boolean scanning = false;
+  private boolean resultLimitReached = false;
 
   private static final class Observation {
     final String name;
@@ -133,6 +135,7 @@ public final class BluetoothAuditActivity extends Activity {
       }
 
       observations.clear();
+      resultLimitReached = false;
       callback = new ScanCallback() {
         @Override public void onScanResult(int callbackType, ScanResult result) {
           appendResult(result);
@@ -153,12 +156,16 @@ public final class BluetoothAuditActivity extends Activity {
       scanning = true;
       startButton.setEnabled(false);
       output.setText("Skanner passivt i maks 10 sekunder …\n");
-      scanner.startScan(callback);
+      ScanSettings settings = new ScanSettings.Builder()
+          .setScanMode(ScanSettings.SCAN_MODE_LOW_POWER)
+          .setReportDelay(0L)
+          .build();
+      scanner.startScan(null, settings, callback);
       handler.postDelayed(stopTask, SCAN_WINDOW_MS);
     } catch (SecurityException e) {
       stopScan("Android nektet Bluetooth-tilgang. Kontroller tillatelsene i systeminnstillingene.");
     } catch (RuntimeException e) {
-      stopScan("Kunne ikke starte BLE-skann: " + e.getClass().getSimpleName());
+      stopScan("Kunne ikke starte BLE-skann. Kontroller Bluetooth og tillatelser, og prøv igjen.");
     }
   }
 
@@ -179,7 +186,7 @@ public final class BluetoothAuditActivity extends Activity {
         }
       }
 
-      if (!isTargetWearable(name)) return;
+      if (!isPossibleTargetName(name)) return;
 
       String services = uuids.isEmpty() ? "ingen annonserte UUID-er" : uuids.toString();
       // Group only by public advertisement metadata. No Bluetooth address is read, shown or retained.
@@ -187,7 +194,8 @@ public final class BluetoothAuditActivity extends Activity {
       Observation item = observations.get(key);
       if (item == null) {
         if (observations.size() >= MAX_VISIBLE_GROUPS) {
-          output.setText("Resultatgrensen på " + MAX_VISIBLE_GROUPS + " grupper er nådd. Skanningen fortsetter til tidsgrensen.\n");
+          resultLimitReached = true;
+          renderObservations();
           return;
         }
         item = new Observation(name, services, result.getRssi());
@@ -199,14 +207,12 @@ public final class BluetoothAuditActivity extends Activity {
     });
   }
 
-  private boolean isTargetWearable(String advertisedName) {
-    String normalized = advertisedName.toLowerCase(Locale.ROOT);
-    return normalized.contains("xiaomi")
-        || normalized.contains("mi band")
-        || normalized.contains("smart band 10")
-        || normalized.contains("hama")
-        || normalized.contains("5010")
-        || normalized.contains("7010");
+  private boolean isPossibleTargetName(String advertisedName) {
+    String normalized = advertisedName.toLowerCase(Locale.ROOT).trim();
+    return normalized.contains("smart band 10")
+        || normalized.contains("mi band 10")
+        || (normalized.contains("hama") && normalized.contains("5010"))
+        || (normalized.contains("hama") && normalized.contains("7010"));
   }
 
   private void renderObservations() {
@@ -218,6 +224,8 @@ public final class BluetoothAuditActivity extends Activity {
           .append(" • observasjoner ").append(item.sightings)
           .append("\n").append(item.services).append("\n\n");
     }
+    if (resultLimitReached) text.append("\nResultatgrense nådd; øvrige annonser er utelatt.\n");
+    text.append("\nNavnematch er ikke identitetsbekreftelse. Bekreft modell i vendor-appen.\n");
     output.setText(text.toString());
   }
 
@@ -227,8 +235,8 @@ public final class BluetoothAuditActivity extends Activity {
     if (wasScanning && scanner != null && callback != null) {
       try {
         scanner.stopScan(callback);
-      } catch (SecurityException ignored) {
-        // Permission may have been revoked while the screen was active.
+      } catch (RuntimeException ignored) {
+        // The platform may reject stopScan after permission revocation or a failed start.
       }
     }
     scanning = false;
