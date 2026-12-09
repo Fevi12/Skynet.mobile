@@ -1,4 +1,4 @@
-# SKYNET OS research catalogue — December 2026
+# SKYNET research catalogue — December 2026
 
 This catalogue compares existing projects as engineering references. It does not recommend flashing any user's phone or copying source code without license and provenance review.
 
@@ -48,4 +48,4 @@ These are not all direct dependencies. SKYNET should adopt stable protocols and 
 
 ## Important current-project distinction
 
-The repository currently has an Android app, static GitHub Pages UI and Python/Termux reference core. The current SKYNET OS preview is a cross-platform software layer, not a kernel, installable distribution, desktop image or live unified runtime. The mobile/desktop OS targets above are proposed engineering work only.
+The repository currently has an Android app, static GitHub Pages UI and Python/Termux reference core. The current SKYNET preview is a cross-platform software layer, not a kernel, installable distribution, desktop image or live unified runtime. The mobile/desktop OS targets above are proposed engineering work only.
