@@ -1,7 +1,9 @@
-"""Authorization-scope validation for defensive asset assessments.
+"""Authorization-metadata validation for defensive asset assessments.
 
-This module validates paperwork and policy only. It does not scan networks,
-launch tools, resolve targets or perform security testing.
+This module checks declared scope fields only. It does not authenticate the
+approver, verify a cryptographic signature, scan networks, launch tools,
+resolve targets or perform security testing. A valid result is not execution
+permission.
 """
 from __future__ import annotations
 
@@ -110,6 +112,7 @@ def validate_assessment_scope(scope: dict[str, Any], *, now: datetime | None = N
         "expires_at": expires_at.isoformat(),
         "approved_by": approver.strip(),
         "approved_at": approved_at.isoformat(),
+        "approval_signature_verified": False,
         "rate_limit_per_minute": rate,
         "emergency_stop_contact": stop_contact.strip(),
         "execution_enabled": False,
