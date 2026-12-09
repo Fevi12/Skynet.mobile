@@ -1,0 +1,38 @@
+name: SKYNET Documentation Validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "skynet_core/module_registry.json"
+      - "tools/verify_docs.py"
+      - ".github/workflows/docs-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "skynet_core/module_registry.json"
+      - "tools/verify_docs.py"
+      - ".github/workflows/docs-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skynet-docs-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate registry and published documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Validate module registry and public snapshot
+        run: python tools/verify_docs.py
