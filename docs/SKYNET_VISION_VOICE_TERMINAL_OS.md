@@ -149,3 +149,49 @@ Keep one product identity with isolated, permission-scoped modules:
 - Enigma implementation with shared CLI/WebAssembly core (engineering reference): https://github.com/reimunyancat/enigma
 
 **Inspiration policy:** Learn from Linux composability, Apple's coherent and privacy-conscious UX, Tesla-style integrated control surfaces, SpaceX-style telemetry and fault tolerance, and Starlink's distributed-network engineering. SKYNET's implementation, name, visual language and code remain original; no affiliation is implied.
+
+---
+
+# SKYNET Global Intelligence: GPS, public satellite data, astronomy and 1881
+
+## GPS / location
+`GlobalIntelligenceActivity` adds an explicit one-shot location action. It requests Android coarse/fine location permission only after the user taps the control, displays coordinates, reported accuracy, altitude when available and timestamp, and offers a map handoff. It does not run a background tracker or upload location. The permission declarations cover modern Android versions; Android users may still choose approximate location.
+
+Future work: a visible foreground navigation mode with a persistent notification, user-controlled sampling interval, pause/stop controls, local route storage and export/delete controls. Background location must not be added unless there is a clear user-facing feature and separate permission justification.
+
+## Satellite data
+SKYNET can integrate public orbital catalogues such as CelesTrak TLE/OMM feeds, then propagate positions locally with an SGP4 implementation and render passes above the user's chosen observer location. KeepTrack documents catalogue, orbit and pass-prediction APIs, but API keys, quotas and provider terms must be respected. TLE-derived positions are estimates based on published orbital elements and data age; show source, epoch and freshness.
+
+Important: this is not a direct live connection to satellites. A phone app cannot silently attach to, control, or receive arbitrary payloads from communications satellites. Satellite internet (including Starlink) requires the provider's terminal, service/account, coverage and documented interfaces. SKYNET should show public orbital positions and pass predictions, not claim access to private satellite telemetry or communications.
+
+## Astronomy camera and star identification
+Separate astronomy from astrology:
+- Astronomy mode: use camera frames plus device time, approximate/precise user-approved location, compass/gyroscope and an astrometric plate-solving engine/catalogues to identify star fields, constellations, planets and bright deep-sky objects. Display field-of-view, orientation, confidence and catalogue source. Camera-based identification needs calibration, exposure control, lens parameters and a plate-solver/catalogue backend; a simple camera label model is not enough.
+- Sky-map mode: provide a live AR overlay based on sensor orientation and astronomical ephemerides. Account for magnetic declination, device calibration, horizon, light pollution and atmospheric refraction.
+- Horoscope mode: optional entertainment content based on a user-entered zodiac date/sign. Clearly label astrology as a cultural/entertainment practice, not a scientific prediction or astronomy result. Do not infer personality, health or make consequential recommendations from a horoscope.
+
+Useful engineering research: SkyProbe demonstrates Android + astrometry.net image solving; Stellarium Web is a sky-map reference. These are research references, not proof that SKYNET has integrated their code or services.
+
+## 1881 Norway directory integration
+1881 offers a Public Search REST API and a separate API service with contractual standard terms. SKYNET must use an authorized API agreement, credentials and the provider's permitted purposes; do not scrape 1881 webpages, reverse engineer private endpoints, or bulk-export directory records. Implement a provider adapter only after credentials and scope are supplied through a secure backend configuration. Do not expose API secrets in the APK or public repository.
+
+Permitted UX: user-initiated lookup for a business/public listing, or a number lookup where the provider's contract and privacy rules allow it. For private-person lookups, avoid building profiles, location histories, relationship graphs or dossiers. Show the provider/source and retrieval time, and provide a clear way to clear local lookup history.
+
+## Public OSINT boundaries
+Support public business records, public institutions, public places, public notices, public geospatial layers, official satellite catalogues and user-provided material the user is authorized to inspect. Do not identify private people from camera images, correlate phone numbers with faces or GPS trails, resolve license plates to owners, or enable covert tracking/doxxing. Public availability does not remove privacy obligations.
+
+## Current implementation versus planned
+- Implemented in this branch: one-shot foreground GPS screen, permission-gated location, coordinate display, map handoff and links to public satellite/astronomy/1881 services.
+- Not yet implemented: local SGP4 satellite propagation, satellite pass engine, AR star identification, astrometric plate solving, zodiac content engine, 1881 authenticated API adapter, broad OSINT source aggregation.
+- The links open external public services. They are not embedded direct satellite feeds.
+
+## References
+- 1881 Public Search API: https://www.api1881.no/soke-api
+- 1881 API standard terms (updated 2025-01-06): https://res.cloudinary.com/dm-1881/image/upload/v1737117286/terms/standardvilkar-for-API.pdf
+- Android location permissions and fused location: https://developers.google.com/android/reference/com/google/android/gms/location/FusedLocationProviderClient
+- Android location settings: https://developer.android.com/develop/sensors-and-location/location/change-location-settings
+- CelesTrak: https://celestrak.org/
+- KeepTrack API docs: https://api.keeptrack.space/v4/docs
+- NASA TLE API overview: https://api.nasa.gov/
+- SkyProbe astrometry reference: https://github.com/cervellopl/skyprobe
+- Stellarium Web: https://stellarium-web.org/
