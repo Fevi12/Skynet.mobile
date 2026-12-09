@@ -8,9 +8,12 @@ class DomainModuleRegistryTests(unittest.TestCase):
     def test_wearable_bridge_is_not_claimed_as_hardware_verified(self):
         module = get_module("wearable-bridge")
         self.assertIsNotNone(module)
-        self.assertEqual(module["status"], "foundation")
-        self.assertIn("physical", module["scope"].lower())
-        self.assertIn("not verified", module["scope"].lower())
+        # A usable subset exists, but hardware and per-watch behavior are not verified.
+        self.assertEqual(module["status"], "partial")
+        scope = module["scope"].lower()
+        self.assertIn("physical-device validation", scope)
+        self.assertIn("unverified", scope)
+        self.assertIn("per-watch attribution", scope)
 
     def test_drone_lab_is_simulation_first_and_not_flight_control(self):
         module = get_module("drone-robotics-lab")
