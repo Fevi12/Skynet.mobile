@@ -255,3 +255,78 @@ The Android client is a dashboard and approval surface. It does not host exploit
 ### Accuracy and legal notes
 
 These projects are not all law-enforcement tools, and their capabilities do not establish official police use. A public GitHub repository is not proof that a tool is safe, maintained, compatible with Android or lawful to use in a given situation. Applicable authorization and privacy rules depend on the target, data and jurisdiction. SKYNET must not imply that possession of a tool grants authority to access a system.
+
+
+## 7. Drone, Aviation & Robotics Lab
+
+This module provides a civil, safety-first integration path for drone and robotics ecosystems. It is a planning and simulation module, not a military mission system. A repository appearing here does not mean SKYNET has installed, tested, certified or connected the software.
+
+### Tool registry
+
+| Project | Intended SKYNET role | Default policy |
+|---|---|---|
+| ArduPilot | Study autopilot architecture and simulated vehicle telemetry | SITL/simulator first; no autonomous real-world mission execution through SKYNET |
+| PX4 Autopilot | Flight-stack research and software-in-the-loop testing | Simulator and bench testing; hardware integration requires separate safety review |
+| iNav | Reference for civilian fixed-wing/multirotor configuration concepts | Documentation and simulation only in the initial release |
+| QGroundControl | Read-only dashboard concepts for authorized vehicle status | No mission upload or control commands in the initial SKYNET integration |
+| Mission Planner | ArduPilot configuration and log-analysis reference | Offline log review and simulator use |
+| MAVProxy | MAVLink log inspection and simulated telemetry tooling | No command relay to real vehicles |
+| MAVLink | Versioned telemetry/message schema reference | Validate message origin, freshness and integrity; do not treat encryption as automatic |
+| MAVSDK | Candidate SDK for a future simulator-only adapter | Simulator endpoint allowlist; control APIs disabled in SKYNET |
+| Dronecode SDK | Historical/reference name; verify current project status before adoption | Do not assume it is a separate maintained SDK or install target |
+| Gazebo / ROS 2 | Robotics simulation, sensor fixtures and integration tests | Isolated simulation networks only |
+| Webots | Robotics and multirotor simulation | Simulation only |
+| AirSim | Simulation research and sensor-data fixtures | Check upstream maintenance/status and supported versions before adoption |
+| gym-pybullet-drones | Reproducible educational simulation and algorithm evaluation | Synthetic environments only; no real-world deployment pipeline |
+| OpenCV | Image-quality, calibration and non-identifying scene analysis | No person identification, target classification or tracking |
+| GStreamer | Local video decoding, recording and stream-health diagnostics | Authorized feeds only; visible recording state and retention controls |
+| mavlink-router | Local routing in a simulator/test bench | No public relay or long-range control bridge |
+| OpenSSL / platform TLS | Transport-security building blocks | Use reviewed TLS configurations; do not invent a custom MAVLink encryption scheme |
+| DroneBridge / OpenHD | Study lawful local video-link and telemetry architectures | No range-extension or covert-link feature in SKYNET; verify security claims and regulatory limits |
+| ROS trajectory-generation packages | Reference for motion planning in simulation | No GPS-denied autonomous navigation for real aircraft |
+| Swarm research projects | Academic simulation and coordination concepts | No multi-vehicle operational control, attack coordination or autonomous swarm deployment |
+
+### SKYNET capabilities — initial safe scope
+
+- Import and inspect user-provided flight logs, with file hashes, source metadata and parser version.
+- Display simulated vehicle state: position, altitude, velocity, battery, GPS quality, sensor health and link quality.
+- Show geofence boundaries and warn when a simulated or imported track appears outside a declared safe area.
+- Monitor failsafe state, low-battery events, lost-link events and sensor inconsistencies in simulator fixtures.
+- Display map and telemetry data from an explicitly authorized, read-only source.
+- Run repeatable software-in-the-loop scenarios for sensor faults, degraded GPS, low battery and lost communications.
+- Generate maintenance-oriented reports and distinguish measured telemetry from estimates or simulator output.
+- Keep video analysis limited to stream health, image quality, calibration and non-identifying environmental context.
+
+### Explicitly out of scope
+
+- Weapon integration, payload release, target selection, target recognition or human/person tracking.
+- Attack, pursuit, interception, or tactical surveillance workflows.
+- Autonomous real-world waypoint missions, beyond-visual-line-of-sight operation or flight-control command issuance from SKYNET.
+- Swarm command, coordinated offensive maneuvers or multi-drone attack planning.
+- GPS-denied autonomous navigation for real aircraft, evasion of airspace controls, or bypassing geofences.
+- Covert long-range links, unauthorized interception, jamming, spoofing, command injection or takeover of a vehicle.
+- Helicopter or military aircraft control. Open-source autopilot support for a vehicle class is not evidence of certification or suitability for manned aircraft.
+
+### Integration and safety architecture
+
+- **Android client:** status dashboard, simulator controls, log import and read-only telemetry presentation. No flight-critical control loop.
+- **Simulation worker:** isolated desktop/CI environment running pinned simulator versions and synthetic sensor data.
+- **Vehicle connection:** disabled by default. Any later civil integration requires a separate reviewed design, documented vehicle ownership/authorization, manufacturer-compatible interface, explicit operator confirmation and independent manual override.
+- **Geospatial safety:** display applicable airspace restrictions and user-defined no-fly boundaries as warnings; never imply that a map overlay replaces official aviation information or operator responsibility.
+- **Data handling:** store only the minimum required telemetry; make video recording explicit, visible and time-bounded; redact identifiers where possible.
+- **Reliability:** loss of SKYNET, phone battery, network or hub must never affect the vehicle's own certified/manual failsafe behavior.
+
+### Release gates
+
+- [ ] Registry records upstream URL, license, release/version, maintenance status, platform and risk classification.
+- [ ] Simulator runs are isolated and reproducible, with synthetic fixtures.
+- [ ] MAVLink inputs are validated for schema, source, freshness, bounds and replay.
+- [ ] Initial adapter is read-only and cannot transmit arming, takeoff, waypoint, payload or actuator commands.
+- [ ] Geofence and failsafe warnings are tested against known fixtures.
+- [ ] No video or telemetry is collected without an explicit source and retention policy.
+- [ ] Flight-control and real-vehicle integration remain disabled until separate aviation, security and safety review.
+- [ ] No claim of military use, NATO certification, range, encryption or regulatory approval is made without authoritative evidence.
+
+### Naming and status
+
+Call this module **SKYNET Drone & Robotics Lab**. Label each integration as **planned**, **simulator-tested**, **read-only verified** or **hardware-validated**. Never use “connected” or “flight-ready” based only on a repository, device advertisement or successful simulator build.
