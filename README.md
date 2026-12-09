@@ -56,3 +56,7 @@ The [2026-12-08 repository audit](docs/SKYNET_REPOSITORY_AUDIT_2026-12-08.md) re
 
 ## Public project page
 The [public project presentation](https://fevi12.github.io/Skynet.mobile/press.html) introduces SKYNET to visitors, testers and potential collaborators. A concise [public announcement and outreach brief](docs/PUBLIC_ANNOUNCEMENT.md) is available for sharing. Project capabilities and limitations are documented separately in the status page.
+
+## Wearable integration
+
+The [SKYNET Wearable Bridge design](docs/SKYNET_WEARABLE_INTEGRATION.md) defines a Wear OS companion path using Google's Wearable Data Layer, with explicit pairing, consent-gated commands and optional Health Connect/Health Services adapters. The bridge is currently a design foundation: no watch APK, live pairing, sensor collection or physical-watch validation is claimed. The watch must use the authenticated SKYNET sync boundary rather than bypassing it.
