@@ -13,7 +13,8 @@ class AndroidSecurityContractTests(unittest.TestCase):
 
     def test_android_version_is_the_published_baseline(self):
         gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
-        self.assertIn("versionCode 12", gradle)
+        self.assertIn("versionCode 13", gradle)
+        self.assertIn("versionName '3.10'", gradle)
         self.assertIn("versionName '3.9'", gradle)
         self.assertIn("compileSdk 36", gradle)
         self.assertIn("targetSdk 35", gradle)
