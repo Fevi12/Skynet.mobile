@@ -13,6 +13,7 @@ import android.util.Size;
 import androidx.annotation.NonNull;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
+import androidx.camera.core.ExperimentalGetImage;
 import androidx.camera.core.Preview;
 import androidx.camera.core.ImageProxy;
 import androidx.camera.lifecycle.ProcessCameraProvider;
@@ -140,6 +141,7 @@ public class VisionActivity extends ComponentActivity {
     }, ContextCompat.getMainExecutor(this));
   }
 
+  @ExperimentalGetImage
   private void analyze(ImageProxy proxy) {
     if (!frameInFlight.compareAndSet(false, true)) { proxy.close(); return; }
     android.media.Image media = proxy.getImage();
