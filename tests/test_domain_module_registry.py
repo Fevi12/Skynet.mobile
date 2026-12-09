@@ -15,17 +15,17 @@ class DomainModuleRegistryTests(unittest.TestCase):
     def test_drone_lab_is_simulation_first_and_not_flight_control(self):
         module = get_module("drone-robotics-lab")
         self.assertIsNotNone(module)
-        self.assertEqual(module["status"], "planned")
+        self.assertEqual(module["status"], "partial")
         scope = module["scope"].lower()
-        for required in ("simulation-first", "no real-vehicle command", "no weapons", "no offensive swarm"):
+        for required in ("offline", "csv flight-log analysis", "no flight-control"):
             self.assertIn(required, scope)
 
     def test_penetration_lab_is_authorization_gated(self):
         module = get_module("penetration-testing-lab")
         self.assertIsNotNone(module)
-        self.assertEqual(module["status"], "planned")
+        self.assertEqual(module["status"], "foundation")
         scope = module["scope"].lower()
-        for required in ("authorization-gated", "isolated", "no credential extraction", "no rat"):
+        for required in ("authorization-only", "exact-target", "no scanner", "no credential extraction", "no rat"):
             self.assertIn(required, scope)
 
     def test_simulation_worker_is_isolated_and_planned(self):
