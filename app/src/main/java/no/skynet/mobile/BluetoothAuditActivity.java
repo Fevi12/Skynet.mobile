@@ -197,7 +197,15 @@ public final class BluetoothAuditActivity extends Activity {
     });
   }
 
-  private boolean isTargetWearable(String advertisedName) {\n    String normalized = advertisedName.toLowerCase(Locale.ROOT);\n    return normalized.contains("xiaomi")\n        || normalized.contains("mi band")\n        || normalized.contains("smart band 10")\n        || normalized.contains("hama")\n        || normalized.contains("5010")\n        || normalized.contains("7010");\n  }\n\n  private void renderObservations() {
+  private boolean isTargetWearable(String advertisedName) {
+    String normalized = advertisedName.toLowerCase(Locale.ROOT);
+    return normalized.contains("xiaomi")
+        || normalized.contains("mi band")
+        || normalized.contains("smart band 10")
+        || normalized.contains("hama")
+        || normalized.contains("5010")
+        || normalized.contains("7010");
+  }\n\n  private void renderObservations() {
     StringBuilder text = new StringBuilder("Observerte annonsegrupper: ")
         .append(observations.size()).append("/").append(MAX_VISIBLE_GROUPS).append("\n\n");
     for (Observation item : observations.values()) {
