@@ -81,6 +81,7 @@ public class MainActivity extends Activity {
     root.addView(btn("🌐  SKYNET DISTRIBUTED",this::openDistributed));
     output=label("Hei! Søk på nettet, finn en app eller søk i SKYNETs lokale logg.",15);output.setBackgroundColor(PANEL);root.addView(output);
     root.addView(label("Hurtigvalg",18));root.addView(btn("Status",()->command("status")));root.addView(btn("Personvern",()->command("personvern")));root.addView(btn("Åpne lokalt SKYNET-dashboard",this::dashboard));root.addView(btn("📊  Felles modulstatus",()->openProjectPage("status.html")));root.addView(btn("🧰  Verktøykatalog og integrasjonskart",()->openProjectPage("SKYNET_TOOL_CATALOGUE.md")));
+    root.addView(btn("🧭  SKYNET FULL SYSTEM AUDIT",()->openProjectPage("SKYNET_MAINTENANCE_AUDIT_2026-12-09.md")));
     CheckBox cb=new CheckBox(this);cb.setText(R.string.audit_log_toggle);cb.setTextColor(Color.WHITE);cb.setChecked(auditOn);cb.setOnCheckedChangeListener((v,on)->{auditOn=on;if(on)audit("audit_enabled");});root.addView(cb);
     root.addView(label("Ingen bakgrunnslytting. Mikrofonen brukes manuelt. Lokal logg lagres på enheten.",12));
     ScrollView sc=new ScrollView(this);sc.addView(root);setContentView(sc);
