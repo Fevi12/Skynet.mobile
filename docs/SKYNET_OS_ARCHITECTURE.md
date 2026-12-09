@@ -39,7 +39,12 @@ The AdaptivePolicy engine learns only from explicit ratings. It uses four bounde
 ## Website and Android
 The website skynet-os.html is a local-only visual console; its browser prototype stores ratings in browser local storage and sends no data to a server. Android's local adaptive console stores weights in app-private preferences. Neither is synced to the Python HIVE database. The Python implementation is the durable tested reference.
 
-## Additional operating-system and assurance research\n- NixOS/Nix: declarative configuration, reproducible system state and rollback are useful patterns for desktop/server deployments; see https://github.com/NixOS/nix and https://wiki.nixos.org/wiki/NixOS_system_configuration.\n- seL4: capability-oriented isolation and formal verification are high-assurance design references for future embedded/edge products, not a drop-in Android or iOS kernel; see https://github.com/seL4/seL4 and https://docs.sel4.systems/projects/sel4/.\n- Zephyr RTOS: a secure multi-architecture runtime for constrained embedded nodes; see https://github.com/zephyrproject-rtos/zephyr.\n\n## External GitHub research incorporated as patterns
+## Additional operating-system and assurance research
+- NixOS/Nix: declarative configuration, reproducible system state and rollback are useful patterns for desktop/server deployments; see https://github.com/NixOS/nix and https://wiki.nixos.org/wiki/NixOS_system_configuration.
+- seL4: capability-oriented isolation and formal verification are high-assurance design references for future embedded/edge products, not a drop-in Android or iOS kernel; see https://github.com/seL4/seL4 and https://docs.sel4.systems/projects/sel4/.
+- Zephyr RTOS: a secure multi-architecture runtime for constrained embedded nodes; see https://github.com/zephyrproject-rtos/zephyr.
+
+## External GitHub research incorporated as patterns
 No external source code is copied. SKYNET adapts concepts from durable stateful workflows (LangGraph), modular personal assistants and tools (OpenClaw), guardrails/lifecycle hooks (LightAgent), and isolated execution, retrieval, observability and evaluation from agent-infrastructure catalogs. Verify exact release, license, maintenance, dependencies and mobile compatibility before adding libraries.
 - https://github.com/langchain-ai/langgraph
 - https://github.com/openclaw/openclaw
