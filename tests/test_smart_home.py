@@ -23,6 +23,14 @@ class SmartHomeContractTests(unittest.TestCase):
  def test_safety_critical_device_denied(self):
   lock={**self.device,"entity_id":"switch.front_door","domain":"switch","safety_class":"door_lock"}
   result=validate_action_intent(self.intent(entity_id="switch.front_door"),validate_device_catalog([lock])); self.assertEqual(result["decision"],"deny")
+ def test_cover_actuation_is_denied_by_default(self):
+  cover={"schema_version":1,"device_id":str(uuid.uuid4()),"entity_id":"cover.garage_door","domain":"cover","name":"Garage door","area":"Garage","capabilities":["open_cover","close_cover"],"safety_class":"ordinary","source":"manual_import"}
+  intent=self.intent(entity_id="cover.garage_door",action="open_cover")
+  with self.assertRaises(PermissionError): validate_action_intent(intent,validate_device_catalog([cover]))
+ def test_hvac_mode_requires_a_string(self):
+  climate={"schema_version":1,"device_id":str(uuid.uuid4()),"entity_id":"climate.house","domain":"climate","name":"Thermostat","area":"Home","capabilities":["set_hvac_mode"],"safety_class":"ordinary","source":"manual_import"}
+  intent=self.intent(entity_id="climate.house",action="set_hvac_mode",parameters={"hvac_mode":[]})
+  with self.assertRaisesRegex(ValueError,"unsupported HVAC mode"): validate_action_intent(intent,validate_device_catalog([climate]))
  def test_parameter_ranges_bounded(self):
   climate={**self.device,"entity_id":"climate.house","domain":"climate","capabilities":["set_temperature"]}
   good=self.intent(entity_id="climate.house",action="set_temperature",parameters={"temperature":20})
