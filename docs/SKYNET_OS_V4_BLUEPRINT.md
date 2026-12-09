@@ -1,13 +1,13 @@
-# SKYNET OS 4.0 — cross-device operating platform blueprint
+# SKYNET 4.0 — cross-device operating platform blueprint
 
 **Status:** architecture proposal / implementation plan  
 **Repository baseline:** SKYNET Android 3.10, package `no.skynet.mobile`  
-**Product:** SKYNET OS  
+**Product:** SKYNET  
 **Rule:** this blueprint does not claim that a new kernel, installable OS image, live sync service or PC client already exists.
 
 ## 1. Product definition
 
-SKYNET OS is a product family with one shared software platform and two distinct operating-system targets:
+SKYNET is a product family with one shared software platform and two distinct operating-system targets:
 
 1. **SKYNET Mobile** — an AOSP-derived Android distribution and companion application, designed around phone hardware, power management, radio permissions, secure boot and Android app compatibility.
 2. **SKYNET Desktop** — a Linux-based desktop distribution/profile for x86-64 and later ARM64, with a SKYNET shell, local AI services, development tools, package management and recoverable system updates.
@@ -62,8 +62,8 @@ Do not write a new kernel first. It would multiply hardware, driver, security an
 | Device class | Intended path | Current status |
 |---|---|---|
 | Existing Android phone | Install SKYNET app only | Existing app baseline; physical validation still required |
-| OnePlus CPH2663 (Android 16) | Research device compatibility first | No verified AOSP device tree, boot image or SKYNET OS build recorded |
-| Samsung SM-A057G (Android 15) | Research separately; preserve existing data | No verified SKYNET OS build recorded |
+| OnePlus CPH2663 (Android 16) | Research device compatibility first | No verified AOSP device tree, boot image or SKYNET build recorded |
+| Samsung SM-A057G (Android 15) | Research separately; preserve existing data | No verified SKYNET build recorded |
 | Desktop x86-64 | VM-first Linux profile | Planned |
 | Desktop ARM64 | Later compatibility target | Planned |
 
