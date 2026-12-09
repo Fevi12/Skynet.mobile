@@ -1,6 +1,6 @@
 # SKYNET Wearable Bridge — architecture and delivery gates
 
-**Status: foundation / design specification.** This document defines the next integration boundary. It does not claim that a watch app, live pairing, sensor ingestion or physical-device test already exists.
+**Status: partial / first Android adapter implemented in source; build, install, permissions and physical data flow not yet verified.** The current adapter reads consented Health Connect summaries only. It does not pair watches or prove which watch supplied a record.
 
 ## Goal
 
@@ -10,8 +10,8 @@ Make a paired smartwatch a first-class SKYNET device alongside Android phones an
 
 | Device | Vendor app / pairing route | Candidate SKYNET data path | Current status |
 |---|---|---|---|
-| Xiaomi Smart Band 10 | Mi Fitness; pair inside the app (not Zepp Life) | Mi Fitness → Health Connect → SKYNET Android Health Connect adapter | Design only; per-data-type permissions and actual Health Connect records must be verified on the phone |
-| Hama Fit Watch 5010 (article 00178616 / 00178617) | Hama FIT Move; pair as Smart Watch 5010 in the app | Hama FIT Move → Health Connect → SKYNET Android Health Connect adapter, where the app exposes the relevant data types | Design only; verify app version and granted Health Connect records |
+| Xiaomi Smart Band 10 | Mi Fitness; pair inside the app (not Zepp Life) | Mi Fitness → Health Connect → SKYNET Android Health Connect adapter | Adapter source implemented; vendor export, granted permissions and actual records still need on-device verification |
+| Hama Fit Watch 5010 (article 00178616 / 00178617) | Hama FIT Move; pair as Smart Watch 5010 in the app | Hama FIT Move → Health Connect → SKYNET Android Health Connect adapter, where the app exposes the relevant data types | Adapter source implemented; verify app version, granted permissions and actual records on-device |
 | Hama Smartwatch 7010 (article 00178618) | Hama FIT Move; pair as Smartwatch 7010 in the app | Hama FIT Move → Health Connect → SKYNET Android Health Connect adapter, where the app exposes the relevant data types | Design only; verify app version and granted Health Connect records |
 
 The vendor apps own Bluetooth pairing and device-specific protocols. SKYNET must not attempt to impersonate these apps or connect directly to undocumented BLE characteristics. The common integration point is Android Health Connect where the vendor app actually writes supported record types. Data availability, freshness and categories must be checked on-device; never infer that every sensor metric is available.
@@ -20,6 +20,12 @@ The vendor apps own Bluetooth pairing and device-specific protocols. SKYNET must
 
 - **Xiaomi Smart Band 10:** Xiaomi documents Android 8.0+ and Bluetooth 5.4 support, Mi Fitness-only pairing (not Zepp Life), and third-party data synchronization. Pair in Mi Fitness → Device → Add device, approve the checkmark on the band, then enable cloud sync and the Health Connect option under Profile → Third-party data if it is offered by the installed app/region. Keep Mi Fitness allowed to run in the background for reliable sync.
 - **Hama Fit Watch 5010 and Smartwatch 7010:** Hama lists both models under Hama FIT Move. Pair from the app's device search and confirm the pairing prompt. Hama's documentation describes Health Connect integration for FIT Move; only ingest the categories actually exposed and authorized in Health Connect. Do not use the older Hama FIT app for these listed models.
+
+## Implemented Android adapter (source-level)
+
+The Android app now includes a dedicated SKYNET Health Connect screen. It checks provider availability, requests read-only permissions for steps, heart rate, sleep sessions and exercise sessions, and displays a seven-day aggregate/record-count summary. It rechecks permissions before every read and does not write health data. The adapter deliberately labels Health Connect as the source and does not claim direct Bluetooth state or per-watch attribution. It is not yet confirmed to compile, installed on the user's phone, granted access, or receiving records.
+
+**Compatibility change:** Health Connect SDK 1.1.0 requires Android API 26 or later, so this branch raises the app's minimum SDK from 23 to 26. Android 8 can run the SDK but Health Connect provider availability is generally Android 9+; the screen reports unavailable rather than pretending to connect. This drops support for Android 6/7 if the change is merged.
 
 ## Recommended upstream foundations
 
@@ -95,7 +101,7 @@ Initial allowlist: `presence`, `battery_summary`, `notification_ack`, `status_re
 
 | Gate | Work | Exit evidence |
 |---|---|---|
-| W0 | Implement Android Health Connect read adapter and permissions UX | Android build, permission-denial tests, source/type provenance tests |
+| W0 | Implement Android Health Connect read adapter and permissions UX | Source added; pending CI build, permission-denial tests and source/type provenance tests |
 | W0b | Verify Mi Fitness + Hama FIT Move records on the actual phone | per-model sample records and supported data-type matrix |
 | W0c | Add Wear OS module only for a confirmed Wear OS device | reproducible Gradle configuration and CI build |
 | W1 | Phone/watch capability discovery and basic Data Layer message | paired emulator test, reconnect and offline behavior |
@@ -115,7 +121,8 @@ The Android app currently has one `:app` module, Java application code, compile 
 
 - [ ] Xiaomi Smart Band 10 is paired through Mi Fitness, not direct SKYNET BLE.
 - [ ] Hama Fit Watch 5010 and Smartwatch 7010 are paired through Hama FIT Move.
-- [ ] Health Connect adapter reads only explicitly granted, actually available record types.
+- [x] Health Connect adapter source requests read-only, per-type permissions and rechecks them before reading.
+- [ ] Build and permission-denial tests pass; adapter is installed and verified on the actual phone.
 - [ ] Source attribution, timestamps, deduplication and local retention are tested.
 - [ ] Health data is excluded from mesh sync unless a separate explicit scope is approved.
 - [ ] Wear OS discovery is implemented only for a separate confirmed Wear OS companion.
