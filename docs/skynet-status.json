@@ -190,6 +190,12 @@
       "name": "Audit & Policy Engine",
       "status": "planned",
       "scope": "Shared consent, authorization scope, expiry, revocation and tamper-evident audit contract; modules retain independent permissions and local data boundaries."
+    },
+    {
+      "id": "smart-home",
+      "name": "Smart Home Integration Layer",
+      "status": "foundation",
+      "scope": "Local-first normalized device catalog and safe action-intent validation; no Home Assistant/Matter/MQTT connection or physical actuation"
     }
   ],
   "notes": [
@@ -216,7 +222,8 @@
     "Wearable Bridge remains a draft integration until physical phone/watch permission and data-flow tests pass; Health Connect is read-only and does not guarantee per-watch attribution.",
     "Drone & Robotics Lab is planned and simulation-first; no real-vehicle control, weapons, target tracking, offensive swarm control or GPS-denied deployment is enabled.",
     "Penetration Testing Lab is planned for explicitly authorized defensive assessment and isolated training only; tool registry entries do not mean tools are installed or executable.",
-    "The isolated simulation worker and shared Audit & Policy Engine are planned; no simulator, aircraft, drone, phone or watch is remotely controlled by this status snapshot."
+    "The isolated simulation worker and shared Audit & Policy Engine are planned; no simulator, aircraft, drone, phone or watch is remotely controlled by this status snapshot.",
+    "Smart-home contract foundation added; no external controller connection or physical device actuation is enabled."
   ],
   "device_pairing": {
     "status": "disabled",

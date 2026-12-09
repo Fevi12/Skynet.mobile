@@ -187,6 +187,12 @@
       "name": "Audit & Policy Engine",
       "status": "planned",
       "scope": "Shared consent, authorization scope, expiry, revocation and tamper-evident audit contract; modules retain independent permissions and local data boundaries."
+    },
+    {
+      "id": "smart-home",
+      "name": "Smart Home Integration Layer",
+      "status": "foundation",
+      "scope": "Local-first normalized device catalog and safe action-intent validation; no Home Assistant/Matter/MQTT connection or physical actuation"
     }
   ]
 }
