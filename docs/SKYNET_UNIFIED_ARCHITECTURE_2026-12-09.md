@@ -201,3 +201,57 @@ No phase is considered complete merely because source files exist. Each requires
 ## Status language
 
 Use **implemented** only when code exists and is tested; **partial** when only part of the flow exists; **planned** when documented but not built; **verified** only when the stated acceptance evidence exists. Never describe a watch as connected, synchronized or supported based solely on a name match or an untested adapter.
+
+
+## 6. Penetration Testing & Digital Access Lab
+
+This lab extends the Defensive Security Engine with a curated tool registry, isolated training environments and evidence-aware reporting. Tool presence in the registry does not imply installation, authorization or permission to execute.
+
+### Tool registry and intended safe role
+
+| Tool | SKYNET role | Default execution policy |
+|---|---|---|
+| Metasploit Framework | Controlled vulnerability validation in a disposable lab | Lab-only; no payload generation or remote sessions in the Android app |
+| Empire / Covenant | Study agent/C2 detection and defensive telemetry | Detection research only; no operational agents, persistence or data collection |
+| Exploit-DB / SearchSploit | Identify public vulnerability references for patch triage | Offline/reference lookup; validate versions and applicability before reporting |
+| BeEF | Understand browser security controls and indicators | Documentation and isolated training only; no real-user browser hooking |
+| Social-Engineer Toolkit (SET) | Security-awareness planning | Approved tabletop or non-credential-collecting simulations only |
+| Mimikatz | Understand credential-access threat indicators | Detection content and synthetic lab artifacts only; no credential extraction |
+| Hashcat / John the Ripper | Assess password policy using synthetic or explicitly supplied hashes | Offline lab; require proof of ownership/authorization, resource caps and no default wordlist downloads |
+| Aircrack-ng / Wifite2 | Assess wireless configuration | Passive inventory and isolated lab exercises; no capture/deauthentication or cracking workflow in SKYNET |
+| Responder / Ettercap | Study name-resolution and traffic-manipulation risks | Detection rules and packet fixtures only; no live poisoning or interception |
+| Burp Suite Community / OWASP ZAP | Web application security testing | ZAP passive scan by default; active tests only against an explicit allowlist and approved test window |
+| SQLmap | Understand SQL injection risk | Static/reference analysis and intentionally vulnerable local lab only; no automated extraction |
+| Nikto | Web-server configuration review | Bounded checks against approved assets; rate limits and explicit target allowlist |
+| TheFatRat / msfvenom | Malware and payload threat research | Excluded from SKYNET execution and payload generation |
+| Nishang / PowerSploit | PowerShell threat detection research | Static signatures, rule mapping and synthetic samples only |
+| AndroRAT / PhoneSploit | Android remote-access threat research | No RAT builds, covert access or unauthorized ADB sessions; use Android platform diagnostics and authorized acquisition instead |
+| APKTool | Android package inspection | Static analysis of user-provided or authorized APKs; preserve hashes and source provenance |
+
+### Lab architecture
+
+- Run training targets as disposable virtual machines or containers on a dedicated host, isolated from personal devices and production networks.
+- Use intentionally vulnerable images with snapshots and no route to the public internet unless a specific update or test requires it.
+- Maintain an explicit scope file: asset owner, exact IP/domain/package identifiers, allowed test types, time window, rate limits and emergency stop contact.
+- Require a second confirmation for any active test. Reject wildcard or unspecified targets.
+- Keep test credentials synthetic. Do not import personal passwords, browser profiles, tokens or watch/phone secrets.
+- Capture only lab-generated logs and packet fixtures. Never silently collect data from other network participants.
+- Produce remediation-first reports: affected asset, evidence, confidence, severity rationale, recommended patch/configuration and retest result.
+
+### SKYNET integration boundary
+
+The Android client is a dashboard and approval surface. It does not host exploit frameworks, C2 servers, password-dumping modules or payload generators. A future desktop lab worker may run narrowly scoped checks after validating the signed scope and operator approval. The worker must be isolated, version-pinned, resource-limited, logged and easy to stop.
+
+### Release gates
+
+- [ ] Tool registry includes version, license, source URL, supported platform and risk classification.
+- [ ] Active tests require an exact target allowlist, expiry and operator approval.
+- [ ] Denied, expired and revoked scopes are tested.
+- [ ] No credentials, payloads or collected third-party data enter ordinary SKYNET storage.
+- [ ] Lab worker has network isolation, resource limits, immutable run logs and a kill switch.
+- [ ] Reports distinguish confirmed findings from scanner hints and include remediation.
+- [ ] Android client contains no exploit execution, stealth agent, RAT or credential extraction feature.
+
+### Accuracy and legal notes
+
+These projects are not all law-enforcement tools, and their capabilities do not establish official police use. A public GitHub repository is not proof that a tool is safe, maintained, compatible with Android or lawful to use in a given situation. Applicable authorization and privacy rules depend on the target, data and jurisdiction. SKYNET must not imply that possession of a tool grants authority to access a system.
