@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<meta name="description" content="SKYNET Aviation Lab: sivil drone- og flysimulering, kartlegging, pilotopplæring og ansvarlig AI-forskning.">
+<title>SKYNET – Aviation & Responsible AI Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111c2b;--line:#26364b;--text:#edf4ff;--muted:#aab9cc;--accent:#70e1b2;--warn:#f4c779}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#123d21 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}main{width:min(1040px,100%);margin:auto;padding:28px 18px 64px}a{color:var(--accent)}nav{margin-bottom:24px}.eyebrow{color:var(--accent);letter-spacing:2px;font-size:12px}h1{font-size:clamp(36px,7vw,60px);line-height:1.05;margin:8px 0 14px}h2{font-size:23px;margin:0 0 10px}.lead{font-size:19px;color:var(--muted);max-width:780px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px;margin:14px 0}.card p,.muted{color:var(--muted)}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--accent);margin:3px}.warn{color:var(--warn)}li{margin:6px 0}.links{display:flex;flex-wrap:wrap;gap:12px}.links a{padding:8px 11px;border:1px solid var(--line);border-radius:10px;text-decoration:none}.architecture{overflow:auto;background:#070e18;border:1px solid var(--line);padding:15px;border-radius:12px;white-space:pre;line-height:1.5}.foot{color:var(--muted);font-size:13px;margin-top:26px}
+</style>
+</head>
+<body><main>
+<nav><a href="./index.html">← SKYNET</a> · <a href="./status.html">Prosjektstatus</a> · <a href="https://github.com/Fevi12/Skynet.mobile/blob/main/docs/SKYNET_AVIATION_RESPONSIBLE_AI.md">Full teknisk rapport</a></nav>
+<header><div class="eyebrow">CIVIL SIMULATION · RESEARCH · RESPONSIBLE AI</div><h1>SKYNET Aviation Lab</h1><p class="lead">Sivil drone- og flysimulering, kartlegging, pilotfamiliarisering og ansvarlig AI-forskning – med tydelige grenser mellom simulering, dokumentasjon og virkelige systemer.</p><p><span class="tag">Research only</span><span class="tag">Offline-first</span><span class="tag warn">Ingen live flykontroll</span></p></header>
+<section class="card"><h2>Hva finnes nå?</h2><p>SKYNET har allerede en delvis Drone &amp; Robotics Lab med offline CSV-flylogganalyse. Denne siden utvider kunnskapsbasen og veikartet. Ingen drone, autopilot, kamera, flyradio, live-telemetri eller simulator er koblet til eller installert av denne oppdateringen.</p></section>
+<section class="grid">
+<article class="card"><h2>🚁 Droneprogramvare</h2><p><a href="https://github.com/mavlink/qgroundcontrol">QGroundControl</a>, <a href="https://github.com/ArduPilot/ardupilot">ArduPilot</a>, <a href="https://github.com/PX4/PX4-Autopilot">PX4</a>, <a href="https://github.com/mavlink/MAVSDK">MAVSDK</a> og <a href="https://github.com/ArduPilot/MAVProxy">MAVProxy</a>.</p><p>Dokumentasjonsreferanser og simulatorstudier – ikke tilkobling eller styring av virkelige droner.</p></article>
+<article class="card"><h2>🧪 Simulatorer</h2><p><a href="https://github.com/gazebosim/gz-sim">Gazebo Sim</a>, <a href="https://github.com/JSBSim-Team/jsbsim">JSBSim</a>, <a href="https://github.com/FlightGear/flightgear">FlightGear</a> og PX4 SITL.</p><p>Fremtidig isolert desktop/CI-worker med syntetiske scenarioer og reproducerbare rapporter.</p></article>
+<article class="card"><h2>🗺️ Kartlegging</h2><p><a href="https://github.com/OpenDroneMap/ODM">OpenDroneMap</a>, <a href="https://github.com/OpenDroneMap/WebUI">OpenDroneMap WebUI</a> og <a href="https://github.com/qgis/QGIS">QGIS</a>.</p><p>Kun lovlig innsamlede bilder og personvernvurderte geodata.</p></article>
+<article class="card"><h2>✈️ Flypilot-læring</h2><p><a href="https://github.com/FlightGear/flightgear">FlightGear</a>, <a href="https://github.com/albar965/littlenavmap">Little Navmap</a> og JSBSim.</p><p>Simulering erstatter ikke instruktør, gyldige kart, NOTAM, værbriefing eller sertifisering.</p></article>
+<article class="card"><h2>🧠 AI og læring</h2><p><a href="https://github.com/Significant-Gravitas/AutoGPT">AutoGPT</a>, <a href="https://github.com/yoheinakajima/babyagi">BabyAGI</a>, <a href="https://github.com/CodeReclaimers/neat-python">NEAT-Python</a> og <a href="https://github.com/Farama-Foundation/Gymnasium">Gymnasium</a>.</p><p>Planlegging og læring er ikke bevissthet. Endringer i SKYNET må være testet, godkjent og mulige å rulle tilbake.</p></article>
+<article class="card"><h2>🔐 Personvern og biometrikk</h2><p>SKYNET avviser skjult kameraovervåking, ansiktsidentifisering, emosjonsskanning og personprofilering. Ansiktsbevegelser er ikke pålitelig bevis på en persons indre følelser.</p><p>Se <a href="https://eur-lex.europa.eu/eli/reg/2024/1689">EU AI Act</a> og <a href="https://www.luftfartstilsynet.no/droner/droneregler/droneregler">norske droneregler</a>.</p></article>
+</section>
+<section class="card"><h2>Viktig: verktøystatus endrer seg</h2><ul><li>Microsoft AirSim er et eldre arkivert forskningsprosjekt; ikke anbefalt som standard for nye installasjoner.</li><li>PX4-dokumentasjonen anbefaler moderne Gazebo fremfor Gazebo Classic for nye oppsett.</li><li>OpenDroneMap og WebODM er ikke lenger én og samme produktlinje; kontroller offisiell kilde før installasjon.</li><li>OpenAI Gym er erstattet av vedlikeholdte Gymnasium.</li></ul></section>
+<section class="card"><h2>Arkitektur og sikkerhetsgrenser</h2><div class="architecture">SKYNET Android / Web
+  ├── Læringsside og rapportvisning
+  ├── Importerte syntetiske flylogger (read-only)
+  └── Personvern- og samsvarssjekkliste
+             │
+             ▼
+SKYNET Core
+  ├── Skjemavalidering og kildeproveniens
+  ├── Offline CSV/JSON-analyse
+  ├── Geofence-/failsafe-rapport (rådgivende)
+  └── Menneskelig godkjenning
+             │
+             ▼
+Isolert desktop/CI-simulator (fremtidig)
+  ├── Versjonslåst simulator
+  ├── Syntetiske scenarioer
+  ├── Ingen produksjonsnett eller ekte fly
+  └── Reproduserbar testrapport</div><p class="warn">Ingen MAVLink-kommandoer, arming, take-off, landing, waypoint-utsending eller payload-kontroll fra SKYNET.</p></section>
+<section class="card"><h2>Norske regler – start her</h2><p>Åpen kategori har blant annet krav om VLOS, normalt maks 120 meter fra nærmeste punkt på bakken, relevante kompetansekrav, operatørregistrering når påkrevd, merking, forsikring og avstand til uvedkommende. Geografiske soner og underkategori kan gi strengere krav.</p><div class="links"><a href="https://www.luftfartstilsynet.no/droner/droneregler/droneregler">Luftfartstilsynet</a><a href="https://www.luftfartstilsynet.no/en/drones/veiledning/open-category">Open category</a><a href="https://www.easa.europa.eu/en/the-agency/faqs/open-category">EASA</a></div><p class="muted">Dette er en oversikt, ikke en live luftromssjekk eller juridisk rådgivning.</p></section>
+<section class="card"><h2>Utviklingsstatus</h2><ol><li>Research-katalog og policy – dokumenteres nå.</li><li>Offline CSV/JSON-validering – neste trinn.</li><li>Isolert desktop/CI-simulator – planlagt.</li><li>Rapportvisning i Android/web – planlagt.</li><li>Personvernkontroll for kartdata – obligatorisk.</li></ol><p>Se <a href="./skynet-status.json">maskinlesbar modulstatus</a> og <a href="https://github.com/Fevi12/Skynet.mobile">GitHub-kildekoden</a>.</p></section>
+<footer class="foot">SKYNET · Aviation &amp; Responsible AI Lab · Dokumentasjon, ikke live systemstatus.</footer>
+</main></body></html>
