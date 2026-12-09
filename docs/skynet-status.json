@@ -177,7 +177,7 @@
       "id": "drone-robotics-lab",
       "name": "SKYNET Drone & Robotics Lab",
       "status": "partial",
-      "scope": "Offline, bounded CSV flight-log analysis with geofence/failsafe-oriented reporting is implemented and tested. Aviation Lab adds research documentation for civil simulation, flight training, mapping and responsible AI. No autopilot connection, live telemetry, camera analysis, MAVLink command path, flight control or physical aircraft integration."
+      "scope": "Offline, bounded CSV flight-log analysis with geofence/failsafe-oriented reporting is implemented and tested. Aviation Lab adds research documentation for civil simulation, flight training, mapping and responsible AI. No autopilot connection, live telemetry, camera analysis, MAVLink command path, flight control, no flight-control command execution, or physical aircraft integration."
     },
     {
       "id": "simulation-worker",
