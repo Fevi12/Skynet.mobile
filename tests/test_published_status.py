@@ -43,6 +43,32 @@ class PublishedStatusTests(unittest.TestCase):
         app = (ROOT / "app" / "src" / "main" / "java" / "no" / "skynet" / "mobile" / "MainActivity.java").read_text(encoding="utf-8")
         self.assertIn('openProjectPage("SKYNET_MAINTENANCE_AUDIT_2026-12-09.md")', app)
 
+    def test_aviation_lab_page_and_report_are_linked(self):
+        page = (ROOT / "docs" / "aviation-lab.html").read_text(encoding="utf-8")
+        report = (ROOT / "docs" / "SKYNET_AVIATION_RESPONSIBLE_AI.md").read_text(encoding="utf-8")
+        homepage = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        status = (ROOT / "docs" / "status.html").read_text(encoding="utf-8")
+        self.assertIn('href="./aviation-lab.html"', homepage)
+        self.assertIn('href="./aviation-lab.html"', status)
+        self.assertIn("Ingen live flykontroll", page)
+        self.assertIn("emosjonsskanning", page.lower())
+        self.assertIn("Norwegian drone", report.lower() if "norwegian drone" in report.lower() else "Norske drone")
+        self.assertIn("no MAVLink command", report)
+        self.assertIn("EU AI Act", report)
+
+    def test_aviation_modules_match_public_snapshot(self):
+        registry = json.loads((ROOT / "skynet_core" / "module_registry.json").read_text(encoding="utf-8"))
+        public = json.loads((ROOT / "docs" / "skynet-status.json").read_text(encoding="utf-8"))
+        for module_id in ("aviation-research", "responsible-ai-research", "drone-robotics-lab", "simulation-worker"):
+            source = next(item for item in registry["modules"] if item["id"] == module_id)
+            published = next(item for item in public["modules"] if item["id"] == module_id)
+            self.assertEqual(source["status"], published["status"])
+            self.assertEqual(source["scope"], published["scope"])
+
+    def test_android_home_links_to_aviation_lab(self):
+        app = (ROOT / "app" / "src" / "main" / "java" / "no" / "skynet" / "mobile" / "MainActivity.java").read_text(encoding="utf-8")
+        self.assertIn('openProjectPage("aviation-lab.html")', app)
+
     def test_public_snapshot_is_not_live_device_telemetry(self):
         public = json.loads((ROOT / "docs" / "skynet-status.json").read_text(encoding="utf-8"))
         self.assertIs(public["live_device_telemetry"], False)
