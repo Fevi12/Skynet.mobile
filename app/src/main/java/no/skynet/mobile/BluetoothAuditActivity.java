@@ -13,30 +13,50 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
 /**
  * Foreground-only, bounded BLE advertisement metadata audit.
- * No GATT connection, pairing, writes, payload capture, address persistence or device control.
+ * No GATT connection, pairing, writes, raw payload capture, address display or persistence.
  */
 public final class BluetoothAuditActivity extends Activity {
   private static final int REQUEST_PERMISSIONS = 7310;
   private static final long SCAN_WINDOW_MS = 10_000L;
+  private static final int MAX_VISIBLE_GROUPS = 50;
   private final Handler handler = new Handler(Looper.getMainLooper());
+  private final Map<String, Observation> observations = new LinkedHashMap<>();
   private BluetoothLeScanner scanner;
   private ScanCallback callback;
   private TextView output;
   private Button startButton;
   private boolean scanning = false;
+
+  private static final class Observation {
+    final String name;
+    final String services;
+    int strongestRssi;
+    int sightings;
+
+    Observation(String name, String services, int rssi) {
+      this.name = name;
+      this.services = services;
+      this.strongestRssi = rssi;
+      this.sightings = 1;
+    }
+
+    void update(int rssi) {
+      strongestRssi = Math.max(strongestRssi, rssi);
+      sightings++;
+    }
+  }
 
   private final Runnable stopTask = () -> stopScan("Skann avsluttet automatisk etter 10 sekunder.");
 
@@ -54,7 +74,7 @@ public final class BluetoothAuditActivity extends Activity {
     title.setTextSize(21);
     root.addView(title);
     TextView note = new TextView(this);
-    note.setText("Passiv annonseringskontroll i forgrunnen. Viser bare navn, tjeneste-UUID-er og signalstyrke. Ingen paring, GATT-tilkobling, skriving eller lagring.");
+    note.setText("Passiv annonseringskontroll i forgrunnen. Viser grupperte navn, tjeneste-UUID-er, sterkeste signal og antall observasjoner. Ingen paring, GATT-tilkobling, skriving eller lagring.");
     note.setTextColor(0xffc5d0dc);
     note.setPadding(0, 16, 0, 16);
     root.addView(note);
@@ -98,72 +118,113 @@ public final class BluetoothAuditActivity extends Activity {
       output.setText("Android-posisjonstillatelse kreves av BLE-skanning på denne Android-versjonen.");
       return;
     }
-    BluetoothManager manager = (BluetoothManager) getSystemService(BLUETOOTH_SERVICE);
-    BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
-    if (adapter == null || !adapter.isEnabled()) {
-      output.setText("Bluetooth er utilgjengelig eller slått av. Slå på Bluetooth manuelt og prøv igjen.");
-      return;
-    }
+
     try {
+      BluetoothManager manager = (BluetoothManager) getSystemService(BLUETOOTH_SERVICE);
+      BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
+      if (adapter == null || !adapter.isEnabled()) {
+        output.setText("Bluetooth er utilgjengelig eller slått av. Slå på Bluetooth manuelt og prøv igjen.");
+        return;
+      }
       scanner = adapter.getBluetoothLeScanner();
       if (scanner == null) {
         output.setText("BLE-skanner er ikke tilgjengelig på enheten.");
         return;
       }
+
+      observations.clear();
       callback = new ScanCallback() {
-        @Override public void onScanResult(int callbackType, ScanResult result) { appendResult(result); }
+        @Override public void onScanResult(int callbackType, ScanResult result) {
+          appendResult(result);
+        }
+
         @Override public void onBatchScanResults(java.util.List<ScanResult> results) {
           for (ScanResult result : results) appendResult(result);
         }
+
         @Override public void onScanFailed(int errorCode) {
-          runOnUiThread(() -> output.append("\nSkann feilet. Android feilkode: " + errorCode));
-          stopScan("Skann feilet.");
+          runOnUiThread(() -> {
+            if (output != null) output.append("\nSkann feilet. Android feilkode: " + errorCode);
+            stopScan("Skann feilet.");
+          });
         }
       };
-      scanner.startScan(callback);
+
       scanning = true;
       startButton.setEnabled(false);
       output.setText("Skanner passivt i maks 10 sekunder …\n");
+      scanner.startScan(callback);
       handler.postDelayed(stopTask, SCAN_WINDOW_MS);
     } catch (SecurityException e) {
-      output.setText("Android nektet Bluetooth-tilgang. Kontroller tillatelsene i systeminnstillingene.");
+      stopScan("Android nektet Bluetooth-tilgang. Kontroller tillatelsene i systeminnstillingene.");
     } catch (RuntimeException e) {
-      output.setText("Kunne ikke starte BLE-skann: " + e.getClass().getSimpleName());
+      stopScan("Kunne ikke starte BLE-skann: " + e.getClass().getSimpleName());
     }
   }
 
   private void appendResult(ScanResult result) {
     runOnUiThread(() -> {
-      if (!scanning || result == null) return;
+      if (!scanning || result == null || output == null) return;
       String name = "ukjent";
       Set<String> uuids = new TreeSet<>();
       ScanRecord record = result.getScanRecord();
       if (record != null) {
         String advertisedName = record.getDeviceName();
-        if (advertisedName != null && !advertisedName.trim().isEmpty()) name = advertisedName.replaceAll("[\\r\\n\\t]", " ");
+        if (advertisedName != null && !advertisedName.trim().isEmpty()) {
+          name = advertisedName.replaceAll("[\\r\\n\\t\\p{Cntrl}]", " ");
+          if (name.length() > 40) name = name.substring(0, 40);
+        }
         if (record.getServiceUuids() != null) {
           for (android.os.ParcelUuid uuid : record.getServiceUuids()) uuids.add(uuid.toString());
         }
       }
-      String stamp = new SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(new Date());
-      String line = stamp + " • " + name + " • RSSI " + result.getRssi() + " dBm";
-      if (!uuids.isEmpty()) line += " • UUID " + uuids;
-      // Deliberately never display or persist Bluetooth MAC addresses or raw advertisement bytes.
-      String current = output.getText().toString();
-      if (!current.contains(line)) output.append(line + "\n");
+
+      String services = uuids.isEmpty() ? "ingen annonserte UUID-er" : uuids.toString();
+      // Group only by public advertisement metadata. No Bluetooth address is read, shown or retained.
+      String key = name + "|" + services;
+      Observation item = observations.get(key);
+      if (item == null) {
+        if (observations.size() >= MAX_VISIBLE_GROUPS) {
+          output.setText("Resultatgrensen på " + MAX_VISIBLE_GROUPS + " grupper er nådd. Skanningen fortsetter til tidsgrensen.\n");
+          return;
+        }
+        item = new Observation(name, services, result.getRssi());
+        observations.put(key, item);
+      } else {
+        item.update(result.getRssi());
+      }
+      renderObservations();
     });
+  }
+
+  private void renderObservations() {
+    StringBuilder text = new StringBuilder("Observerte annonsegrupper: ")
+        .append(observations.size()).append("/").append(MAX_VISIBLE_GROUPS).append("\n\n");
+    for (Observation item : observations.values()) {
+      text.append(item.name)
+          .append(" • sterkeste RSSI ").append(item.strongestRssi).append(" dBm")
+          .append(" • observasjoner ").append(item.sightings)
+          .append("\n").append(item.services).append("\n\n");
+    }
+    output.setText(text.toString());
   }
 
   private void stopScan(String message) {
     handler.removeCallbacks(stopTask);
-    if (scanning && scanner != null && callback != null) {
-      try { scanner.stopScan(callback); } catch (SecurityException ignored) { }
+    boolean wasScanning = scanning;
+    if (wasScanning && scanner != null && callback != null) {
+      try {
+        scanner.stopScan(callback);
+      } catch (SecurityException ignored) {
+        // Permission may have been revoked while the screen was active.
+      }
     }
     scanning = false;
     callback = null;
     scanner = null;
     if (startButton != null) startButton.setEnabled(true);
-    if (output != null) output.append("\n" + message);
+    if (wasScanning && output != null) output.append("\n" + message);
+    else if (output != null && !message.startsWith("Skann stoppet av bruker.")) output.setText(message);
   }
 
   @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
@@ -179,5 +240,10 @@ public final class BluetoothAuditActivity extends Activity {
   @Override protected void onPause() {
     stopScan("Skann stoppet fordi skjermen gikk i bakgrunnen.");
     super.onPause();
+  }
+
+  @Override protected void onDestroy() {
+    stopScan("Skann stoppet fordi skjermen ble lukket.");
+    super.onDestroy();
   }
 }
