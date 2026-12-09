@@ -154,6 +154,12 @@
       "name": "SKYNET Unified Platform",
       "status": "foundation",
       "scope": "Shared cross-platform architecture and public roadmap; Android/web/Python clients exist, Windows/macOS/iOS clients planned; no unified runtime or live cross-device sync yet"
+    },
+    {
+      "id": "wearable-bridge",
+      "name": "SKYNET Wearable Bridge",
+      "status": "foundation",
+      "scope": "Wear OS phone-watch integration design using the Wearable Data Layer; consent-gated commands and optional Health Connect/Health Services adapters. No watch APK, live pairing, sensor collection or cross-device deployment is yet implemented."
     }
   ],
   "notes": [
@@ -171,7 +177,8 @@
     "Evidence Intake hashes only user-selected files locally; it stores metadata and SHA-256, not source contents or full paths. Android, Termux and website evidence records are separate.",
     "Unified Sync Contract v1 validates bounded, explicitly consented records and classifies duplicates/conflicts locally; it does not authenticate peers or transfer data.",
     "A durable local sync journal supports idempotent outbox/inbox records and bounded retry counters; incoming envelopes are validated and recorded but never applied, and no network transport exists.",
-    "SKYNET Unified platform page and Android entry point are published; Windows/macOS/iOS native clients remain planned and live cross-device sync is not enabled."
+    "SKYNET Unified platform page and Android entry point are published; Windows/macOS/iOS native clients remain planned and live cross-device sync is not enabled.",
+    "Wearable Bridge is currently a Wear OS design foundation only; no watch application, live pairing, sensor collection or cross-device deployment is implemented."
   ],
   "device_pairing": {
     "status": "disabled",
