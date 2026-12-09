@@ -32,6 +32,14 @@ import com.google.mlkit.vision.face.FaceDetection;
 import com.google.mlkit.vision.face.FaceDetector;
 import com.google.mlkit.vision.face.FaceDetectorOptions;
 import com.google.mlkit.vision.face.Face;
+import com.google.mlkit.vision.barcode.Barcode;
+import com.google.mlkit.vision.barcode.BarcodeScanner;
+import com.google.mlkit.vision.barcode.BarcodeScannerOptions;
+import com.google.mlkit.vision.barcode.BarcodeScanning;
+import com.google.mlkit.vision.label.ImageLabel;
+import com.google.mlkit.vision.label.ImageLabeler;
+import com.google.mlkit.vision.label.ImageLabeling;
+import com.google.mlkit.vision.label.defaults.ImageLabelerOptions;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -45,6 +53,8 @@ public class VisionActivity extends Activity {
   private TextRecognizer textRecognizer;
   private ObjectDetector objectDetector;
   private FaceDetector faceDetector;
+  private BarcodeScanner barcodeScanner;
+  private ImageLabeler imageLabeler;
   private volatile long lastUiUpdate = 0L;
   private final AtomicBoolean frameInFlight = new AtomicBoolean(false);
 
@@ -66,6 +76,8 @@ public class VisionActivity extends Activity {
       .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
       .build();
     faceDetector = FaceDetection.getClient(faceOptions);
+    barcodeScanner = BarcodeScanning.getClient(new BarcodeScannerOptions.Builder().build());
+    imageLabeler = ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS);
 
     LinearLayout root = new LinearLayout(this);
     root.setOrientation(LinearLayout.VERTICAL);
@@ -133,7 +145,7 @@ public class VisionActivity extends Activity {
     android.media.Image media = proxy.getImage();
     if (media == null) { frameInFlight.set(false); proxy.close(); return; }
     InputImage input = InputImage.fromMediaImage(media, proxy.getImageInfo().getRotationDegrees());
-    AtomicInteger remaining = new AtomicInteger(3);
+    AtomicInteger remaining = new AtomicInteger(5);
     StringBuilder report = new StringBuilder();
     Runnable finishOne = () -> {
       if (remaining.decrementAndGet() == 0) {
@@ -160,6 +172,23 @@ public class VisionActivity extends Activity {
           }
         }
       }).addOnCompleteListener(task -> finishOne.run());
+    barcodeScanner.process(input)
+      .addOnSuccessListener(codes -> {
+        synchronized(report) {
+          for (Barcode code : codes) {
+            String value = code.getRawValue();
+            report.append("KODE: ").append(code.getFormat()).append(value == null ? "" : " · " + value.substring(0, Math.min(100, value.length()))).append("\n");
+          }
+        }
+      }).addOnCompleteListener(task -> finishOne.run());
+    imageLabeler.process(input)
+      .addOnSuccessListener(labels -> {
+        synchronized(report) {
+          for (ImageLabel label : labels) {
+            if (label.getConfidence() >= 0.55f) report.append("BILDEKLASSE: ").append(label.getText()).append(" · ").append(Math.round(label.getConfidence()*100)).append("%\n");
+          }
+        }
+      }).addOnCompleteListener(task -> finishOne.run());
     faceDetector.process(input)
       .addOnSuccessListener(faces -> {
         synchronized(report) {
@@ -179,5 +208,7 @@ public class VisionActivity extends Activity {
     if (textRecognizer != null) textRecognizer.close();
     if (objectDetector != null) objectDetector.close();
     if (faceDetector != null) faceDetector.close();
+    if (barcodeScanner != null) barcodeScanner.close();
+    if (imageLabeler != null) imageLabeler.close();
   }
 }
