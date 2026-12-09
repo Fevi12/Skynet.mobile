@@ -165,7 +165,7 @@
       "id": "penetration-testing-lab",
       "name": "Defensive Penetration Testing Lab",
       "status": "foundation",
-      "scope": "Authorization-only exact-target scope validation is implemented; no scanner or tool execution is wired in. Future scope is defensive assessment and isolated training only; no credential extraction, stealth, no RAT, payload generation, unauthorized interception or third-party exploitation."
+      "scope": "Authorization-only exact-target scope validation is implemented; no scanner or tool execution is wired in; declared approval metadata is not cryptographically authenticated. Future scope is defensive assessment and isolated training only; no credential extraction, stealth, no RAT, payload generation, unauthorized interception or third-party exploitation."
     },
     {
       "id": "drone-robotics-lab",
