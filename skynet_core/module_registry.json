@@ -168,7 +168,7 @@
       "id": "drone-robotics-lab",
       "name": "SKYNET Drone & Robotics Lab",
       "status": "planned",
-      "scope": "Simulation-first civil robotics research, imported flight-log analysis, read-only telemetry design, geofence/failsafe visualization; no real-vehicle command transmission, no weapons, target tracking, offensive swarm control or GPS-denied deployment."
+      "scope": "Simulation-first civil robotics research, imported flight-log analysis, read-only telemetry design, geofence/failsafe visualization; no real-vehicle command transmission, no weapons, target tracking, no offensive swarm control or GPS-denied deployment."
     },
     {
       "id": "simulation-worker",
