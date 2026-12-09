@@ -64,6 +64,9 @@ public class MainActivity extends Activity {
     root.addView(btn("▦  Finn installerte apper",()->searchApps()));
     root.addView(btn("▤  Søk i lokal logg",()->searchLocal()));
     root.addView(btn("🎙  Stemmesøk",this::listen));
+    root.addView(btn("👁  SKYNET VISION — kamera og objektanalyse",()->startActivity(new Intent(this,VisionActivity.class))));
+    root.addView(btn("⌘  SKYNET TERMINAL — lokal diagnostikk",()->startActivity(new Intent(this,TerminalActivity.class))));
+    root.addView(btn("◉  Velg SKYNET som Android-assistent",this::requestAssistantRole));
     root.addView(btn("🗣  Åpne systemassistent (Hey Google)",()->{boolean ok=GoogleAssistantBridge.openSystemAssistant(this);audit("assistant_launch:"+ok);if(!ok)reply("Fant ingen tilgjengelig systemassistent.");}));
     root.addView(btn("📡  Wi-Fi + Bluetooth-analyse",this::deviceIntel));
     root.addView(btn("⌚  SKYNET klokkehelse — Health Connect",()->startActivity(new Intent(this,WearableHealthActivity.class))));
@@ -86,6 +89,13 @@ public class MainActivity extends Activity {
     CheckBox cb=new CheckBox(this);cb.setText(R.string.audit_log_toggle);cb.setTextColor(Color.WHITE);cb.setChecked(auditOn);cb.setOnCheckedChangeListener((v,on)->{auditOn=on;if(on)audit("audit_enabled");});root.addView(cb);
     root.addView(label("Ingen bakgrunnslytting. Mikrofonen brukes manuelt. Lokal logg lagres på enheten.",12));
     ScrollView sc=new ScrollView(this);sc.addView(root);setContentView(sc);
+  }
+  void requestAssistantRole(){
+    if(android.os.Build.VERSION.SDK_INT<29){reply("Android-assistentrollen krever Android 10 eller nyere.");return;}
+    android.app.role.RoleManager manager=getSystemService(android.app.role.RoleManager.class);
+    if(manager==null || !manager.isRoleAvailable(android.app.role.RoleManager.ROLE_ASSISTANT)){reply("Denne Android-versjonen tilbyr ikke assistentrollen til SKYNET.");return;}
+    if(manager.isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT)){reply("SKYNET er allerede valgt som systemassistent.");return;}
+    startActivityForResult(manager.createRequestRoleIntent(android.app.role.RoleManager.ROLE_ASSISTANT),8102);
   }
   void openProjectPage(String page){try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://fevi12.github.io/Skynet.mobile/"+page)));}catch(Exception e){reply("Kunne ikke åpne SKYNET-prosjektsiden.");}}
   String query(){return input==null?"":input.getText().toString().trim();}
