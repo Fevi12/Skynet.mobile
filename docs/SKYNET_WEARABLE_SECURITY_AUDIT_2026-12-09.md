@@ -75,4 +75,14 @@ Core Verification and Daily Health Check also passed on that earlier PR head. Co
 
 This audit is limited to passive observation of public BLE advertisement metadata and consented, read-only Health Connect data. It does not attempt pairing bypass, spoofing, replay injection, disruption, credential capture, private characteristic access, or extraction of another device's data.
 
-The PR must remain a draft until fresh CI, Health Connect privacy-rationale verification and physical-device acceptance gates pass.\n\n## Additional hardening review\n\n- BLE uses explicit low-power scan settings and zero report delay; scan remains user-initiated and foreground-only.\n- Matching is deliberately narrow and still cannot authenticate a device; names may be absent or spoofed.\n- Stop cleanup catches platform runtime failures after permission revocation or scan-start failure.\n- Manifest declares BLE hardware as optional, so devices without BLE are not excluded from installation.\n- Health Connect now exposes the required privacy-rationale intent handlers for Android 13 and earlier and the permission-usage alias for Android 14+. The rationale states read-only scope, individual consent, local-only handling, no health-data sync and the limits of watch attribution.\n- Kotlin coroutine cancellation is rethrown instead of being converted into a user-visible generic error.\n- The app minSdk is 26 because of the selected Health Connect SDK; Android 6/7 compatibility is lost and must be accepted before merge.\n
+The PR must remain a draft until fresh CI, Health Connect privacy-rationale verification and physical-device acceptance gates pass.
+
+## Additional hardening review
+
+- BLE uses explicit low-power scan settings and zero report delay; scan remains user-initiated and foreground-only.
+- Matching is deliberately narrow and still cannot authenticate a device; names may be absent or spoofed.
+- Stop cleanup catches platform runtime failures after permission revocation or scan-start failure.
+- Manifest declares BLE hardware as optional, so devices without BLE are not excluded from installation.
+- Health Connect now exposes the required privacy-rationale intent handlers for Android 13 and earlier and the permission-usage alias for Android 14+. The rationale states read-only scope, individual consent, local-only handling, no health-data sync and the limits of watch attribution.
+- Kotlin coroutine cancellation is rethrown instead of being converted into a user-visible generic error.
+- The app minSdk is 26 because of the selected Health Connect SDK; Android 6/7 compatibility is lost and must be accepted before merge.
