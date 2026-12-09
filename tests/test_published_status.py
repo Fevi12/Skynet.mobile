@@ -34,6 +34,15 @@ class PublishedStatusTests(unittest.TestCase):
         self.assertIn('href="./SKYNET_TOOL_CATALOGUE.md"', page)
         self.assertIn('href="./skynet-unified.html"', page)
 
+    def test_unified_page_matches_current_android_baseline(self):
+        page = (ROOT / "docs" / "skynet-unified.html").read_text(encoding="utf-8")
+        self.assertIn("UNIFIED PLATFORM · 3.10 BASELINE", page)
+        self.assertNotIn("3.9 BASELINE", page)
+
+    def test_android_home_links_to_current_maintenance_audit(self):
+        app = (ROOT / "app" / "src" / "main" / "java" / "no" / "skynet" / "mobile" / "MainActivity.java").read_text(encoding="utf-8")
+        self.assertIn('openProjectPage("SKYNET_MAINTENANCE_AUDIT_2026-12-09.md")', app)
+
     def test_public_snapshot_is_not_live_device_telemetry(self):
         public = json.loads((ROOT / "docs" / "skynet-status.json").read_text(encoding="utf-8"))
         self.assertIs(public["live_device_telemetry"], False)
