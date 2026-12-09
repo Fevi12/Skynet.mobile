@@ -162,13 +162,13 @@
       "id": "penetration-testing-lab",
       "name": "Defensive Penetration Testing Lab",
       "status": "foundation",
-      "scope": "Authorization-only exact-target scope validation is implemented; no scanner or tool execution is wired in. Future scope is defensive assessment and isolated training only; no credential extraction, stealth, RAT, payload generation, unauthorized interception or third-party exploitation."
+      "scope": "Authorization-only exact-target scope validation is implemented; no scanner or tool execution is wired in. Future scope is defensive assessment and isolated training only; no credential extraction, stealth, no RAT, payload generation, unauthorized interception or third-party exploitation."
     },
     {
       "id": "drone-robotics-lab",
       "name": "SKYNET Drone & Robotics Lab",
       "status": "partial",
-      "scope": "Offline, bounded CSV flight-log analysis with geofence/failsafe-oriented reporting is implemented and tested; simulation, direct telemetry, hardware integration and all flight-control functions remain disabled."
+      "scope": "Offline, bounded CSV flight-log analysis with geofence/failsafe-oriented reporting is implemented and tested; simulation, direct telemetry, hardware integration and no flight-control commands are enabled."
     },
     {
       "id": "simulation-worker",
