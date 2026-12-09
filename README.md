@@ -1,6 +1,6 @@
 # SKYNET Mobile
 
-SKYNET Android 3.10 (versionCode 13) is the current app baseline, with a SKYNET OS 3.9 preview layered into the repository: a native Android assistant shell, local adaptive-learning consoles, a Linux/Termux CLI, a private-mesh protocol foundation, the SKYNET web dashboard and a local Python knowledge core. The module registry is the source of truth for implementation status; not every roadmap component is complete.
+SKYNET Android 3.10 (versionCode 13) is the current app baseline, with a SKYNET OS 3.10 preview layered into the repository: a native Android assistant shell, local adaptive-learning consoles, a Linux/Termux CLI, a private-mesh protocol foundation, the SKYNET web dashboard and a local Python knowledge core. The module registry is the source of truth for implementation status; not every roadmap component is complete.
 
 ## Website
 The GitHub Pages site in `docs/` includes a multi-chat interface, browser speech input/output, local conversation history, APK downloads, and optional Google Gemini API integration. A Gemini API key is created by the user and stored only in browser local storage. Google free-tier limits and availability may change. Without a key, the website runs in a limited local mode; it is not a full language model.
@@ -57,7 +57,7 @@ The [Defensive Operations page](https://fevi12.github.io/Skynet.mobile/defense.h
 
 ## Full project audit
 
-See the [full repository and project audit](docs/SKYNET_FULL_AUDIT_2026-12-08.md) for the historical timeline, branch and PR review, capability gaps, release risks, and prioritized remediation.
+See the [latest maintenance and release audit](docs/SKYNET_MAINTENANCE_AUDIT_2026-12-09.md) for current mainline checks, PR states, build configuration, release gates and verified fixes. The [historical full audit](docs/SKYNET_FULL_AUDIT_2026-12-08.md) preserves the earlier project timeline and architecture review.
 
 ## Repository health and audit
 The [2026-12-08 repository audit](docs/SKYNET_REPOSITORY_AUDIT_2026-12-08.md) records the inspected branch inventory, open pull request, CI evidence, capability boundaries and remaining release gates. It is a point-in-time audit, not a claim that all historical code or physical devices have been exhaustively tested.
