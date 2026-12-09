@@ -74,3 +74,7 @@ Report the exact final Runner state. Claim connection only if the official Runne
 - [ ] iLands app opened with the same account.
 - [ ] Permissions and resource limits reviewed.
 - [ ] No secrets or private user data committed.
+
+## Deployment verification note — 2026-12-09
+
+An iLands agent-profile URL is not proof of a local Runner connection. A successful setup requires the supported local Harness, account-holder authorization, reviewed Agent Passport and the official Runner reporting `status:ready`. Android/Termux remains an unsupported host in the current guide; stop rather than attempting a substitute binary or alternate installation route.
