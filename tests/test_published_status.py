@@ -52,8 +52,8 @@ class PublishedStatusTests(unittest.TestCase):
         self.assertIn('href="./aviation-lab.html"', status)
         self.assertIn("Ingen live flykontroll", page)
         self.assertIn("emosjonsskanning", page.lower())
-        self.assertIn("Norwegian drone", report.lower() if "norwegian drone" in report.lower() else "Norske drone")
-        self.assertIn("no MAVLink command", report)
+        self.assertIn("norske drone compliance", report.lower())
+        self.assertIn("no mavlink command", report.lower())
         self.assertIn("EU AI Act", report)
 
     def test_aviation_modules_match_public_snapshot(self):
