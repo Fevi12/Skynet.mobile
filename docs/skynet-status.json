@@ -158,8 +158,8 @@
     {
       "id": "wearable-bridge",
       "name": "SKYNET Wearable Bridge",
-      "status": "foundation",
-      "scope": "Vendor-adapter design for Xiaomi Smart Band 10 (Mi Fitness) and Hama Fit Watch 5010 / Smartwatch 7010 (Hama FIT Move), using Android Health Connect as a consent-gated data path where supported; no SKYNET watch app, live pairing, direct BLE control or physical-device validation yet."
+      "status": "partial",
+      "scope": "Android Health Connect adapter source reads consented 7-day steps aggregate and heart-rate, sleep and exercise record counts; Xiaomi Smart Band 10 and Hama 5010/7010 still depend on vendor-app sharing. Build, runtime permissions, per-watch attribution and physical-device validation remain unverified."
     }
   ],
   "notes": [
