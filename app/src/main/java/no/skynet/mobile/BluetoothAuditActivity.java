@@ -179,7 +179,9 @@ public final class BluetoothAuditActivity extends Activity {
         }
       }
 
-      if (!isTargetWearable(name)) return;\n\n      String services = uuids.isEmpty() ? "ingen annonserte UUID-er" : uuids.toString();
+      if (!isTargetWearable(name)) return;
+
+      String services = uuids.isEmpty() ? "ingen annonserte UUID-er" : uuids.toString();
       // Group only by public advertisement metadata. No Bluetooth address is read, shown or retained.
       String key = name + "|" + services;
       Observation item = observations.get(key);
@@ -205,7 +207,9 @@ public final class BluetoothAuditActivity extends Activity {
         || normalized.contains("hama")
         || normalized.contains("5010")
         || normalized.contains("7010");
-  }\n\n  private void renderObservations() {
+  }
+
+  private void renderObservations() {
     StringBuilder text = new StringBuilder("Observerte annonsegrupper: ")
         .append(observations.size()).append("/").append(MAX_VISIBLE_GROUPS).append("\n\n");
     for (Observation item : observations.values()) {
