@@ -38,7 +38,10 @@ The next architecture track defines SKYNET OS as a mobile + desktop platform fam
 
 - [SKYNET OS 4.0 architecture and milestone gates](docs/SKYNET_OS_V4_BLUEPRINT.md)
 - [Open-source mobile and desktop OS research catalogue](docs/SKYNET_OS_RESEARCH_CATALOG_2026-12.md)
-- [Automatic CI/CD, release and device-sync plan](docs/SKYNET_AUTOMATION_AND_SYNC_PLAN.md)\n- [Closed-network, offline and trust architecture](docs/SKYNET_CLOSED_NETWORK_AND_TRUST_ARCHITECTURE.md)
+- [Automatic CI/CD, release and device-sync plan](docs/SKYNET_AUTOMATION_AND_SYNC_PLAN.md)
+- [Closed-network, offline and trust architecture](docs/SKYNET_CLOSED_NETWORK_AND_TRUST_ARCHITECTURE.md)
+- [SKYNET personality specification](identity/PERSONALITY.md)
+- [Public presence and distribution strategy](docs/SKYNET_PUBLIC_PRESENCE.md)
 
 ## SKYNET OS preview
 
