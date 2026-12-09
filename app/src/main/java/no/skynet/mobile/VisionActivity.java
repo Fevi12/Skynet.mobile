@@ -29,10 +29,6 @@ import com.google.mlkit.vision.objects.ObjectDetection;
 import com.google.mlkit.vision.objects.defaults.ObjectDetectorOptions;
 import com.google.mlkit.vision.objects.ObjectDetector;
 import com.google.mlkit.vision.objects.DetectedObject;
-import com.google.mlkit.vision.face.FaceDetection;
-import com.google.mlkit.vision.face.FaceDetector;
-import com.google.mlkit.vision.face.FaceDetectorOptions;
-import com.google.mlkit.vision.face.Face;
 import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.barcode.BarcodeScanner;
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions;
@@ -46,6 +42,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+@ExperimentalGetImage
 public class VisionActivity extends ComponentActivity {
   private static final int CAMERA_PERMISSION = 8101;
   private PreviewView preview;
@@ -53,7 +50,6 @@ public class VisionActivity extends ComponentActivity {
   private ExecutorService analyzer;
   private TextRecognizer textRecognizer;
   private ObjectDetector objectDetector;
-  private FaceDetector faceDetector;
   private BarcodeScanner barcodeScanner;
   private ImageLabeler imageLabeler;
   private volatile long lastUiUpdate = 0L;
@@ -72,11 +68,6 @@ public class VisionActivity extends ComponentActivity {
       .enableClassification()
       .build();
     objectDetector = ObjectDetection.getClient(objectOptions);
-    FaceDetectorOptions faceOptions = new FaceDetectorOptions.Builder()
-      .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
-      .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
-      .build();
-    faceDetector = FaceDetection.getClient(faceOptions);
     barcodeScanner = BarcodeScanning.getClient(new BarcodeScannerOptions.Builder().build());
     imageLabeler = ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS);
 
@@ -90,7 +81,7 @@ public class VisionActivity extends ComponentActivity {
     title.setTextSize(24);
     root.addView(title);
     TextView note = new TextView(this);
-    note.setText("On-device OCR · objektkategorier · ansiktsuttrykkssignaler. Ingen identifisering av personer eller slutninger om følelser.");
+    note.setText("Lokal OCR · objektkategorier · strekkoder · bildekategorier. Ingen ansiktsanalyse eller identifisering av personer.");
     note.setTextColor(Color.LTGRAY);
     root.addView(note);
     preview = new PreviewView(this);
@@ -147,7 +138,7 @@ public class VisionActivity extends ComponentActivity {
     android.media.Image media = proxy.getImage();
     if (media == null) { frameInFlight.set(false); proxy.close(); return; }
     InputImage input = InputImage.fromMediaImage(media, proxy.getImageInfo().getRotationDegrees());
-    AtomicInteger remaining = new AtomicInteger(5);
+    AtomicInteger remaining = new AtomicInteger(4);
     StringBuilder report = new StringBuilder();
     Runnable finishOne = () -> {
       if (remaining.decrementAndGet() == 0) {
@@ -191,17 +182,7 @@ public class VisionActivity extends ComponentActivity {
           }
         }
       }).addOnCompleteListener(task -> finishOne.run());
-    faceDetector.process(input)
-      .addOnSuccessListener(faces -> {
-        synchronized(report) {
-          for (Face face : faces) {
-            Float smile = face.getSmilingProbability();
-            report.append("ANSIKT: registrert");
-            if (smile != null) report.append(" · smilindikator ").append(Math.round(smile * 100)).append("%");
-            report.append(" · dette beskriver ikke personens følelser").append("\n");
-          }
-        }
-      }).addOnCompleteListener(task -> finishOne.run());
+
   }
 
   @Override protected void onDestroy() {
@@ -209,7 +190,6 @@ public class VisionActivity extends ComponentActivity {
     if (analyzer != null) analyzer.shutdown();
     if (textRecognizer != null) textRecognizer.close();
     if (objectDetector != null) objectDetector.close();
-    if (faceDetector != null) faceDetector.close();
     if (barcodeScanner != null) barcodeScanner.close();
     if (imageLabeler != null) imageLabeler.close();
   }
