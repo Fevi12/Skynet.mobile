@@ -49,7 +49,7 @@ public class AudioIntelligenceActivity extends Activity {
     int min=AudioRecord.getMinBufferSize(RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
     if(min<=0){report.setText("Lydinngang støttes ikke på denne enheten.");return;}
     try{
-      recorder=new AudioRecord(MediaRecorder.AudioSource.MIC,RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,Math.max(min,N*4));
+      recorder=new AudioRecord(MediaRecorder.AudioSource.MIC,RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,Math.max(min,N*16));
       if(recorder.getState()!=AudioRecord.STATE_INITIALIZED){report.setText("Kunne ikke initialisere mikrofonen.");recorder.release();recorder=null;return;}
       recorder.startRecording();running.set(true);toggle.setText("Stopp lydanalyse");report.setText("Analyserer lyd lokalt …");
       worker=new Thread(this::analyzeLoop,"skynet-audio-analysis");worker.start();
@@ -58,8 +58,10 @@ public class AudioIntelligenceActivity extends Activity {
   }
   private void analyzeLoop(){
     short[] samples=new short[N];
-    while(running.get()&&recorder!=null){
-      int count=recorder.read(samples,0,N);
+    while(running.get()){
+      AudioRecord active=recorder;
+      if(active==null)break;
+      int count=active.read(samples,0,N);
       if(count==N){
         double sum=0;for(short s:samples){double x=s/32768.0;sum+=x*x;}
         double rms=Math.sqrt(sum/N);double db=20*Math.log10(Math.max(rms,1e-7));
@@ -72,7 +74,8 @@ public class AudioIntelligenceActivity extends Activity {
         else character="Mellomfrekvent lydinnhold";
         String line=String.format(Locale.ROOT,"LYDNIVÅ: %.1f dBFS\nDOMINERENDE FREKVENS: %.0f Hz\nSPEKTRAL TYNGDE: %.0f Hz\nAKUSTISK BESKRIVELSE: %s\n\nFrekvensområdet er begrenset av mikrofonen og samplingsraten (%d Hz). Dette er ikke RF-/radarskanning eller følelsesdeteksjon.",db,peak,centroid,character,RATE);
         runOnUiThread(()->{if(!isFinishing()&&running.get())report.setText(line);});
-      }
+        try{Thread.sleep(150);}catch(InterruptedException stop){Thread.currentThread().interrupt();break;}
+      } else if(count<0){break;}
     }
   }
   private double[] fftMetrics(short[] data){
