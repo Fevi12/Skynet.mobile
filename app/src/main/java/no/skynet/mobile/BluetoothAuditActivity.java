@@ -99,6 +99,13 @@ public final class BluetoothAuditActivity extends Activity {
     setContentView(root);
   }
 
+  private boolean hasScanPermission() {
+    if (Build.VERSION.SDK_INT >= 31) {
+      return checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED;
+    }
+    return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+  }
+
   private boolean hasPermissions() {
     if (Build.VERSION.SDK_INT >= 31) {
       return checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED
@@ -234,7 +241,8 @@ public final class BluetoothAuditActivity extends Activity {
     boolean wasScanning = scanning;
     if (wasScanning && scanner != null && callback != null) {
       try {
-        scanner.stopScan(callback);
+        // Permission may be revoked while the activity is visible; do not call stopScan without it.
+        if (hasScanPermission()) scanner.stopScan(callback);
       } catch (RuntimeException ignored) {
         // The platform may reject stopScan after permission revocation or a failed start.
       }
