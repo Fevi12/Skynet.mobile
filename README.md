@@ -41,6 +41,7 @@ The next architecture track defines SKYNET OS as a mobile + desktop platform fam
 - [Automatic CI/CD, release and device-sync plan](docs/SKYNET_AUTOMATION_AND_SYNC_PLAN.md)
 - [Closed-network, offline and trust architecture](docs/SKYNET_CLOSED_NETWORK_AND_TRUST_ARCHITECTURE.md)
 - [SKYNET personality specification](identity/PERSONALITY.md)
+- [Vision, voice, terminal and OS integration](docs/SKYNET_VISION_VOICE_TERMINAL_OS.md)
 - [Public presence and distribution strategy](docs/SKYNET_PUBLIC_PRESENCE.md)
 
 ## SKYNET OS preview
