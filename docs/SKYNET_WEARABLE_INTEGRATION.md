@@ -4,7 +4,22 @@
 
 ## Goal
 
-Make a paired smartwatch a first-class SKYNET device alongside Android phones and the Termux host. The first implementation target is **Wear OS**. Other watch platforms require separate adapters and must not be represented as supported until built and tested.
+Make a paired smartwatch a first-class SKYNET device alongside Android phones and the Termux host. The implementation target is a **vendor-adapter bridge** for the user's confirmed devices: Xiaomi Smart Band 10 and Hama Fit Watch 5010 / Smartwatch 7010. These are not Wear OS watches. Wear OS remains a separate future adapter, not the transport for these devices.
+
+## Confirmed device families and supported routes
+
+| Device | Vendor app / pairing route | Candidate SKYNET data path | Current status |
+|---|---|---|---|
+| Xiaomi Smart Band 10 | Mi Fitness; pair inside the app (not Zepp Life) | Mi Fitness → Health Connect → SKYNET Android Health Connect adapter | Design only; per-data-type permissions and actual Health Connect records must be verified on the phone |
+| Hama Fit Watch 5010 (article 00178616 / 00178617) | Hama FIT Move; pair as Smart Watch 5010 in the app | Hama FIT Move → Health Connect → SKYNET Android Health Connect adapter, where the app exposes the relevant data types | Design only; verify app version and granted Health Connect records |
+| Hama Smartwatch 7010 (article 00178618) | Hama FIT Move; pair as Smartwatch 7010 in the app | Hama FIT Move → Health Connect → SKYNET Android Health Connect adapter, where the app exposes the relevant data types | Design only; verify app version and granted Health Connect records |
+
+The vendor apps own Bluetooth pairing and device-specific protocols. SKYNET must not attempt to impersonate these apps or connect directly to undocumented BLE characteristics. The common integration point is Android Health Connect where the vendor app actually writes supported record types. Data availability, freshness and categories must be checked on-device; never infer that every sensor metric is available.
+
+### Vendor-specific setup notes
+
+- **Xiaomi Smart Band 10:** Xiaomi documents Android 8.0+ and Bluetooth 5.4 support, Mi Fitness-only pairing (not Zepp Life), and third-party data synchronization. Pair in Mi Fitness → Device → Add device, approve the checkmark on the band, then enable cloud sync and the Health Connect option under Profile → Third-party data if it is offered by the installed app/region. Keep Mi Fitness allowed to run in the background for reliable sync.
+- **Hama Fit Watch 5010 and Smartwatch 7010:** Hama lists both models under Hama FIT Move. Pair from the app's device search and confirm the pairing prompt. Hama's documentation describes Health Connect integration for FIT Move; only ingest the categories actually exposed and authorized in Health Connect. Do not use the older Hama FIT app for these listed models.
 
 ## Recommended upstream foundations
 
@@ -17,12 +32,11 @@ Use these as implementation references; do not copy large upstream projects into
 ## Target architecture
 
 ```text
-Wear OS SKYNET companion
-  ├─ watch UI: glanceable status, notifications, approved quick actions
-  ├─ local consent + runtime permission boundary
-  └─ Wearable Data Layer
-           ⇅
-Android SKYNET phone (trusted pairing authority)
+Xiaomi Mi Fitness / Hama FIT Move (vendor-owned BLE pairing)
+           ⇅ Bluetooth (vendor app controls connection)
+Android Health Connect (user-granted record permissions)
+           ⇅ Android Health Connect API
+SKYNET Android adapter (trusted consent and validation boundary)
   ├─ Wearable capability discovery and companion transport
   ├─ Android Keystore-backed device identity/key adapter
   ├─ consent and scope enforcement
@@ -31,11 +45,23 @@ Android SKYNET phone (trusted pairing authority)
 SKYNET host / other approved devices
 ```
 
-The Wearable Data Layer is the phone/watch transport, not a replacement for SKYNET's end-to-end peer authentication. The phone must validate every incoming event against the paired watch identity, protocol version, allowed scope, timestamp, size limits and replay state before it reaches the shared sync journal. Do not expose the host listener directly to the watch.
+For these confirmed devices, SKYNET does not own the Bluetooth link: Mi Fitness and Hama FIT Move do. Health Connect is a local Android data broker, not a device-pairing protocol or a replacement for SKYNET's peer authentication. The Android adapter must read only records the user has granted, record source package/type/time, apply bounded retention and deduplicate imports. It must not upload health data to the mesh by default. Cross-device export requires a separate explicit health-data scope and authenticated sync.
+
+## First capabilities
+
+1. Vendor-app pairing status and last successful Health Connect import, where observable.
+2. User-approved Health Connect summaries such as steps, exercise sessions, sleep and heart-rate records only when those types are actually present and separately authorized.
+3. SKYNET glance/status view and non-sensitive notification acknowledgements after a native companion UI exists.
+
+Do not claim direct watch control, live sensor streaming or universal BLE support from this Health Connect path.
+
+## Future Wear OS adapter
+
+Wear OS devices can use Google's Wearable Data Layer (`DataClient`, `MessageClient`, `CapabilityClient`) in a separate companion module. This path does not apply to Xiaomi Smart Band 10 or the Hama 5010/7010 models above.
 
 ## First watch capabilities
 
-1. **Device presence:** paired/available state, last-seen time, app version, battery percentage when exposed by supported APIs.
+1. **Device presence:** vendor-app/Health Connect availability and last successful import; watch battery or direct paired state only if a supported API exposes it.
 2. **SKYNET glance tile:** connection state, sync queue state and a small set of user-selected status indicators.
 3. **Notifications:** phone-originated SKYNET notifications with an explicit, user-controlled watch display setting.
 4. **Quick actions:** narrowly scoped commands such as acknowledge notification or request a status refresh. Sensitive or consequential actions require confirmation on the phone; no unrestricted remote shell, arbitrary app launch or home-device control.
@@ -69,7 +95,9 @@ Initial allowlist: `presence`, `battery_summary`, `notification_ack`, `status_re
 
 | Gate | Work | Exit evidence |
 |---|---|---|
-| W0 | Add Wear OS module and compatible Gradle/dependency setup | reproducible Gradle configuration and CI build |
+| W0 | Implement Android Health Connect read adapter and permissions UX | Android build, permission-denial tests, source/type provenance tests |
+| W0b | Verify Mi Fitness + Hama FIT Move records on the actual phone | per-model sample records and supported data-type matrix |
+| W0c | Add Wear OS module only for a confirmed Wear OS device | reproducible Gradle configuration and CI build |
 | W1 | Phone/watch capability discovery and basic Data Layer message | paired emulator test, reconnect and offline behavior |
 | W2 | Pairing approval, Keystore-backed identity and revocation | negative tests for unknown/revoked peers and key rotation |
 | W3 | Route allowlisted watch events through authenticated sync journal | replay, expiry, recipient, scope and size-limit tests |
@@ -85,7 +113,12 @@ The Android app currently has one `:app` module, Java application code, compile 
 
 ## Acceptance checklist
 
-- [ ] Watch is discovered only when the SKYNET companion capability is installed.
+- [ ] Xiaomi Smart Band 10 is paired through Mi Fitness, not direct SKYNET BLE.
+- [ ] Hama Fit Watch 5010 and Smartwatch 7010 are paired through Hama FIT Move.
+- [ ] Health Connect adapter reads only explicitly granted, actually available record types.
+- [ ] Source attribution, timestamps, deduplication and local retention are tested.
+- [ ] Health data is excluded from mesh sync unless a separate explicit scope is approved.
+- [ ] Wear OS discovery is implemented only for a separate confirmed Wear OS companion.
 - [ ] Pairing is explicitly approved and survives process restart safely.
 - [ ] Unknown, expired, replayed and revoked watch messages are rejected.
 - [ ] Phone and watch show consistent sync acknowledgement state.
