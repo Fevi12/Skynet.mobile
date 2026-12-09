@@ -66,6 +66,7 @@ public class MainActivity extends Activity {
     root.addView(btn("🎙  Stemmesøk",this::listen));
     root.addView(btn("👁  SKYNET VISION — kamera og objektanalyse",()->startActivity(new Intent(this,VisionActivity.class))));
     root.addView(btn("◉  SKYNET AUDIO INTELLIGENCE — frekvens og lydanalyse",()->startActivity(new Intent(this,AudioIntelligenceActivity.class))));
+    root.addView(btn("🌍  SKYNET GLOBAL INTELLIGENCE — GPS, satellitter og stjernehimmel",()->startActivity(new Intent(this,GlobalIntelligenceActivity.class))));
     root.addView(btn("⌁  SKYNET ENIGMA LAB — kryptering og frekvensanalyse",()->startActivity(new Intent(this,EnigmaActivity.class))));
     root.addView(btn("⌘  SKYNET TERMINAL — lokal diagnostikk",()->startActivity(new Intent(this,TerminalActivity.class))));
     root.addView(btn("◉  Velg SKYNET som Android-assistent",this::requestAssistantRole));
