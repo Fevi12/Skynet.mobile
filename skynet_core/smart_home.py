@@ -14,7 +14,7 @@ ACTIONS = {
  "light": {"turn_on", "turn_off"}, "switch": {"turn_on", "turn_off"},
  "climate": {"set_temperature", "set_hvac_mode"},
  "fan": {"turn_on", "turn_off", "set_percentage"},
- "cover": {"open_cover", "close_cover", "stop_cover"},
+ # Cover actuators are denied by default because this domain may include garage doors.
  "media_player": {"media_play", "media_pause", "media_stop", "volume_set"},
 }
 _ENTITY = re.compile(r"^[a-z_]{2,32}\.[a-z0-9_]{1,64}$")
@@ -89,6 +89,7 @@ def validate_action_intent(value: Any, catalog: list[dict[str, Any]]) -> dict[st
   if type(target) not in (int,float) or not 0<=target<=1: raise ValueError("volume_level must be between 0 and 1")
  elif action=="set_hvac_mode":
   if set(params)!={"hvac_mode"}: raise ValueError("set_hvac_mode requires only hvac_mode")
-  if params.get("hvac_mode") not in {"off","heat","cool","auto"}: raise ValueError("unsupported HVAC mode")
+  mode=params.get("hvac_mode")
+  if not isinstance(mode,str) or mode not in {"off","heat","cool","auto"}: raise ValueError("unsupported HVAC mode")
  elif params: raise ValueError("this action does not accept parameters")
  return {**result,"decision":"approval_required","reason":"actuator action requires explicit human confirmation","execution":"not_implemented"}
