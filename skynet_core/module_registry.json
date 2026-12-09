@@ -114,7 +114,7 @@
       "id": "private-mesh",
       "name": "Private Device Mesh",
       "status": "foundation",
-      "scope": "Bounded HMAC-authenticated message envelopes, approved-peer scopes and replay protection; no TLS listener, VPN provisioning, key provisioning or active network transport"
+      "scope": "HMAC-authenticated peer envelopes, replay protection, signed acknowledgements, TLS 1.2+ HTTPS with optional mTLS, and Android Keystore pairwise-key storage helper; no peer enrollment, other platform key stores, VPN provisioning or live multi-device deployment"
     },
     {
       "id": "skynet-os",
@@ -144,13 +144,19 @@
       "id": "sync-contract",
       "name": "Unified Sync Contract",
       "status": "foundation",
-      "scope": "Versioned consent-bound envelope validation, durable local outbox/inbox journal, bounded retries, stable fingerprints and conflict classification; no authentication, domain-store application or network transport"
-    }
-    ,{
+      "scope": "Versioned consent-bound envelope validation, durable SQLite inbox/outbox, bounded retries, stable fingerprints and conflict classification, integrated with HMAC-authenticated peer envelopes and opt-in TLS 1.2+ HTTPS/mTLS transport; secure platform key provisioning, peer enrollment and HIVE/MIND domain application remain disabled"
+    },
+    {
       "id": "unified-platform",
       "name": "SKYNET Unified Platform",
       "status": "foundation",
       "scope": "Shared cross-platform architecture and public roadmap; Android/web/Python clients exist, Windows/macOS/iOS clients planned; no unified runtime or live cross-device sync yet"
+    },
+    {
+      "id": "authenticated-sync",
+      "name": "Authenticated Peer Sync Engine",
+      "status": "foundation",
+      "scope": "HMAC-SHA-256 signed envelopes, replay protection, signed acknowledgements, durable SyncJournal integration, TLS 1.2+ HTTPS/mTLS transport, and an Android Keystore helper for pairwise HMAC keys; secure host wiring, peer enrollment, other platform key stores and HIVE/MIND adapter remain release gates"
     }
   ]
 }
