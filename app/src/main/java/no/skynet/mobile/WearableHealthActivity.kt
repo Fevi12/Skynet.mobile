@@ -20,6 +20,7 @@ import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -78,7 +79,7 @@ class WearableHealthActivity : ComponentActivity() {
             setOnClickListener { requestAccess() }
         })
         content.addView(Button(this).apply {
-            text = "Oppdater klokketøydata"
+            text = "Oppdater klokkedata"
             isAllCaps = false
             setOnClickListener { loadHealthSummary() }
         })
@@ -108,6 +109,8 @@ class WearableHealthActivity : ComponentActivity() {
                 }
                 if (granted.containsAll(requestedPermissions)) loadHealthSummary()
                 else permissionLauncher.launch(requestedPermissions)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 showStatus("Kunne ikke kontrollere tillatelser: ${safeMessage(error)}")
             }
@@ -186,6 +189,8 @@ class WearableHealthActivity : ComponentActivity() {
                     lines.joinToString("\n")
                 }
                 showStatus(report)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: SecurityException) {
                 showStatus("Tilgang mangler eller ble trukket tilbake. Ingen videre data ble lest.")
             } catch (error: Exception) {
