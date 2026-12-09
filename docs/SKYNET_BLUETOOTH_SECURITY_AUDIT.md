@@ -1,6 +1,6 @@
 # SKYNET Bluetooth Security Audit
 
-**Status: plan and source review only. No radio scan, pairing attempt, GATT session, or physical-device test has been executed.**
+**Status: passive BLE scanner implemented in Android source; no physical radio scan, pairing attempt, GATT session, or device test has been executed.**
 
 ## Authorized scope
 
@@ -10,7 +10,7 @@ This audit is limited to the owner's Xiaomi Smart Band 10, Hama Fit Watch 5010, 
 
 ## Current implementation boundary
 
-The wearable adapter in `WearableHealthActivity` reads user-authorized records from Android Health Connect. It does not implement BLE discovery, GATT connections, pairing, or watch control. A Health Connect record is not evidence of a live Bluetooth connection or proof of which watch produced it.
+`WearableHealthActivity` reads only user-authorized Health Connect records. `BluetoothAuditActivity` separately implements a manual, foreground-only, 10-second BLE advertisement scan using low-power scan settings. It filters possible model-name matches, displays advertised service UUIDs and RSSI, and does not use GATT, pair, write, retain addresses, or store results. Advertised names are unverified hints, not identity proof. A Health Connect record is not evidence of a live Bluetooth connection or proof of which watch produced it.
 
 ## Safe test stages
 
@@ -21,9 +21,9 @@ The wearable adapter in `WearableHealthActivity` reads user-authorized records f
 - Do not request location permission for BLE scanning unless the platform/version and documented feature actually require it.
 - Do not keep scanning in the background.
 
-### B1 — Passive discovery (future implementation)
+### B1 — Passive discovery (implemented in source; hardware validation pending)
 - Start a short, user-initiated BLE scan while the audit screen is visible.
-- Display only transient advertisement metadata: local name if broadcast, advertised service UUIDs, RSSI, and observation time.
+- Display only transient advertisement metadata: local name if broadcast, advertised service UUIDs, RSSI and observation count; the current screen does not persist scan results.
 - Avoid persisting raw MAC addresses, stable identifiers, payload bytes, or nearby-device inventories.
 - Never infer a model from a name alone. Mark matches as unverified until confirmed by the user.
 - Stop the scan automatically after a short bounded window and on screen exit.
@@ -64,4 +64,4 @@ Stop immediately if a test would affect another person's device, disrupt connect
 
 ## Current result
 
-**Not yet tested on hardware.** The current code review found no BLE scanner or GATT client in the wearable activity. Therefore there is currently no direct SKYNET BLE attack surface in that adapter to penetrate. The next engineering task is a bounded, foreground-only discovery UI with explicit Android permission handling, followed by manual testing on the owner's phone.
+**Not yet tested on hardware.** Source now contains a bounded, foreground-only BLE advertisement scanner and a separate Health Connect reader. No GATT client or pairing implementation exists. CI for the latest hardening commits is pending. The next gate is installing the fresh APK and exercising permission, timeout, background-stop and model-advertisement cases on the owner's phone.
