@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "3.9-private-os-preview",
+  "release": "3.10-private-os-preview",
   "modules": [
     {
       "id": "core",
