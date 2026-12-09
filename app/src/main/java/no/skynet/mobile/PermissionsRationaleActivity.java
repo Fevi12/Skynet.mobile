@@ -39,6 +39,8 @@ public final class PermissionsRationaleActivity extends Activity {
         + "blir den aktuelle datatypen ikke lest. Kontakt prosjektets vedlikeholder via prosjektets GitHub-side "
         + "for spørsmål om denne funksjonen."
     );
-    setContentView(new ScrollView(this) {{ addView(message); }});
+    ScrollView scroll = new ScrollView(this);
+    scroll.addView(message);
+    setContentView(scroll);
   }
 }
