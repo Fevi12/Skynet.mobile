@@ -32,7 +32,10 @@ AI may summarize state, explain automations, propose routines, detect anomalies 
 ## Cross-platform
 Android/iPhone/iPad: companion and explicit action approval. Windows/macOS/Linux: desktop control center. Web: responsive dashboard, read-only by default. Embedded nodes: ESPHome/Zephyr with declared capabilities.
 
-## Operating-system assurance patterns\nFor future edge appliances, study Zephyr for resource-constrained devices, NixOS/Nix for declarative reproducible deployment and rollback, and seL4 for capability-based isolation and formal verification. These are architecture references, not drop-in dependencies or a claim that SKYNET has a new kernel.\n\n## Defensive and public-safety inspiration
+## Operating-system assurance patterns
+For future edge appliances, study Zephyr for resource-constrained devices, NixOS/Nix for declarative reproducible deployment and rollback, and seL4 for capability-based isolation and formal verification. These are architecture references, not drop-in dependencies or a claim that SKYNET has a new kernel.
+
+## Defensive and public-safety inspiration
 Use auditable event timelines, offline-first operation, interoperable geospatial events, role-based permissions, signed updates and resilient edge computing. Civilian uses include emergency preparedness, household safety, search-and-rescue coordination and incident documentation. No weapon control, targeting, covert surveillance or offensive command-and-control.
 
 ## GitHub references
