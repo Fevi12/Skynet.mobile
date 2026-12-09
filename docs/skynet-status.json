@@ -190,6 +190,12 @@
       "name": "Audit & Policy Engine",
       "status": "planned",
       "scope": "Shared consent, authorization scope, expiry, revocation and tamper-evident audit contract; modules retain independent permissions and local data boundaries."
+    },
+    {
+      "id": "smart-home",
+      "name": "Smart Home Integration Layer",
+      "status": "foundation",
+      "scope": "Local-first normalized device catalog and safe action-intent validation; no Home Assistant/Matter/MQTT connection or physical actuation"
     }
   ],
   "notes": [
@@ -217,7 +223,8 @@
     "Drone & Robotics Lab is planned and simulation-first; no real-vehicle control, weapons, target tracking, offensive swarm control or GPS-denied deployment is enabled.",
     "Penetration Testing Lab is planned for explicitly authorized defensive assessment and isolated training only; tool registry entries do not mean tools are installed or executable.",
     "The isolated simulation worker and shared Audit & Policy Engine are planned; no simulator, aircraft, drone, phone or watch is remotely controlled by this status snapshot.",
-    "Wearable Bridge supports a documented vendor-app route for Xiaomi Smart Band 10 (Mi Fitness) and Hama Fit Watch 5010 / Smartwatch 7010 (Hama FIT Move), with Health Connect as a consent-gated candidate data path; no SKYNET watch app, direct BLE control, live pairing or physical-device validation is implemented."
+    "Wearable Bridge supports a documented vendor-app route for Xiaomi Smart Band 10 (Mi Fitness) and Hama Fit Watch 5010 / Smartwatch 7010 (Hama FIT Move), with Health Connect as a consent-gated candidate data path; no SKYNET watch app, direct BLE control, live pairing or physical-device validation is implemented.",
+    "Smart-home contract foundation added; no external controller connection or physical device actuation is enabled."
   ],
   "device_pairing": {
     "status": "disabled",
