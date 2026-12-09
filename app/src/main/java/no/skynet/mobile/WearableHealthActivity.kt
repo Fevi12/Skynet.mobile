@@ -27,12 +27,13 @@ import java.time.Duration
 import java.time.Instant
 
 class WearableHealthActivity : ComponentActivity() {
-    private val requiredPermissions = setOf(
-        HealthPermission.getReadPermission(StepsRecord::class),
-        HealthPermission.getReadPermission(HeartRateRecord::class),
-        HealthPermission.getReadPermission(SleepSessionRecord::class),
-        HealthPermission.getReadPermission(ExerciseSessionRecord::class)
-    )
+    private val stepsPermission = HealthPermission.getReadPermission(StepsRecord::class)
+    private val heartPermission = HealthPermission.getReadPermission(HeartRateRecord::class)
+    private val sleepPermission = HealthPermission.getReadPermission(SleepSessionRecord::class)
+    private val exercisePermission = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
+    private val requestedPermissions by lazy {
+        setOf(stepsPermission, heartPermission, sleepPermission, exercisePermission)
+    }
 
     private lateinit var permissionLauncher: ActivityResultLauncher<Set<String>>
     private lateinit var status: TextView
@@ -45,8 +46,8 @@ class WearableHealthActivity : ComponentActivity() {
         permissionLauncher = registerForActivityResult(
             PermissionController.createRequestPermissionResultContract()
         ) { granted ->
-            if (granted.containsAll(requiredPermissions)) loadHealthSummary()
-            else showStatus("Tilgang ble ikke gitt. SKYNET leser ingen helsedata uten tillatelse.")
+            if (granted.any { it in requestedPermissions }) loadHealthSummary()
+            else showStatus("Ingen helsetilgang ble gitt. SKYNET leser ingen helsedata.")
         }
 
         val content = LinearLayout(this).apply {
@@ -89,10 +90,8 @@ class WearableHealthActivity : ComponentActivity() {
                 showStatus("Health Connect er ikke tilgjengelig. Installer eller oppdater Health Connect. SKYNET har ikke bekreftet noen klokketøydata.")
             HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED ->
                 showStatus("Health Connect må oppdateres før SKYNET kan lese data.")
-            else -> {
-                showStatus("Health Connect er tilgjengelig. Kontroller tillatelsene for å fortsette. Klokkene pares fortsatt i Mi Fitness og Hama FIT Move.")
-                requestAccess()
-            }
+            else ->
+                showStatus("Health Connect er tilgjengelig. Trykk på tilgangsknappen for å velge datatyper. Klokkene pares fortsatt i Mi Fitness og Hama FIT Move.")
         }
     }
 
@@ -107,8 +106,8 @@ class WearableHealthActivity : ComponentActivity() {
                     HealthConnectClient.getOrCreate(this@WearableHealthActivity)
                         .permissionController.getGrantedPermissions()
                 }
-                if (granted.containsAll(requiredPermissions)) loadHealthSummary()
-                else permissionLauncher.launch(requiredPermissions)
+                if (granted.containsAll(requestedPermissions)) loadHealthSummary()
+                else permissionLauncher.launch(requestedPermissions)
             } catch (error: Exception) {
                 showStatus("Kunne ikke kontrollere tillatelser: ${safeMessage(error)}")
             }
@@ -116,54 +115,79 @@ class WearableHealthActivity : ComponentActivity() {
     }
 
     private fun loadHealthSummary() {
-        showStatus("Leser bare godkjente sammendrag fra de siste 7 dagene …")
+        showStatus("Kontrollerer tillatelser og leser bare godkjente datatyper …")
         lifecycleScope.launch {
             try {
                 val report = withContext(Dispatchers.IO) {
                     val client = HealthConnectClient.getOrCreate(this@WearableHealthActivity)
                     val granted = client.permissionController.getGrantedPermissions()
-                    if (!granted.containsAll(requiredPermissions)) {
-                        return@withContext "En eller flere tillatelser mangler. Trykk «Kontroller / gi Health Connect-tilgang»."
+                    val hasAnyPermission = requestedPermissions.any { it in granted }
+                    if (!hasAnyPermission) {
+                        return@withContext "Ingen av datatypene er godkjent. Trykk på tilgangsknappen for å velge."
                     }
+
                     val end = Instant.now()
                     val start = end.minus(Duration.ofDays(7))
                     val range = TimeRangeFilter.between(start, end)
-                    val aggregate = client.aggregate(
-                        AggregateRequest(
-                            metrics = setOf(StepsRecord.COUNT_TOTAL),
-                            timeRangeFilter = range
-                        )
-                    )
-                    val steps = aggregate[StepsRecord.COUNT_TOTAL] ?: 0L
-                    val heart = client.readRecords(
-                        ReadRecordsRequest(
-                            recordType = HeartRateRecord::class,
-                            timeRangeFilter = range
-                        )
-                    ).records.size
-                    val sleep = client.readRecords(
-                        ReadRecordsRequest(
-                            recordType = SleepSessionRecord::class,
-                            timeRangeFilter = range
-                        )
-                    ).records.size
-                    val exercise = client.readRecords(
-                        ReadRecordsRequest(
-                            recordType = ExerciseSessionRecord::class,
-                            timeRangeFilter = range
-                        )
-                    ).records.size
+                    val lines = mutableListOf("Health Connect • siste 7 dager", "")
 
-                    "Health Connect • siste 7 dager\n\n" +
-                        "Skritt (aggregert): $steps\n" +
-                        "Pulsregistreringer: $heart\n" +
-                        "Søvnøkter: $sleep\n" +
-                        "Treningsøkter: $exercise\n\n" +
-                        "Datakilde: Health Connect. Bare data som leverandørappene faktisk har delt og som du har godkjent, vises. Dette bekrefter ikke direkte Bluetooth-status eller hvilken klokke som leverte hvert datapunkt."
+                    if (stepsPermission in granted) {
+                        val aggregate = client.aggregate(
+                            AggregateRequest(
+                                metrics = setOf(StepsRecord.COUNT_TOTAL),
+                                timeRangeFilter = range
+                            )
+                        )
+                        val steps = aggregate[StepsRecord.COUNT_TOTAL] ?: 0L
+                        lines.add("Skritt (aggregert): $steps")
+                    } else {
+                        lines.add("Skritt: ikke godkjent")
+                    }
+
+                    if (heartPermission in granted) {
+                        val heart = client.readRecords(
+                            ReadRecordsRequest(
+                                recordType = HeartRateRecord::class,
+                                timeRangeFilter = range
+                            )
+                        ).records.size
+                        lines.add("Pulsregistreringer på første resultatside: $heart")
+                    } else {
+                        lines.add("Puls: ikke godkjent")
+                    }
+
+                    if (sleepPermission in granted) {
+                        val sleep = client.readRecords(
+                            ReadRecordsRequest(
+                                recordType = SleepSessionRecord::class,
+                                timeRangeFilter = range
+                            )
+                        ).records.size
+                        lines.add("Søvnøkter på første resultatside: $sleep")
+                    } else {
+                        lines.add("Søvn: ikke godkjent")
+                    }
+
+                    if (exercisePermission in granted) {
+                        val exercise = client.readRecords(
+                            ReadRecordsRequest(
+                                recordType = ExerciseSessionRecord::class,
+                                timeRangeFilter = range
+                            )
+                        ).records.size
+                        lines.add("Treningsøkter på første resultatside: $exercise")
+                    } else {
+                        lines.add("Trening: ikke godkjent")
+                    }
+
+                    lines.add("")
+                    lines.add("Datakilde: Health Connect. Bare individuelt godkjente datatyper leses. Registreringstallene viser første resultatside, ikke nødvendigvis alle registreringer.")
+                    lines.add("Dette bekrefter ikke direkte Bluetooth-status eller hvilken klokke som leverte hvert datapunkt.")
+                    lines.joinToString("\n")
                 }
                 showStatus(report)
             } catch (_: SecurityException) {
-                showStatus("Tilgang mangler eller ble trukket tilbake. Ingen data ble lest.")
+                showStatus("Tilgang mangler eller ble trukket tilbake. Ingen videre data ble lest.")
             } catch (error: Exception) {
                 showStatus("Health Connect-lesing feilet: ${safeMessage(error)}")
             }
