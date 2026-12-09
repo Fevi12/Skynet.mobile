@@ -1,4 +1,4 @@
-"""Keep the public website status snapshot aligned with the core registry."""
+"""Keep Android, website and public status wired to the same project catalogue."""
 import json
 import unittest
 from pathlib import Path
@@ -21,6 +21,18 @@ class PublishedStatusTests(unittest.TestCase):
         self.assertIn("Defensive Penetration Testing Lab", page)
         self.assertIn("fysisk telefon-/klokketest", page)
         self.assertIn("skynet-status.json", page)
+
+    def test_android_home_links_to_shared_status_and_catalogue(self):
+        app = (ROOT / "app" / "src" / "main" / "java" / "no" / "skynet" / "mobile" / "MainActivity.java").read_text(encoding="utf-8")
+        self.assertIn('openProjectPage("status.html")', app)
+        self.assertIn('openProjectPage("SKYNET_TOOL_CATALOGUE.md")', app)
+        self.assertIn("https://fevi12.github.io/Skynet.mobile/", app)
+
+    def test_web_home_links_to_same_status_and_catalogue(self):
+        page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('href="./status.html"', page)
+        self.assertIn('href="./SKYNET_TOOL_CATALOGUE.md"', page)
+        self.assertIn('href="./skynet-unified.html"', page)
 
     def test_public_snapshot_is_not_live_device_telemetry(self):
         public = json.loads((ROOT / "docs" / "skynet-status.json").read_text(encoding="utf-8"))
