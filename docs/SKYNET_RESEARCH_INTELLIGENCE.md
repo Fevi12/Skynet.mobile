@@ -168,3 +168,7 @@ Before adopting any project or code example:
 ### Current implementation status
 
 This is documentation only. No thermal-video tracker, radar transmitter/receiver, target detector, satellite link, weapon model, or command-and-control service has been implemented or connected. Existing SKYNET modules must continue to report only capabilities backed by code and tests.
+
+## Data provenance and retention guardrails
+
+Every future research adapter must record the canonical source, license, exact version or commit, acquisition timestamp, processing version, and any consent or authorization basis. Store only the minimum data needed for the stated purpose, keep raw user-provided evidence separate from derived summaries, and provide an explicit retention/deletion path. Do not publish private records, device identifiers, credentials, health data, or location histories. A catalogue entry is not an installed dependency, an active feed, or evidence of operational capability.
