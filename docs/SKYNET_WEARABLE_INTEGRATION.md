@@ -126,3 +126,10 @@ The Android app currently has one `:app` module, Java application code, compile 
 - [ ] Revocation stops transfer; queued data expires and is cleared according to policy.
 - [ ] CI builds both phone and watch artifacts.
 - [ ] Physical-device test is completed before describing the integration as operational.
+
+
+### Data availability and fallback
+
+- Hama FIT Move documents Android Health Connect synchronization. Its app also documents a user-initiated CSV export under User → Settings → Personal data management → Export personal data. CSV import may be offered as an explicit local fallback if a model's required record types are absent from Health Connect; it is not a live Bluetooth sync path.
+- Xiaomi's Smart Band 10 FAQ documents third-party data synchronization, and the current Mi Fitness Android listing declares Health Connect synchronization. The user must enable cloud sync and select Health Connect in Third-party data if available for their account/region. SKYNET must inspect Health Connect permissions and actual records rather than assuming all Xiaomi metrics are exported.
+- No vendor account credentials, session cookies, private cloud endpoints or reverse-engineered BLE commands may be collected by SKYNET.
