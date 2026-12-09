@@ -21,7 +21,9 @@ The vendor apps own Bluetooth pairing and device-specific protocols. SKYNET must
 - **Xiaomi Smart Band 10:** Xiaomi documents Android 8.0+ and Bluetooth 5.4 support, Mi Fitness-only pairing (not Zepp Life), and third-party data synchronization. Pair in Mi Fitness → Device → Add device, approve the checkmark on the band, then enable cloud sync and the Health Connect option under Profile → Third-party data if it is offered by the installed app/region. Keep Mi Fitness allowed to run in the background for reliable sync.
 - **Hama Fit Watch 5010 and Smartwatch 7010:** Hama lists both models under Hama FIT Move. Pair from the app's device search and confirm the pairing prompt. Hama's documentation describes Health Connect integration for FIT Move; only ingest the categories actually exposed and authorized in Health Connect. Do not use the older Hama FIT app for these listed models.
 
-## Implemented Android components (source-level)\n\nThe separate `BluetoothAuditActivity` provides a manual, foreground-only, 10-second low-power BLE advertisement scan. It filters likely name matches for Smart Band 10 and Hama model numbers, groups public advertised metadata, caps visible groups, and stops on timeout, explicit stop, pause and destroy. It does not establish device identity or pair/connect to a watch. Physical scanning has not been performed.
+## Implemented Android components (source-level)
+
+The separate `BluetoothAuditActivity` provides a manual, foreground-only, 10-second low-power BLE advertisement scan. It filters likely name matches for Smart Band 10 and Hama model numbers, groups public advertised metadata, caps visible groups, and stops on timeout, explicit stop, pause and destroy. It does not establish device identity or pair/connect to a watch. Physical scanning has not been performed.
 
 The Android app now includes a dedicated SKYNET Health Connect screen. It checks provider availability, requests read-only permissions for steps, heart rate, sleep sessions and exercise sessions, and displays a seven-day aggregate/record-count summary. It rechecks permissions before every read and does not write health data. The adapter deliberately labels Health Connect as the source and does not claim direct Bluetooth state or per-watch attribution. The earlier PR head compiled and passed Android lint/signature verification in GitHub Actions. Subsequent hardening commits require a fresh CI run. It is not yet installed on the user's phone, granted access, or confirmed to receive records.
 
@@ -122,7 +124,8 @@ The Android app currently has one `:app` module, Java and Kotlin application cod
 - [ ] Xiaomi Smart Band 10 is paired through Mi Fitness, not direct SKYNET BLE.
 - [ ] Hama Fit Watch 5010 and Smartwatch 7010 are paired through Hama FIT Move.
 - [x] Health Connect adapter source requests read-only, per-type permissions and rechecks them before reading.
-- [x] Earlier PR-head Android APK build, lint and package/signature verification passed in GitHub Actions.\n- [ ] Fresh CI after latest hardening commits passes; adapter is installed and verified on the actual phone.
+- [x] Earlier PR-head Android APK build, lint and package/signature verification passed in GitHub Actions.
+- [ ] Fresh CI after latest hardening commits passes; adapter is installed and verified on the actual phone.
 - [ ] Source attribution, timestamps, deduplication and local retention are tested.
 - [ ] Health data is excluded from mesh sync unless a separate explicit scope is approved.
 - [ ] Wear OS discovery is implemented only for a separate confirmed Wear OS companion.
