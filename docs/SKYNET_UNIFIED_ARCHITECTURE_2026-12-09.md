@@ -330,3 +330,12 @@ This module provides a civil, safety-first integration path for drone and roboti
 ### Naming and status
 
 Call this module **SKYNET Drone & Robotics Lab**. Label each integration as **planned**, **simulator-tested**, **read-only verified** or **hardware-validated**. Never use “connected” or “flight-ready” based only on a repository, device advertisement or successful simulator build.
+
+
+### Implemented first slices (2026-12-09)
+
+- `skynet_core.flightlog.parse_flight_log_csv`: bounded offline CSV analysis (2 MB / 50,000 rows), timezone-aware timestamps, finite/range-checked measurements, optional rectangular geofence counts and report-only battery/link indicators. It sends no commands and does not connect to vehicles. See `docs/SKYNET_DRONE_FLIGHTLOG_CSV.md`.
+- `skynet_core.security_scope.validate_assessment_scope` and `authorize_check`: authorization metadata validation only, exact targets, fixed defensive check names, expiry, explicit approver and bounded rate. The returned scope always has `execution_enabled=false`; no scanner or offensive tool is invoked.
+- Unit tests cover malformed CSV, coordinate/time bounds, geofence reporting, scope expiry, wildcard/range rejection, unauthorized checks and missing approval.
+
+These are limited Python foundations. They are not Android UI integrations, live telemetry, drone simulator connections or active security scanning.
