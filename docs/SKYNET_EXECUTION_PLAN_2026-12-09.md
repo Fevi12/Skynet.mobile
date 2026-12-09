@@ -59,7 +59,7 @@ Move the existing SKYNET repository from overlapping feature ideas toward a test
 
 ### E. Defensive Security Lab
 
-1. Start with asset inventory and configuration review for explicitly authorized systems.
+1. Implemented first slice: an authorization-only scope validator enforces exact IP/hostname allowlists, a 24-hour maximum window, explicit approver, bounded rate limit, emergency-stop contact and a fixed defensive-check capability set. It does not execute checks.
 2. Require exact target allowlists, expiry, test window, rate limits and operator approval for active tests.
 3. Use synthetic credentials and intentionally vulnerable local lab targets.
 4. Default web checks to passive mode; make active tests a separate explicit action.
@@ -67,11 +67,11 @@ Move the existing SKYNET repository from overlapping feature ideas toward a test
 
 **Out of scope:** credential extraction, password spraying, stealth persistence, RATs, covert C2, exploit deployment against third parties, traffic poisoning, unauthorized interception, payload generation and automatic lateral movement.
 
-**Exit:** scope enforcement, stop control, denial/revocation, rate-limit and audit tests pass.
+**Current foundation:** scope validation is implemented and tested; no scanner or external tool is wired to it. **Exit:** scope enforcement, stop control, denial/revocation, rate-limit and audit tests pass.
 
 ### F. Drone & Robotics Lab
 
-1. Begin with software-in-the-loop simulation, synthetic sensor fixtures and imported flight logs.
+1. Implemented first slice: bounded offline CSV flight-log parser with timezone, coordinate, range and size validation; optional rectangular geofence counts; report-only battery/link indicators. See `docs/SKYNET_DRONE_FLIGHTLOG_CSV.md`.
 2. Build a read-only telemetry data model for battery, position, altitude, velocity, GPS quality, link quality and failsafe status.
 3. Add geofence visualization and simulated low-battery/lost-link warnings.
 4. Keep the simulation worker isolated, version-pinned, reproducible and resource-limited.
@@ -80,7 +80,7 @@ Move the existing SKYNET repository from overlapping feature ideas toward a test
 
 **Out of scope:** weapons, payload release, target selection/recognition, person tracking, offensive swarm control, autonomous real-world mission execution, GPS-denied aircraft navigation, jamming, spoofing, command injection, takeover and bypass of airspace restrictions. No manned helicopter or military-aircraft control.
 
-**Exit:** simulator-only fixtures and tests pass; read-only adapter is proven unable to transmit arming, takeoff, waypoint, payload or actuator commands. Any later civil hardware integration requires a separate aviation/safety review and is not authorized by this plan.
+**Current partial:** offline CSV analysis is implemented and covered by unit tests; no simulator, live telemetry, hardware adapter or flight-control code is connected. **Exit:** simulator-only fixtures and tests pass; read-only adapter is proven unable to transmit arming, takeoff, waypoint, payload or actuator commands. Any later civil hardware integration requires a separate aviation/safety review and is not authorized by this plan.
 
 ### G. Knowledge, dashboard and status accuracy
 
