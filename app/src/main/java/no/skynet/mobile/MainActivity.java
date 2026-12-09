@@ -77,11 +77,12 @@ public class MainActivity extends Activity {
     root.addView(btn("🧬  SKYNET ADAPTIVE CORE",()->startActivity(new Intent(this,SkynetEvolutionActivity.class))));
     root.addView(btn("🌐  SKYNET DISTRIBUTED",this::openDistributed));
     output=label("Hei! Søk på nettet, finn en app eller søk i SKYNETs lokale logg.",15);output.setBackgroundColor(PANEL);root.addView(output);
-    root.addView(label("Hurtigvalg",18));root.addView(btn("Status",()->command("status")));root.addView(btn("Personvern",()->command("personvern")));root.addView(btn("Åpne lokalt SKYNET-dashboard",this::dashboard));
+    root.addView(label("Hurtigvalg",18));root.addView(btn("Status",()->command("status")));root.addView(btn("Personvern",()->command("personvern")));root.addView(btn("Åpne lokalt SKYNET-dashboard",this::dashboard));root.addView(btn("📊  Felles modulstatus",()->openProjectPage("status.html")));root.addView(btn("🧰  Verktøykatalog og integrasjonskart",()->openProjectPage("SKYNET_TOOL_CATALOGUE.md")));
     CheckBox cb=new CheckBox(this);cb.setText(R.string.audit_log_toggle);cb.setTextColor(Color.WHITE);cb.setChecked(auditOn);cb.setOnCheckedChangeListener((v,on)->{auditOn=on;if(on)audit("audit_enabled");});root.addView(cb);
     root.addView(label("Ingen bakgrunnslytting. Mikrofonen brukes manuelt. Lokal logg lagres på enheten.",12));
     ScrollView sc=new ScrollView(this);sc.addView(root);setContentView(sc);
   }
+  void openProjectPage(String page){try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://fevi12.github.io/Skynet.mobile/"+page)));}catch(Exception e){reply("Kunne ikke åpne SKYNET-prosjektsiden.");}}
   String query(){return input==null?"":input.getText().toString().trim();}
   boolean needQuery(){if(query().isEmpty()){reply("Skriv hva du vil søke etter.");return false;}return true;}
   void searchWeb(){if(!needQuery())return;currentQuery=query();if(distributedMemory!=null)distributedMemory.remember("user",currentQuery);audit("web_search:"+currentQuery);showWeb("https://www.google.com/search?q="+Uri.encode(currentQuery));}
