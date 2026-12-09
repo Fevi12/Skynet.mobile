@@ -15,6 +15,13 @@ class PublishedStatusTests(unittest.TestCase):
         self.assertEqual(actual, expected)
         self.assertEqual(public["release"], registry["release"])
 
+    def test_status_page_explains_new_module_boundaries(self):
+        page = (ROOT / "docs" / "status.html").read_text(encoding="utf-8")
+        self.assertIn("SKYNET Drone &amp; Robotics Lab", page)
+        self.assertIn("Defensive Penetration Testing Lab", page)
+        self.assertIn("fysisk telefon-/klokketest", page)
+        self.assertIn("skynet-status.json", page)
+
     def test_public_snapshot_is_not_live_device_telemetry(self):
         public = json.loads((ROOT / "docs" / "skynet-status.json").read_text(encoding="utf-8"))
         self.assertIs(public["live_device_telemetry"], False)
