@@ -15,7 +15,7 @@ class AndroidSecurityContractTests(unittest.TestCase):
         gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
         self.assertIn("versionCode 13", gradle)
         self.assertIn("versionName '3.10'", gradle)
-        self.assertIn("versionName '3.9'", gradle)
+        self.assertIn("versionName '3.10'", gradle)
         self.assertIn("compileSdk 36", gradle)
         self.assertIn("targetSdk 35", gradle)
 
