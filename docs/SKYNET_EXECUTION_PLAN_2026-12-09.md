@@ -59,7 +59,7 @@ Move the existing SKYNET repository from overlapping feature ideas toward a test
 
 ### E. Defensive Security Lab
 
-1. Implemented first slice: an authorization-only scope validator enforces exact IP/hostname allowlists, a 24-hour maximum window, explicit approver, bounded rate limit, emergency-stop contact and a fixed defensive-check capability set. It does not execute checks.
+1. Implemented first slice: an authorization-metadata validator checks exact IP/hostname allowlists, a 24-hour maximum window, declared approver, bounded rate limit, emergency-stop contact and a fixed defensive-check capability set. It does not authenticate the approver, verify a signature or execute checks.
 2. Require exact target allowlists, expiry, test window, rate limits and operator approval for active tests.
 3. Use synthetic credentials and intentionally vulnerable local lab targets.
 4. Default web checks to passive mode; make active tests a separate explicit action.
