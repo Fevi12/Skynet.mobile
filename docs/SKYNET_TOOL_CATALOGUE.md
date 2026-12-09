@@ -106,3 +106,10 @@
 ## Påstander som ikke skal brukes ukritisk
 
 Denne katalogen dokumenterer prosjekter og tekniske roller. Den bekrefter **ikke** at politi, etterretning, spesialstyrker, NATO eller marinejegere bruker hvert enkelt verktøy. Prosjektenes eksistens på GitHub er heller ikke bevis for etatlig bruk, sikkerhet, lovlighet i enhver situasjon eller Android-kompatibilitet.
+
+
+## 9. Research & Intelligence — safe, non-operational catalogue
+
+The expanded research catalogue now covers lawful receive-only SDR and civilian satellite reception, generic radar/DSP education, privacy-conscious OSINT, digital forensics, defensive API testing, and civilian flight simulation. It explicitly excludes weapon guidance, missile/air-defence control, jamming, protected satellite access, unauthorized intrusion, credential theft, and covert profiling.
+
+See [SKYNET Research & Intelligence](SKYNET_RESEARCH_INTELLIGENCE.md). This is a curated reference, not an installed or connected toolset. Every future adapter requires a verified source, license review, bounded scope, human approval, local test fixture, and evidence-backed module status.
