@@ -74,7 +74,7 @@ public final class BluetoothAuditActivity extends Activity {
     title.setTextSize(21);
     root.addView(title);
     TextView note = new TextView(this);
-    note.setText("Passiv annonseringskontroll i forgrunnen. Viser grupperte navn, tjeneste-UUID-er, sterkeste signal og antall observasjoner. Ingen paring, GATT-tilkobling, skriving eller lagring.");
+    note.setText("Passiv annonseringskontroll i forgrunnen. Viser bare annonserte navn som matcher Xiaomi Smart Band 10 eller Hama 5010/7010. Ingen paring, GATT-tilkobling, skriving eller lagring. Klokker som skjuler navnet eller ikke annonserer, vises ikke.");
     note.setTextColor(0xffc5d0dc);
     note.setPadding(0, 16, 0, 16);
     root.addView(note);
@@ -179,7 +179,7 @@ public final class BluetoothAuditActivity extends Activity {
         }
       }
 
-      String services = uuids.isEmpty() ? "ingen annonserte UUID-er" : uuids.toString();
+      if (!isTargetWearable(name)) return;\n\n      String services = uuids.isEmpty() ? "ingen annonserte UUID-er" : uuids.toString();
       // Group only by public advertisement metadata. No Bluetooth address is read, shown or retained.
       String key = name + "|" + services;
       Observation item = observations.get(key);
@@ -197,7 +197,7 @@ public final class BluetoothAuditActivity extends Activity {
     });
   }
 
-  private void renderObservations() {
+  private boolean isTargetWearable(String advertisedName) {\n    String normalized = advertisedName.toLowerCase(Locale.ROOT);\n    return normalized.contains("xiaomi")\n        || normalized.contains("mi band")\n        || normalized.contains("smart band 10")\n        || normalized.contains("hama")\n        || normalized.contains("5010")\n        || normalized.contains("7010");\n  }\n\n  private void renderObservations() {
     StringBuilder text = new StringBuilder("Observerte annonsegrupper: ")
         .append(observations.size()).append("/").append(MAX_VISIBLE_GROUPS).append("\n\n");
     for (Observation item : observations.values()) {
