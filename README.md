@@ -32,6 +32,14 @@ python -m skynet_core.hive_cli search "your search terms"
 
 See `docs/SKYNET_AI_FUTURE_ROADMAP.md` for curated GitHub AI architecture research, `docs/SKYNET_OS_ARCHITECTURE.md` for the private operating-layer design, `docs/SKYNET_OS_CLI.md` for Linux/Termux commands, and `docs/SKYNET_COMPLETION_BLUEPRINT.md` for verified completion gates and remaining work, `docs/SKYNET_HIVE_SEARCH.md` for local search commands, `docs/SKYNET_ANDROID_HIVE.md` for Android import boundaries, `docs/SKYNET_UNIFIED_3_3_MEDIA.md` for media ingestion boundaries, `docs/SKYNET_SELF_MODEL.md` for the functional self-model, and `docs/SKYNET_GODSEYE_ARCHITECTURE.md` for the God's Eye roadmap.
 
+## SKYNET OS v4 — Mobile + Desktop
+
+The next architecture track defines SKYNET OS as a mobile + desktop platform family with a shared, local-first Core. It is a proposal, not a claim that an OS image or live cross-device runtime already exists.
+
+- [SKYNET OS 4.0 architecture and milestone gates](docs/SKYNET_OS_V4_BLUEPRINT.md)
+- [Open-source mobile and desktop OS research catalogue](docs/SKYNET_OS_RESEARCH_CATALOG_2026-12.md)
+- [Automatic CI/CD, release and device-sync plan](docs/SKYNET_AUTOMATION_AND_SYNC_PLAN.md)
+
 ## SKYNET OS preview
 
 Open the [SKYNET OS console](https://fevi12.github.io/Skynet.mobile/skynet-os.html) for the local adaptive-policy demo and the documented private-mesh trust boundary. The Python core provides a SQLite-backed adaptive scorer that learns from explicit user ratings, evaluates proposed parameter changes on held-out feedback, requires reviewer approval, versions each change and supports rollback. The Android app has a separate local adaptive console. Browser, Android and Python states are not synchronized.
