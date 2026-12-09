@@ -108,3 +108,63 @@ Never mark a tool as installed, connected, tested, or operational solely because
 - SatNOGS states that its project moved to GitLab; use the current project home rather than assuming old GitHub mirrors are maintained.
 - JSBSim describes itself as a general flight-dynamics model. This catalogue uses it only for civilian, non-weapon simulation.
 - Repository existence does not establish government or military endorsement, certification, legal permission, or suitability for a specific device.
+
+
+## 8. Thermal imaging, radar principles, and satellite context — non-operational overview
+
+This section explains the broad scientific concepts behind the submitted material. It deliberately does not provide seeker design, weapon tracking, interception, fire-control, electronic attack, or target-cueing instructions.
+
+### Thermal / infrared imaging
+
+An infrared camera measures incoming radiation in the sensor's supported spectral band and converts it into image values. The displayed "hotter" pixel is not automatically a reliable temperature measurement or a valid object classification: emissivity, reflections, atmospheric conditions, sensor calibration, saturation, and background temperature all matter.
+
+Safe SKYNET research tasks:
+- Read and display user-supplied thermal images or recordings.
+- Apply non-semantic image corrections such as bad-pixel handling, contrast normalization, and palette selection.
+- Compare calibrated temperature regions in a controlled lab dataset.
+- Evaluate image quality and uncertainty without identifying, following, or prioritizing people, vehicles, aircraft, or other targets.
+
+OpenCV is a general computer-vision library, not a thermal sensor driver or a missile guidance system. YOLO/Darknet and generic object trackers should not be wired into weapon-like tracking workflows. The sample "warmest pixel → tracker → follow target" pattern in third-party material is intentionally not reproduced here.
+
+### Radar — general physics
+
+A radar system transmits electromagnetic energy and analyzes received echoes. At a high level, range estimation relates to propagation delay, while Doppler measurements relate to relative radial motion. Real-world measurements are affected by bandwidth, sampling, clutter, multipath, antenna behavior, noise, calibration, and processing assumptions.
+
+Safe SKYNET research tasks:
+- Generate synthetic, non-target-specific signals for DSP lessons.
+- Visualize spectra, noise, filtering, and sampling effects.
+- Compare synthetic signal processing results with documented expected values.
+- Use offline sample files and simulated scenes that do not model an engagement or interception scenario.
+
+This catalogue does not include pulse-Doppler radar parameter recipes, AESA beam scheduling, operational detection thresholds, multi-target fire-control tracking, or sensor-to-weapon handoff. GNU Radio is a general-purpose SDR/DSP framework; it is not automatically a radar implementation. RadarSimPy repository identity, licensing, current API, and suitability must be verified against its official project documentation before any use. Do not assume code snippets copied from third-party posts match the current API.
+
+### Satellites — civilian data and public science
+
+Satellite services have different roles: communications relay, navigation/timing, Earth observation, weather monitoring, and scientific measurement. Military payloads and protected services are outside this project scope.
+
+SKYNET may support:
+1. Public orbital-element visualization and educational pass prediction.
+2. Receive-only decoding of open weather or amateur-radio broadcasts where lawful.
+3. Local viewing of openly published Earth-observation and weather datasets.
+4. Provenance records containing dataset source, acquisition time, processing version, and licensing terms.
+
+No satellite uplink, command channel, protected/encrypted service access, SIGINT collection, navigation spoofing, or missile-warning integration is included. A pass predictor does not provide access to a satellite.
+
+### Why a military sensor-to-weapon chain is not a SKYNET feature
+
+The supplied conceptual chain — satellite warning, radar detection, command-and-control, interceptor — describes an operational engagement architecture. SKYNET will not implement or simulate the integration of sensors with weapon assignment, guidance, interception, or electronic warfare. Educational content remains separated into independent, non-operational topics: public satellite data, generic DSP, civilian thermal-image processing, and civilian flight simulation.
+
+## 9. Source and API verification notes
+
+Before adopting any project or code example:
+- Confirm the canonical repository owner and current default branch.
+- Read the project's own README, release notes, license, supported platforms, and security advisories.
+- Verify the exact API against the installed version; never assume a class, method, CLI option, or frequency plan from an unverified snippet.
+- Prefer pinned releases and reproducible builds; record version and source commit.
+- Test offline with synthetic fixtures before considering any adapter.
+- Keep SDR receive-only and within applicable Norwegian frequency, equipment, and privacy rules.
+- Do not install hardware drivers or attempt radio operation from Android/Termux unless the hardware and OS path are explicitly supported and lawful.
+
+### Current implementation status
+
+This is documentation only. No thermal-video tracker, radar transmitter/receiver, target detector, satellite link, weapon model, or command-and-control service has been implemented or connected. Existing SKYNET modules must continue to report only capabilities backed by code and tests.
