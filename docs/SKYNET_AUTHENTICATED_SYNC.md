@@ -2,7 +2,9 @@
 
 ## Implemented in this change
 
-`app/src/main/java/no/skynet/mobile/security/SkynetPeerKeyStore.java` provides Android Keystore-backed pairwise HMAC key import, signing, verification and revocation by key ID. It never exports key material and refuses to overwrite an existing key ID. It is a native storage primitive, not yet connected to an Android pairing flow or the Python resolver.\n\n`skynet_core/sync_transport.py` provides a TLS 1.2+ HTTPS sender and TLS-only receiver. It rejects plaintext HTTP and redirects, verifies normal CA/hostname chains, supports optional mutual TLS, caps request/acknowledgement sizes, avoids logging payloads, and marks an outbox item delivered only after verifying the peer's signed acknowledgement.
+`app/src/main/java/no/skynet/mobile/security/SkynetPeerKeyStore.java` provides Android Keystore-backed pairwise HMAC key import, signing, verification and revocation by key ID. It never exports key material and refuses to overwrite an existing key ID. It is a native storage primitive, not yet connected to an Android pairing flow or the Python resolver.
+
+`skynet_core/sync_transport.py` provides a TLS 1.2+ HTTPS sender and TLS-only receiver. It rejects plaintext HTTP and redirects, verifies normal CA/hostname chains, supports optional mutual TLS, caps request/acknowledgement sizes, avoids logging payloads, and marks an outbox item delivered only after verifying the peer's signed acknowledgement.
 
 `skynet_core/authenticated_sync.py` adds an authenticated peer layer over the
 existing `skynet_core.sync_journal.SyncJournal` (not a parallel replacement):
