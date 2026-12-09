@@ -174,13 +174,13 @@
       "id": "drone-robotics-lab",
       "name": "SKYNET Drone & Robotics Lab",
       "status": "partial",
-      "scope": "Offline, bounded CSV flight-log analysis with geofence/failsafe-oriented reporting is implemented and tested; simulation, direct telemetry, hardware integration and no flight-control commands are enabled."
+      "scope": "Offline, bounded CSV flight-log analysis with geofence/failsafe-oriented reporting is implemented and tested. Aviation Lab adds research documentation for civil simulation, flight training, mapping and responsible AI. No autopilot connection, live telemetry, camera analysis, MAVLink command path, flight control or physical aircraft integration."
     },
     {
       "id": "simulation-worker",
       "name": "Isolated Simulation Worker",
       "status": "planned",
-      "scope": "Version-pinned desktop/CI simulator execution using synthetic fixtures, network isolation, resource limits and reproducible reports; no access to production devices or real aircraft control."
+      "scope": "Planned isolated desktop/CI simulation worker using pinned PX4/ArduPilot simulator references, modern Gazebo/JSBSim, synthetic fixtures, network isolation, resource quotas and reproducible reports; no access to production devices or real aircraft control. No simulator is installed or running."
     },
     {
       "id": "audit-policy-engine",
@@ -193,6 +193,18 @@
       "name": "Smart Home Integration Layer",
       "status": "foundation",
       "scope": "Local-first normalized device catalog and safe action-intent validation; no Home Assistant/Matter/MQTT connection or physical actuation"
+    },
+    {
+      "id": "aviation-research",
+      "name": "Aviation & Civil Simulation Research",
+      "status": "foundation",
+      "scope": "Research catalogue for QGroundControl, ArduPilot/PX4 SITL, Gazebo Sim, JSBSim, FlightGear, ODM/QGIS and Norwegian/EASA compliance. Documentation only; no live aircraft, autopilot, telemetry or flight control."
+    },
+    {
+      "id": "responsible-ai-research",
+      "name": "Responsible AI & Biometrics Policy",
+      "status": "foundation",
+      "scope": "Research notes on agentic systems, neuroevolution, functional self-models and EU AI Act. Emotion inference, covert camera monitoring, face identification and person profiling are explicit non-goals; no biometric model or camera pipeline is implemented."
     }
   ]
 }
