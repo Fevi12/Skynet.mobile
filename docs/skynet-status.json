@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "release": "3.9-private-os-preview",
-  "published_at": "2026-12-08",
+  "published_at": "2026-12-09",
   "source": "SKYNET module registry snapshot",
   "live_device_telemetry": false,
   "modules": [
@@ -159,7 +159,7 @@
       "id": "wearable-bridge",
       "name": "SKYNET Wearable Bridge",
       "status": "partial",
-      "scope": "Android Health Connect adapter source reads consented 7-day steps aggregate and heart-rate, sleep and exercise record counts; Xiaomi Smart Band 10 and Hama 5010/7010 still depend on vendor-app sharing. Build, runtime permissions, per-watch attribution and physical-device validation remain unverified."
+      "scope": "Android Health Connect adapter source reads consented 7-day steps aggregate and heart-rate, sleep and exercise record counts; Xiaomi Smart Band 10 and Hama 5010/7010 still depend on vendor-app sharing. An earlier PR head passed Android debug APK build, lint and package/signature CI; latest hardening commits await a fresh CI run. Runtime permissions, per-watch attribution and physical-device validation remain unverified."
     }
   ],
   "notes": [
