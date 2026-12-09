@@ -32,6 +32,7 @@ class SecurityScopeTests(unittest.TestCase):
         result = validate_assessment_scope(valid_scope(), now=NOW)
         self.assertEqual(result["targets"], ["192.0.2.10", "lab.example.org"])
         self.assertFalse(result["execution_enabled"])
+        self.assertFalse(result["approval_signature_verified"])
 
     def test_exact_target_and_allowed_check_are_required(self):
         self.assertTrue(authorize_check(valid_scope(), "192.0.2.10", "tls_configuration", now=NOW))
