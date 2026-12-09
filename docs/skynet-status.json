@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "release": "3.9-private-os-preview",
-  "published_at": "2026-12-08",
+  "published_at": "2026-12-09",
   "source": "SKYNET module registry snapshot",
   "live_device_telemetry": false,
   "modules": [
@@ -154,6 +154,36 @@
       "name": "SKYNET Unified Platform",
       "status": "foundation",
       "scope": "Shared cross-platform architecture and public roadmap; Android/web/Python clients exist, Windows/macOS/iOS clients planned; no unified runtime or live cross-device sync yet"
+    },
+    {
+      "id": "wearable-bridge",
+      "name": "Wearable Bridge",
+      "status": "foundation",
+      "scope": "Read-only Health Connect summaries and bounded foreground BLE advertisement diagnostics are in PR #24; vendor-app pairing remains external; physical phone/watch validation and source-device attribution are not verified."
+    },
+    {
+      "id": "penetration-testing-lab",
+      "name": "Defensive Penetration Testing Lab",
+      "status": "planned",
+      "scope": "Authorization-gated defensive assessment and isolated intentionally vulnerable training targets; no credential extraction, stealth, RAT, payload generation, unauthorized interception or third-party exploitation."
+    },
+    {
+      "id": "drone-robotics-lab",
+      "name": "SKYNET Drone & Robotics Lab",
+      "status": "planned",
+      "scope": "Simulation-first civil robotics research, imported flight-log analysis, read-only telemetry design, geofence/failsafe visualization; no real-vehicle command transmission, weapons, target tracking, offensive swarm control or GPS-denied deployment."
+    },
+    {
+      "id": "simulation-worker",
+      "name": "Isolated Simulation Worker",
+      "status": "planned",
+      "scope": "Version-pinned desktop/CI simulator execution using synthetic fixtures, network isolation, resource limits and reproducible reports; no access to production devices or real aircraft control."
+    },
+    {
+      "id": "audit-policy-engine",
+      "name": "Audit & Policy Engine",
+      "status": "planned",
+      "scope": "Shared consent, authorization scope, expiry, revocation and tamper-evident audit contract; modules retain independent permissions and local data boundaries."
     }
   ],
   "notes": [
@@ -171,7 +201,11 @@
     "Evidence Intake hashes only user-selected files locally; it stores metadata and SHA-256, not source contents or full paths. Android, Termux and website evidence records are separate.",
     "Unified Sync Contract v1 validates bounded, explicitly consented records and classifies duplicates/conflicts locally; it does not authenticate peers or transfer data.",
     "A durable local sync journal supports idempotent outbox/inbox records and bounded retry counters; incoming envelopes are validated and recorded but never applied, and no network transport exists.",
-    "SKYNET Unified platform page and Android entry point are published; Windows/macOS/iOS native clients remain planned and live cross-device sync is not enabled."
+    "SKYNET Unified platform page and Android entry point are published; Windows/macOS/iOS native clients remain planned and live cross-device sync is not enabled.",
+    "Wearable Bridge remains a draft integration until physical phone/watch permission and data-flow tests pass; Health Connect is read-only and does not guarantee per-watch attribution.",
+    "Drone & Robotics Lab is planned and simulation-first; no real-vehicle control, weapons, target tracking, offensive swarm control or GPS-denied deployment is enabled.",
+    "Penetration Testing Lab is planned for explicitly authorized defensive assessment and isolated training only; tool registry entries do not mean tools are installed or executable.",
+    "The isolated simulation worker and shared Audit & Policy Engine are planned; no simulator, aircraft, drone, phone or watch is remotely controlled by this status snapshot."
   ],
   "device_pairing": {
     "status": "disabled",
