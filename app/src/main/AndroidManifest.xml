@@ -9,7 +9,8 @@
  <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
  <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>
- <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"/>
+ <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+ <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
  <uses-permission android:name="android.permission.health.READ_STEPS"/>
  <uses-permission android:name="android.permission.health.READ_HEART_RATE"/>
  <uses-permission android:name="android.permission.health.READ_SLEEP"/>
@@ -24,6 +25,7 @@
   </intent>
  </queries>
  <application tools:targetApi="31" android:icon="@drawable/ic_skynet" android:roundIcon="@drawable/ic_skynet" android:label="SKYNET" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false" android:allowBackup="false" android:fullBackupContent="@xml/backup_rules" android:dataExtractionRules="@xml/data_extraction_rules" android:networkSecurityConfig="@xml/network_security_config">
+  <activity android:name=".GlobalIntelligenceActivity" android:exported="false"/>
   <activity android:name=".AudioIntelligenceActivity" android:exported="false"/>
   <activity android:name=".EnigmaActivity" android:exported="false"/>
   <activity android:name=".VisionActivity" android:exported="false"/>
