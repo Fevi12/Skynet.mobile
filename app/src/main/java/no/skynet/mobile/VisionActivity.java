@@ -35,6 +35,7 @@ import com.google.mlkit.vision.face.Face;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class VisionActivity extends Activity {
   private static final int CAMERA_PERMISSION = 8101;
@@ -45,6 +46,7 @@ public class VisionActivity extends Activity {
   private ObjectDetector objectDetector;
   private FaceDetector faceDetector;
   private volatile long lastUiUpdate = 0L;
+  private final AtomicBoolean frameInFlight = new AtomicBoolean(false);
 
   private int dp(int n) { return (int)(n * getResources().getDisplayMetrics().density + .5f); }
 
@@ -127,14 +129,16 @@ public class VisionActivity extends Activity {
   }
 
   private void analyze(ImageProxy proxy) {
+    if (!frameInFlight.compareAndSet(false, true)) { proxy.close(); return; }
     android.media.Image media = proxy.getImage();
-    if (media == null) { proxy.close(); return; }
+    if (media == null) { frameInFlight.set(false); proxy.close(); return; }
     InputImage input = InputImage.fromMediaImage(media, proxy.getImageInfo().getRotationDegrees());
     AtomicInteger remaining = new AtomicInteger(3);
     StringBuilder report = new StringBuilder();
     Runnable finishOne = () -> {
       if (remaining.decrementAndGet() == 0) {
         proxy.close();
+        frameInFlight.set(false);
         long now = System.currentTimeMillis();
         if (now - lastUiUpdate > 900) {
           lastUiUpdate = now;
