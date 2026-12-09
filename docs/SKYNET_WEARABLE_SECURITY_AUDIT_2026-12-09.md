@@ -15,7 +15,7 @@ This is not a physical penetration test. The GitHub environment cannot access th
 
 ### BLE advertisement audit
 
-The first implementation appended one line per callback. Because every line included a timestamp, its duplicate check could not suppress repeated advertisements. This could grow the screen output unnecessarily during a scan.
+The initial prototype emitted repeated callback rows and had an ineffective timestamp-based duplicate key. The current implementation groups by advertised name and service UUID set, bounds visible groups, and displays aggregate observations.
 
 Changes made:
 - Group observations by advertised public name and service UUID set.
@@ -24,7 +24,7 @@ Changes made:
 - Start the scan state before invoking the platform scanner, so early callbacks are not discarded.
 - Stop scanning on timeout, user stop, activity pause and activity destruction.
 - Keep Bluetooth addresses and raw advertisement bytes out of display and storage.
-- Limit displayed results to advertised names matching Xiaomi / Mi Band / Smart Band 10 / Hama / 5010 / 7010.
+- Use narrower possible-name matching for Smart Band 10 and Hama 5010/7010; every match remains explicitly unverified.
 - Do not connect over GATT, pair, read characteristics, write characteristics, issue device commands, or capture health values.
 
 Limitations:
@@ -50,19 +50,19 @@ No health records are written, and no health values are sent to the cross-device
 
 ## Build and repository validation
 
-A GitHub Actions Android PR verification run on the earlier implementation completed successfully:
+A GitHub Actions run on PR head `e8bb9e488b7d31b54d22283f43e9cccfc227fd79` completed successfully before the latest hardening commits:
 - Debug APK build: passed.
 - Android lint task: passed.
 - APK package ID and signature verification: passed.
 - Debug APK artifact uploaded by GitHub Actions.
 
-That successful run predates the latest source hardening commits in this audit. The final updated head must receive its own green CI result before the changes are considered build-verified.
+The current branch has since received additional BLE lifecycle, manifest and Health Connect privacy-rationale changes. These latest commits must receive a fresh green CI result before the current source is considered build-verified.
 
-Core Verification and Daily Health Check also passed on the earlier PR head. CodeQL was still running at the time of the earlier status snapshot.
+Core Verification and Daily Health Check also passed on that earlier PR head. CodeQL Java/Kotlin was still running at the last check; Python analysis passed.
 
 ## Remaining release gates
 
-- [ ] Confirm the latest PR head has a successful Android build and lint run.
+- [ ] Confirm the latest PR head has a successful Android build, lint, package/signature verification and CodeQL run.
 - [ ] Install the resulting APK on the actual Android phone.
 - [ ] Run the 10-second scan with each watch nearby, with vendor apps open and closed.
 - [ ] Record only model, Android version, app version, permission outcome, advertised name/UUID and RSSI; do not collect health values or Bluetooth addresses in the audit report.
@@ -75,4 +75,4 @@ Core Verification and Daily Health Check also passed on the earlier PR head. Cod
 
 This audit is limited to passive observation of public BLE advertisement metadata and consented, read-only Health Connect data. It does not attempt pairing bypass, spoofing, replay injection, disruption, credential capture, private characteristic access, or extraction of another device's data.
 
-The PR must remain a draft until CI and physical-device acceptance gates pass.
+The PR must remain a draft until fresh CI, Health Connect privacy-rationale verification and physical-device acceptance gates pass.\n\n## Additional hardening review\n\n- BLE uses explicit low-power scan settings and zero report delay; scan remains user-initiated and foreground-only.\n- Matching is deliberately narrow and still cannot authenticate a device; names may be absent or spoofed.\n- Stop cleanup catches platform runtime failures after permission revocation or scan-start failure.\n- Manifest declares BLE hardware as optional, so devices without BLE are not excluded from installation.\n- Health Connect now exposes the required privacy-rationale intent handlers for Android 13 and earlier and the permission-usage alias for Android 14+. The rationale states read-only scope, individual consent, local-only handling, no health-data sync and the limits of watch attribution.\n- Kotlin coroutine cancellation is rethrown instead of being converted into a user-visible generic error.\n- The app minSdk is 26 because of the selected Health Connect SDK; Android 6/7 compatibility is lost and must be accepted before merge.\n
