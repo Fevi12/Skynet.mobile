@@ -59,4 +59,4 @@ The [public project presentation](https://fevi12.github.io/Skynet.mobile/press.h
 
 ## Wearable integration
 
-The [SKYNET Wearable Bridge design](docs/SKYNET_WEARABLE_INTEGRATION.md) defines a Wear OS companion path using Google's Wearable Data Layer, with explicit pairing, consent-gated commands and optional Health Connect/Health Services adapters. The bridge is currently a design foundation: no watch APK, live pairing, sensor collection or physical-watch validation is claimed. The watch must use the authenticated SKYNET sync boundary rather than bypassing it.
+The [SKYNET Wearable Bridge design](docs/SKYNET_WEARABLE_INTEGRATION.md) documents vendor-app integrations for Xiaomi Smart Band 10 (Mi Fitness) and Hama Fit Watch 5010 / Smartwatch 7010 (Hama FIT Move), using Android Health Connect where supported and explicitly authorized. This is a design foundation only: no SKYNET watch APK, direct BLE control, live pairing, health-data ingestion or physical-device validation is claimed. Health records are excluded from cross-device sync by default.
