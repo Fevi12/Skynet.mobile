@@ -76,7 +76,7 @@ public final class BluetoothAuditActivity extends Activity {
     title.setTextSize(21);
     root.addView(title);
     TextView note = new TextView(this);
-    note.setText("Passiv annonseringskontroll i forgrunnen. Viser bare annonserte navn som matcher Xiaomi Smart Band 10 eller Hama 5010/7010. Ingen paring, GATT-tilkobling, skriving eller lagring. Klokker som skjuler navnet eller ikke annonserer, vises ikke.");
+    note.setText("Passiv BLE-kontroll i forgrunnen i maks 10 sekunder med lavt skanneforbruk. Viser mulige navnetreff for Xiaomi Smart Band 10 og Hama 5010/7010, annonserte tjeneste-ID-er og signalstyrke. Navnetreff er ikke identitetsbekreftelse. Ingen paring, GATT-tilkobling, skriving eller lagring. Klokker som skjuler navnet eller ikke annonserer, vises ikke.");
     note.setTextColor(0xffc5d0dc);
     note.setPadding(0, 16, 0, 16);
     root.addView(note);
