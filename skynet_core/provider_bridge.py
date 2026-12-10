@@ -1,18 +1,20 @@
-"""Opt-in multi-provider adapter for SKYNET (Gemini + OpenAI).
+"""Opt-in, bounded multi-provider adapter for SKYNET (Gemini + OpenAI).
 
-No network calls occur at import time. Credentials are read from environment
-variables, never returned, logged, or embedded in the repository.
+No network calls occur at import time. Credentials are read from server-side
+environment variables and are never returned, logged, or embedded in prompts.
 """
 from __future__ import annotations
 
 import json
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 MAX_PROMPT_CHARS = 12_000
+MAX_RESPONSE_BYTES = 1_000_000
 MODELS = {
     "gemini": ("SKYNET_GEMINI_API_KEY", "SKYNET_GEMINI_MODEL", "gemini-2.5-flash"),
     "openai": ("SKYNET_OPENAI_API_KEY", "SKYNET_OPENAI_MODEL", "gpt-4.1-mini"),
@@ -57,7 +59,7 @@ def call_provider(
     timeout: int = 25,
     environ: dict[str, str] | None = None,
 ) -> dict[str, str]:
-    """Call exactly one configured provider for an explicit prompt."""
+    """Call one configured provider with bounded input, output and timeout."""
     if provider not in MODELS:
         raise ValueError("provider must be 'gemini' or 'openai'")
     if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > MAX_PROMPT_CHARS:
@@ -94,7 +96,10 @@ def call_provider(
     )
     try:
         with urlopen(request, timeout=timeout) as response:
-            data = json.loads(response.read(1_000_000).decode("utf-8"))
+            raw = response.read(MAX_RESPONSE_BYTES + 1)
+        if len(raw) > MAX_RESPONSE_BYTES:
+            raise ProviderError(f"{provider} response exceeded the size limit")
+        data = json.loads(raw.decode("utf-8"))
     except HTTPError as exc:
         raise ProviderError(f"{provider} request failed (HTTP {exc.code})") from None
     except (URLError, TimeoutError, OSError):
@@ -116,13 +121,22 @@ def compare_providers(
     timeout: int = 25,
     environ: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Query both providers sequentially and preserve independent failures."""
-    results: dict[str, Any] = {}
-    for provider in ("openai", "gemini"):
+    """Query Gemini and OpenAI concurrently; preserve independent safe errors."""
+    providers = ("gemini", "openai")
+
+    def _worker(provider: str) -> tuple[str, dict[str, str]]:
         try:
-            results[provider] = call_provider(
+            return provider, call_provider(
                 provider, prompt, timeout=timeout, environ=environ
             )
         except (ProviderError, ValueError) as exc:
-            results[provider] = {"provider": provider, "error": str(exc)}
-    return results
+            return provider, {"provider": provider, "error": str(exc)}
+        except Exception:
+            # Do not leak SDK/transport exception text, headers, or credentials.
+            return provider, {
+                "provider": provider,
+                "error": "provider request failed (unexpected internal error)",
+            }
+
+    with ThreadPoolExecutor(max_workers=2, thread_name_prefix="skynet-provider") as pool:
+        return dict(pool.map(_worker, providers))
