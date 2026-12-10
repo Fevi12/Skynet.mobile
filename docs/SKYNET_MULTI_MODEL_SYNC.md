@@ -37,7 +37,7 @@ Call `call_provider("gemini", prompt)` or `call_provider("openai", prompt)` from
 Run the provider adapter tests with:
 
 ```sh
-python -m unittest tests.test_provider_bridge
+python -m unittest discover -s tests -p 'test_provider_bridge.py' -v
 ```
 
 These tests mock network responses. They verify request construction and safe error handling, not live API credentials, provider availability, quotas, or production deployment.
