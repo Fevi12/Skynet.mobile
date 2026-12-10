@@ -1,6 +1,16 @@
 name: SKYNET Android Pull Request Verification
 
 on:
+  push:
+    branches: [skynet/gemini-openai-sync-20261210]
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "*.gradle"
+      - "gradlew"
+      - "gradle.properties"
+      - "settings.gradle"
+      - ".github/workflows/android-pr-verify.yml"
   pull_request:
     branches: [main, skynet/os-v4-platform-blueprint-20261209]
     paths:
