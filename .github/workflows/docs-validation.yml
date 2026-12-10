@@ -2,7 +2,7 @@ name: SKYNET Documentation Validation
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, skynet/os-v4-platform-blueprint-20261209]
     paths:
       - "docs/**"
       - "skynet_core/module_registry.json"
