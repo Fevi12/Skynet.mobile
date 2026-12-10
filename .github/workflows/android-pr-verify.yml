@@ -2,7 +2,7 @@ name: SKYNET Android Pull Request Verification
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, skynet/os-v4-platform-blueprint-20261209]
     paths:
       - "app/**"
       - "gradle/**"
