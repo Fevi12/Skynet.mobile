@@ -1,7 +1,7 @@
 name: SKYNET Core Verification
 on:
   push:
-    branches: [main]
+    branches: [main, skynet/os-v4-platform-blueprint-20261209]
   pull_request:
     branches: [main]
   workflow_dispatch:
