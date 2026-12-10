@@ -1,10 +1,12 @@
 # SKYNET multi-model bridge and synchronization
 
-**Implementation status:** provider adapter and isolated unit tests are added on the integration branch. This is not yet a deployed service, a live Gemini session, or a verified Android/web release.
+**Implementation status:** the provider adapter and mocked unit tests are on the integration branch. This is not yet a deployed service, a live Gemini session, or a verified Android/web release.
 
 ## Components
 
-- `skynet_core/provider_bridge.py` calls Google Gemini and the OpenAI Responses API through explicit, bounded requests.
+- `skynet_core/provider_bridge.py` calls Google Gemini and the OpenAI Responses API through explicit, bounded HTTPS requests.
+- `compare_providers(prompt)` runs Gemini and OpenAI concurrently in two worker threads and returns separate results, so one provider can fail without discarding the other result.
+- Each provider request has its own 1–60 second timeout (default 25 seconds), prompt limit (12,000 characters), and response-size limit (1 MB).
 - `skynet_core/authenticated_sync.py` remains the existing device-sync security boundary: HMAC-authenticated envelopes, peer allowlists, expiry, replay protection, durable journal and signed acknowledgements.
 - GitHub remains the versioned source of truth. App and website releases must be built and verified from reviewed commits; they should not independently overwrite shared state.
 
@@ -19,7 +21,7 @@ export SKYNET_OPENAI_API_KEY='...'
 export SKYNET_OPENAI_MODEL='gpt-4.1-mini'
 ```
 
-Call `call_provider("gemini", prompt)` or `call_provider("openai", prompt)` from an approved backend task. `compare_providers(prompt)` calls both sequentially and reports independent errors. It does not silently send every user conversation to both providers.
+Call `call_provider("gemini", prompt)` or `call_provider("openai", prompt)` from an approved backend task. Use `compare_providers(prompt)` when both independent opinions are wanted. It runs the calls concurrently and reports sanitized, independent errors. It does not silently send every user conversation to both providers.
 
 ## Security and consent
 
