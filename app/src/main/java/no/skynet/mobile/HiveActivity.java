@@ -35,6 +35,7 @@ public final class HiveActivity extends Activity {
     private Store store;
     private TextView status, results;
     private EditText query, serverUrl, serverToken;
+    private CheckBox providerConsent, hiveContextConsent;
 
     private int dp(int value) {
         return (int)(value * getResources().getDisplayMetrics().density + .5f);
@@ -89,6 +90,23 @@ public final class HiveActivity extends Activity {
         serverAsk.setText(R.string.hive_server_ask);
         serverAsk.setOnClickListener(v -> askServer());
         root.addView(serverAsk);
+
+        providerConsent = new CheckBox(this);
+        providerConsent.setText("Jeg samtykker til å sende spørsmålet til Gemini og OpenAI");
+        providerConsent.setTextColor(0xffffcc80);
+        providerConsent.setChecked(false);
+        root.addView(providerConsent);
+
+        hiveContextConsent = new CheckBox(this);
+        hiveContextConsent.setText("Del også relevante private HIVE-utdrag med begge modellene");
+        hiveContextConsent.setTextColor(0xffffcc80);
+        hiveContextConsent.setChecked(false);
+        root.addView(hiveContextConsent);
+
+        Button compareModels = new Button(this);
+        compareModels.setText("Sammenlign Gemini + OpenAI");
+        compareModels.setOnClickListener(v -> compareWithModels());
+        root.addView(compareModels);
 
         TextView localLabel = new TextView(this);
         localLabel.setText(R.string.hive_local_label);
@@ -223,6 +241,102 @@ public final class HiveActivity extends Activity {
                 if (connection != null) connection.disconnect();
             }
         }, "skynet-hive-client").start();
+    }
+
+    private void compareWithModels() {
+        String endpoint = serverUrl.getText().toString().trim();
+        while (endpoint.endsWith("/")) endpoint = endpoint.substring(0, endpoint.length() - 1);
+        final String base = endpoint;
+        final String token = serverToken.getText().toString().trim();
+        final String question = query.getText().toString().trim();
+        final boolean shareHive = hiveContextConsent != null && hiveContextConsent.isChecked();
+        if (providerConsent == null || !providerConsent.isChecked()) {
+            results.setText("Samtykke mangler. Kryss av for å sende spørsmålet til begge eksterne AI-leverandørene.");
+            return;
+        }
+        if (question.isEmpty() || question.length() > 6000) {
+            results.setText("Spørsmålet må inneholde 1–6000 tegn.");
+            return;
+        }
+        if (token.isEmpty()) {
+            results.setText(R.string.hive_token_required);
+            return;
+        }
+        if (!"http://localhost:8766".equals(base) && !base.startsWith("https://")) {
+            results.setText(R.string.hive_url_invalid);
+            return;
+        }
+        status.setText("Sender forespørsel med uttrykkelig samtykke …");
+        new Thread(() -> {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(base + "/api/ai/compare").openConnection();
+                connection.setRequestMethod("POST");
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(65000);
+                connection.setDoOutput(true);
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                connection.setRequestProperty("Authorization", "Bearer " + token);
+                JSONObject payload = new JSONObject();
+                payload.put("question", question);
+                payload.put("share_with_providers", true);
+                payload.put("include_hive_evidence", shareHive);
+                byte[] body = payload.toString().getBytes(StandardCharsets.UTF_8);
+                connection.setFixedLengthStreamingMode(body.length);
+                try (OutputStream output = connection.getOutputStream()) {
+                    output.write(body);
+                    output.flush();
+                }
+                int code = connection.getResponseCode();
+                InputStream stream = code < 400 ? connection.getInputStream() : connection.getErrorStream();
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                if (stream != null) {
+                    try (InputStream input = stream) {
+                        byte[] buffer = new byte[4096];
+                        int read;
+                        while ((read = input.read(buffer)) != -1) {
+                            if (bytes.size() + read > 2 * 1024 * 1024) {
+                                throw new java.io.IOException("AI-svaret overskred størrelsesgrensen.");
+                            }
+                            bytes.write(buffer, 0, read);
+                        }
+                    }
+                }
+                JSONObject response = new JSONObject(bytes.toString("UTF-8"));
+                if (code < 200 || code >= 300) {
+                    throw new java.io.IOException(response.optString("error", "HTTP " + code));
+                }
+                JSONObject providers = response.optJSONObject("providers");
+                StringBuilder rendered = new StringBuilder("SKYNET · MODELLSAMMENLIGNING\n");
+                if (providers != null) {
+                    for (String provider : new String[]{"gemini", "openai"}) {
+                        JSONObject item = providers.optJSONObject(provider);
+                        rendered.append("\n--- ").append(provider.toUpperCase(Locale.ROOT)).append(" ---\n");
+                        if (item == null) {
+                            rendered.append("Intet svar mottatt.\n");
+                        } else if (item.has("error")) {
+                            rendered.append("Feil: ").append(item.optString("error")).append("\n");
+                        } else {
+                            rendered.append(item.optString("text", "Tomt svar")).append("\n");
+                        }
+                    }
+                }
+                rendered.append("\nPrivat HIVE-kontekst delt: ").append(shareHive ? "JA" : "NEI");
+                final String renderedText = rendered.toString();
+                runOnUiThread(() -> {
+                    results.setText(renderedText);
+                    status.setText("Modellsammenligning fullført. Kontroller begge svarene.");
+                });
+            } catch (Exception error) {
+                final String message = error.getMessage() == null ? "Tilkoblingen mislyktes." : error.getMessage();
+                runOnUiThread(() -> {
+                    results.setText("SKYNET AI-tilkobling feilet: " + message);
+                    status.setText("Kontroller HIVE-serveren og tilkoblingen.");
+                });
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }, "skynet-multimodel-client").start();
     }
 
     private void chooseFiles() {

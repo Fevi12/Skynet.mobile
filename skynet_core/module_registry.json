@@ -205,6 +205,12 @@
       "name": "Responsible AI & Biometrics Policy",
       "status": "foundation",
       "scope": "Research notes on agentic systems, neuroevolution, functional self-models and EU AI Act. Emotion inference, covert camera monitoring, face identification and person profiling are explicit non-goals; no biometric model or camera pipeline is implemented."
+    },
+    {
+      "id": "multi-model-bridge",
+      "name": "Gemini + OpenAI Provider Bridge",
+      "status": "foundation",
+      "scope": "Private HIVE server adapter runs Gemini and OpenAI concurrently; explicit per-request consent, optional explicit HIVE-evidence sharing, bounded prompts/timeouts/responses and server-side API credentials. Android and GitHub Pages clients added; live API keys, server deployment and physical-device verification remain required."
     }
   ]
 }
