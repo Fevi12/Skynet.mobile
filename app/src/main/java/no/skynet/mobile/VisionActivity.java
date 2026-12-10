@@ -42,7 +42,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-@ExperimentalGetImage
 public class VisionActivity extends ComponentActivity {
   private static final int CAMERA_PERMISSION = 8101;
   private PreviewView preview;
