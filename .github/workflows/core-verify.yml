@@ -3,7 +3,7 @@ on:
   push:
     branches: [main, skynet/os-v4-platform-blueprint-20261209]
   pull_request:
-    branches: [main]
+    branches: [main, skynet/os-v4-platform-blueprint-20261209]
   workflow_dispatch:
 
 permissions:
