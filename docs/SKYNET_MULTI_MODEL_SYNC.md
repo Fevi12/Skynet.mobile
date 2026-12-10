@@ -1,0 +1,49 @@
+# SKYNET multi-model bridge and synchronization
+
+**Implementation status:** provider adapter and isolated unit tests are added on the integration branch. This is not yet a deployed service, a live Gemini session, or a verified Android/web release.
+
+## Components
+
+- `skynet_core/provider_bridge.py` calls Google Gemini and the OpenAI Responses API through explicit, bounded requests.
+- `skynet_core/authenticated_sync.py` remains the existing device-sync security boundary: HMAC-authenticated envelopes, peer allowlists, expiry, replay protection, durable journal and signed acknowledgements.
+- GitHub remains the versioned source of truth. App and website releases must be built and verified from reviewed commits; they should not independently overwrite shared state.
+
+## Configure provider credentials
+
+Set secrets in the server/runtime environment. Do not commit keys, put them in source code, paste them into chat, or expose them in browser JavaScript.
+
+```sh
+export SKYNET_GEMINI_API_KEY='...'
+export SKYNET_GEMINI_MODEL='gemini-2.5-flash'
+export SKYNET_OPENAI_API_KEY='...'
+export SKYNET_OPENAI_MODEL='gpt-4.1-mini'
+```
+
+Call `call_provider("gemini", prompt)` or `call_provider("openai", prompt)` from an approved backend task. `compare_providers(prompt)` calls both sequentially and reports independent errors. It does not silently send every user conversation to both providers.
+
+## Security and consent
+
+- Only send the minimum task context needed, after user or system policy authorizes the task.
+- Never forward API keys, private device data, tokens, or unredacted logs as prompts.
+- Keep credentials in server-side secret storage. Browser local storage is not a secure secret vault; the existing website's direct-to-Google key mode remains a separate client-side feature and must be treated as a user-managed local key.
+- Use HTTPS for transport and the existing authenticated sync engine for device messages. HMAC does not encrypt payloads.
+- Require peer pairing/allowlisting, bounded payloads, replay protection, and explicit approval for actions that modify devices, files, accounts, or deployments.
+- Do not treat model output as trusted instructions. Validate structured outputs and keep tool permissions outside model control.
+
+## Verification
+
+Run the provider adapter tests with:
+
+```sh
+python -m unittest tests.test_provider_bridge
+```
+
+These tests mock network responses. They verify request construction and safe error handling, not live API credentials, provider availability, quotas, or production deployment.
+
+## Remaining integration work
+
+1. Wire the adapter into the existing task router with explicit per-task provider selection and consent.
+2. Add server-side secret provisioning and a health check that reports configured/unconfigured without exposing key material.
+3. Connect the Android and web clients to the same authenticated backend endpoint; do not put provider secrets in either client.
+4. Add end-to-end tests for peer pairing, signed sync, acknowledgement, retries and conflict resolution.
+5. Run full Python and Android CI, review the changes, and merge only after passing checks.
