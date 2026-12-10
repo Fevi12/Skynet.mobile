@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111d">
+<title>SKYNET · Gemini + OpenAI Bridge</title>
+<style>
+:root{color-scheme:dark;--bg:#07111d;--panel:#101f30;--line:#29435d;--text:#e8f2ff;--muted:#9db2c8;--accent:#65e6a4;--warn:#ffcf7a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#173c4c 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}
+main{max-width:850px;margin:auto;padding:20px}a{color:var(--accent)}h1{margin:8px 0;font-size:clamp(25px,6vw,38px)}h2{font-size:18px;margin:0 0 8px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin:14px 0}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}input,textarea,button{font:inherit}input[type=text],input[type=password],textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#071522;color:var(--text)}
+textarea{min-height:120px;resize:vertical}.check{display:flex;gap:10px;align-items:flex-start;color:var(--text);margin:14px 0}.check input{margin-top:5px;accent-color:var(--accent)}
+button{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#18334a;color:var(--text);cursor:pointer}.primary{background:var(--accent);border:0;color:#06151a;font-weight:800}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.muted{color:var(--muted)}.warn{color:var(--warn)}.status{background:#071522;border-radius:9px;padding:10px;color:var(--muted);white-space:pre-wrap}
+.results{display:grid;gap:12px}.answer{border:1px solid var(--line);border-radius:11px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}.answer h3{margin:0 0 7px;color:var(--accent);font-size:14px}
+small{color:var(--muted)}header{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}
+</style>
+</head>
+<body><main>
+<header><div><strong>◉ SKYNET / MULTI-MODEL BRIDGE</strong><div class="muted">Privat HIVE-backend · Gemini + OpenAI</div></div><a href="./index.html">← Tilbake</a></header>
+<section class="panel">
+<h1>Gemini + OpenAI</h1>
+<p class="muted">Koble nettsiden til din private SKYNET HIVE-server. Begge modellene får bare spørsmålet du sender fra denne siden. Ingenting sendes automatisk.</p>
+<label for="endpoint">HIVE-serveradresse</label><input id="endpoint" type="text" value="http://127.0.0.1:8766" autocomplete="url">
+<label for="token">Privat HIVE-token</label><input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Lim inn token lokalt – aldri i GitHub">
+<div class="row"><button id="health">Kontroller server og AI-oppsett</button><button id="clear">Tøm token og skjema</button></div>
+<p id="healthStatus" class="status" role="status">Token lagres bare i sidens minne og forsvinner når siden lastes på nytt.</p>
+</section>
+<section class="panel">
+<h2>Send oppgave til begge modellene</h2>
+<label for="question">Spørsmål eller oppgave</label><textarea id="question" maxlength="6000" placeholder="Skriv oppgaven SKYNET skal få vurdert av Gemini og OpenAI …"></textarea>
+<label class="check"><input id="consent" type="checkbox"><span>Jeg samtykker til at hele spørsmålet ovenfor sendes til Google Gemini og OpenAI via min private HIVE-server.</span></label>
+<label class="check"><input id="hive" type="checkbox"><span>Jeg samtykker også til at relevante utdrag fra min private HIVE-kunnskapsbase deles med begge leverandørene for denne forespørselen.</span></label>
+<div class="row"><button class="primary" id="compare">Kjør Gemini + OpenAI parallelt</button></div>
+<p id="runStatus" class="status" role="status">Ingen forespørsel sendt.</p>
+<div id="results" class="results" aria-live="polite"></div>
+</section>
+<section class="panel">
+<h2>Sikkerhetsgrenser</h2>
+<ul class="muted">
+<li>API-nøkler ligger kun i serverens miljøvariabler, aldri i nettsiden eller Android-appen.</li>
+<li>Hvert kall krever HIVE-token og separat samtykke.</li>
+<li>Deling av privat HIVE-kontekst er av som standard.</li>
+<li>Modellsvar kan være feil og får ikke utføre systemhandlinger.</li>
+<li>Bruk HTTPS for LAN-tilgang. Loopback-adressen fungerer bare på samme enhet som Termux-serveren.</li>
+</ul>
+</section>
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  let activeToken = "";
+  const status = (id, message) => { byId(id).textContent = message; };
+  const endpoint = () => {
+    const value = byId("endpoint").value.trim().replace(/\/+$/, "");
+    if (value !== "http://127.0.0.1:8766" && value !== "http://localhost:8766" && !value.startsWith("https://")) {
+      throw new Error("Bruk loopback på port 8766 eller en HTTPS-adresse.");
+    }
+    return value;
+  };
+  const headers = () => {
+    if (!activeToken) activeToken = byId("token").value.trim();
+    if (!activeToken) throw new Error("HIVE-token mangler.");
+    return {"Content-Type":"application/json","Authorization":"Bearer "+activeToken};
+  };
+  byId("health").addEventListener("click", async () => {
+    try {
+      const response = await fetch(endpoint()+"/health", {headers: headers(),cache:"no-store"});
+      if (!response.ok) throw new Error("HTTP "+response.status);
+      const data = await response.json();
+      const providers = data.ai_providers || {};
+      status("healthStatus","HIVE: "+data.status+"\nGemini: "+(providers.gemini?.configured?"konfigurert":"mangler nøkkel")+"\nOpenAI: "+(providers.openai?.configured?"konfigurert":"mangler nøkkel"));
+    } catch (error) { status("healthStatus","Kontroll feilet: "+error.message); }
+  });
+  byId("clear").addEventListener("click", () => {
+    activeToken = "";
+    byId("token").value = "";
+    byId("question").value = "";
+    byId("consent").checked = false;
+    byId("hive").checked = false;
+    byId("results").replaceChildren();
+    status("healthStatus","Token og skjema tømt.");
+    status("runStatus","Ingen forespørsel sendt.");
+  });
+  byId("compare").addEventListener("click", async () => {
+    const question = byId("question").value.trim();
+    if (!byId("consent").checked) { status("runStatus","Stoppet: eksplisitt samtykke mangler."); return; }
+    if (!question || question.length > 6000) { status("runStatus","Spørsmålet må inneholde 1–6000 tegn."); return; }
+    byId("compare").disabled = true;
+    byId("results").replaceChildren();
+    status("runStatus","Kjører Gemini og OpenAI parallelt …");
+    try {
+      const response = await fetch(endpoint()+"/api/ai/compare", {
+        method:"POST",headers:headers(),cache:"no-store",
+        body:JSON.stringify({question,share_with_providers:true,include_hive_evidence:byId("hive").checked})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "HTTP "+response.status);
+      for (const provider of ["gemini","openai"]) {
+        const item = data.providers?.[provider] || {};
+        const card = document.createElement("article");
+        card.className = "answer";
+        const title = document.createElement("h3");
+        title.textContent = provider.toUpperCase()+" · "+(item.model || (item.error ? "FEIL" : "SVAR"));
+        const body = document.createElement("div");
+        body.textContent = item.error ? "Feil: "+item.error : (item.text || "Tomt svar");
+        card.append(title,body);
+        byId("results").append(card);
+      }
+      status("runStatus","Ferdig. HIVE-kontekst delt: "+(data.hive_context_shared?"JA":"NEI")+". Kontroller svarene før bruk.");
+    } catch (error) { status("runStatus","Forespørselen feilet: "+error.message); }
+    finally { byId("compare").disabled = false; }
+  });
+})();
+</script>
+</main></body></html>
