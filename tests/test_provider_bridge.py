@@ -35,6 +35,7 @@ class ProviderBridgeTests(unittest.TestCase):
         self.assertIn(":generateContent", request.full_url)
         self.assertEqual(request.get_header("X-goog-api-key"), "secret")
         self.assertEqual(result["text"], "hello")
+        self.assertEqual(mocked.call_args.kwargs["timeout"], 25)
 
     def test_openai_responses_output_text(self):
         env = {"SKYNET_OPENAI_API_KEY": "secret"}
@@ -71,6 +72,26 @@ class ProviderBridgeTests(unittest.TestCase):
         result = compare_providers("hello", environ={})
         self.assertIn("error", result["openai"])
         self.assertIn("error", result["gemini"])
+
+    def test_compare_calls_both_providers_and_preserves_results(self):
+        def fake_call(provider, prompt, *, timeout, environ):
+            return {"provider": provider, "text": f"{provider}:{prompt}"}
+
+        with patch("skynet_core.provider_bridge.call_provider", side_effect=fake_call) as mocked:
+            result = compare_providers("status", timeout=12, environ={"TEST": "1"})
+
+        self.assertEqual(result["gemini"]["text"], "gemini:status")
+        self.assertEqual(result["openai"]["text"], "openai:status")
+        self.assertEqual(mocked.call_count, 2)
+
+    def test_compare_sanitizes_unexpected_provider_errors(self):
+        with patch("skynet_core.provider_bridge.call_provider", side_effect=RuntimeError("secret-token")):
+            result = compare_providers("status", environ={})
+        self.assertEqual(
+            result["gemini"]["error"],
+            "provider request failed (unexpected internal error)",
+        )
+        self.assertNotIn("secret-token", str(result))
 
 
 if __name__ == "__main__":
