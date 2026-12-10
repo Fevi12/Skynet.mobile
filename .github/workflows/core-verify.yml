@@ -1,7 +1,7 @@
 name: SKYNET Core Verification
 on:
   push:
-    branches: [main, skynet/os-v4-platform-blueprint-20261209]
+    branches: [main, skynet/os-v4-platform-blueprint-20261209, skynet/gemini-openai-sync-20261210]
   pull_request:
     branches: [main, skynet/os-v4-platform-blueprint-20261209]
   workflow_dispatch:
