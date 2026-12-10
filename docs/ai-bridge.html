@@ -50,7 +50,6 @@ small{color:var(--muted)}header{display:flex;justify-content:space-between;gap:1
 <script>
 (() => {
   const byId = id => document.getElementById(id);
-  let activeToken = "";
   const status = (id, message) => { byId(id).textContent = message; };
   const endpoint = () => {
     const value = byId("endpoint").value.trim().replace(/\/+$/, "");
@@ -60,9 +59,9 @@ small{color:var(--muted)}header{display:flex;justify-content:space-between;gap:1
     return value;
   };
   const headers = () => {
-    if (!activeToken) activeToken = byId("token").value.trim();
-    if (!activeToken) throw new Error("HIVE-token mangler.");
-    return {"Content-Type":"application/json","Authorization":"Bearer "+activeToken};
+    const token = byId("token").value.trim();
+    if (!token) throw new Error("HIVE-token mangler.");
+    return {"Content-Type":"application/json","Authorization":"Bearer "+token};
   };
   byId("health").addEventListener("click", async () => {
     try {
@@ -74,7 +73,6 @@ small{color:var(--muted)}header{display:flex;justify-content:space-between;gap:1
     } catch (error) { status("healthStatus","Kontroll feilet: "+error.message); }
   });
   byId("clear").addEventListener("click", () => {
-    activeToken = "";
     byId("token").value = "";
     byId("question").value = "";
     byId("consent").checked = false;
