@@ -110,6 +110,7 @@ public class VisionActivity extends ComponentActivity {
     else if (results != null) results.setText("Kameratilgang ble avslått. Du kan aktivere den i Android-innstillingene.");
   }
 
+  @androidx.annotation.OptIn(markerClass = ExperimentalGetImage.class)
   private void startCamera() {
     ListenableFuture<ProcessCameraProvider> future = ProcessCameraProvider.getInstance(this);
     future.addListener(() -> {
