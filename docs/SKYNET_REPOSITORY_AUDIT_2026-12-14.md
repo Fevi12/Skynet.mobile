@@ -12,6 +12,7 @@ The review covered the Android manifest/build configuration, main navigation, Vi
 2. **HIVE deployment documentation** — corrected outdated wording that said the Community page did not call the API. Documented the exact GitHub Pages CORS origin requirement for a loopback Termux server and added a loopback-only startup example.
 3. **Community trust boundary** — documented that the current API uses one shared bearer token, caller-supplied profile names, and no per-user identity or roles. Anyone holding that token can read and modify the shared community database. It is a private single-trust-group prototype, not a public multi-tenant service.
 4. **Credential handling guidance** — clarified that tokens must never be committed, pasted into chats/issues, or placed in URLs. Only enter a token into the intended official client on a device/browser under the user's control.
+5. **Community browser storage** — changed persistence to retain only the display-name preference. Server posts, replies and messages are no longer written to persistent localStorage; the old cached community-record key is cleared during migration.
 
 ## Verification observed
 
