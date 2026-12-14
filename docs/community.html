@@ -13,13 +13,14 @@
 </section><aside class="panel"><h3>Din lokale profil</h3><div class="brand"><div class="avatar"><img src="./assets/skynet-avatar.webp" alt="SKYNET-avatar"></div><div><b>SKYNET-bruker</b><div class="muted">Denne enheten</div></div></div><div class="field"><label for="displayName">Visningsnavn</label><input id="displayName" maxlength="50" value="SKYNET-bruker"></div><button class="btn" id="saveProfile">Lagre profil lokalt</button><hr style="border-color:var(--line);margin:16px 0"><h3>Funksjoner</h3><ul class="muted"><li>Diskusjonstråder</li><li>Lokale reaksjoner</li><li>Direkte meldingsvisning</li><li>Lokale grupper/rom</li><li>Vedleggsvelger (filoverføring ikke aktivert)</li></ul><p class="notice">Neste servertrinn: kontoer, tilgangsroller, synkronisering, sanntidsmeldinger, filopplasting og moderering via en autentisert backend.</p></aside></div></main></div>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id), STORE='skynet_community_v2';
+const $=id=>document.getElementById(id), STORE='skynet_community_profile_v3';
 let state={posts:[],messages:[],rooms:[],profile:'SKYNET-bruker'};
-try{state={...state,...JSON.parse(localStorage.getItem(STORE)||'{}')}}catch{}
+try{const previous=JSON.parse(localStorage.getItem('skynet_community_v2')||'{}');if(typeof previous.profile==='string')state.profile=previous.profile;localStorage.removeItem('skynet_community_v2')}catch{}
+try{const saved=JSON.parse(localStorage.getItem(STORE)||'{}');if(typeof saved.profile==='string')state.profile=saved.profile}catch{}
 const apiUrl=()=>sessionStorage.getItem('skynetHiveUrl')||'http://127.0.0.1:8766';
 const token=()=>sessionStorage.getItem('skynetHiveToken')||'';
 let connected=false,view='forum';
-function save(){localStorage.setItem(STORE,JSON.stringify(state));$('displayName').value=state.profile}
+function save(){localStorage.setItem(STORE,JSON.stringify({profile:state.profile}));$('displayName').value=state.profile}
 function status(msg,ok=false){$('connectionStatus').textContent=msg;$('connectionStatus').style.color=ok?'#54ff83':'#91b99c'}
 async function call(action,data={}){if(!token())throw new Error('Token mangler. Koble til HIVE-serveren først.');const res=await fetch(apiUrl().replace(/\/$/,'')+'/api/community',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token()},body:JSON.stringify({action,author:state.profile,...data})});const payload=await res.json().catch(()=>({error:'Ugyldig serversvar'}));if(!res.ok)throw new Error(payload.error||('HTTP '+res.status));return payload}
 function switchView(v){view=v;['forum','messages','rooms'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==v));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('viewTitle').textContent=v==='forum'?'SKYNET FORUM':v==='messages'?'SKYNET MESSENGER':'SKYNET GRUPPER';if(connected)refresh()}
