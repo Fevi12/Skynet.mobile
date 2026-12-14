@@ -16,11 +16,12 @@ The review covered the Android manifest/build configuration, main navigation, Vi
 
 ## Verification observed
 
-- Core Verification passed on the development branch after the Community and HIVE documentation changes (commit `99d2347b0a92e14109703a0d5830f4a62e34056c`).
-- Documentation Validation passed on the same commit.
+- Core Verification passed on the latest audited development revision (`36097ae2cd329222af76d426bfecca14a65ca616`): 241 Python/core tests passed; repository hygiene and high-confidence credential scan inspected 218 tracked paths; 25 README local links passed.
+- Documentation Validation passed on the same revision.
+- Daily Health Check passed on the same revision, including core, website and support-page checks.
 - The Gemini/OpenAI integration branch passed its Android Pull Request Verification on commit `fe0b8c34da53fa0448100b1b81602d18085e0c87`: debug APK build, Android lint, package identity/signature checks and artifact upload completed successfully. The artifact is a CI debug APK, not a production-signed release.
 - The same integration branch passed Core Verification and Documentation Validation.
-- The development branch's full Android APK build and CodeQL scan were still running when this audit note was written. Their final outcomes must be checked before merging or release.
+- The development branch's full Android APK build and CodeQL scan were still running when this audit note was refreshed. Their final outcomes must be checked before merging or release.
 
 ## Verified boundaries — do not describe these as finished features
 
