@@ -55,6 +55,10 @@ The smart-home contract foundation validates normalized device catalogs and acti
 ## Defensive Operations
 The [Defensive Operations page](https://fevi12.github.io/Skynet.mobile/defense.html) documents the MISP, TheHive/Cortex, MITRE ATT&CK and Autopsy-inspired architecture. The Python core includes local SQLite incident cases, analyst notes, indicator references and a verifiable SHA-256 hash-chained audit history. The evidence intake module hashes user-selected regular files in bounded streaming reads and stores a local metadata manifest; it does not modify originals, upload contents, image disks or recover deleted files. Use `python -m skynet_core.evidence_cli add FILE --case-id SKY-ID --label LABEL --acquired-by ANALYST`, `list` or `verify ID FILE`. Android includes a separate SAF-based SHA-256 intake screen. Use `python -m skynet_core.case_cli --help` for commands. The Android app has a separate private local case register; it is not synchronized with Termux or the website. See [technical design](docs/SKYNET_DEFENSIVE_OPERATIONS.md).
 
+## Stability baseline and engineering gates
+
+See the [18 December 2026 stability baseline](docs/SKYNET_STABILITY_BASELINE_2026-12-18.md) for verified architecture boundaries, current CI/device evidence, privacy findings and the ordered P0/P1/P2 completion gates.
+
 ## Full project audit
 
 See the [latest maintenance and release audit](docs/SKYNET_MAINTENANCE_AUDIT_2026-12-09.md) for current mainline checks, PR states, build configuration, release gates and verified fixes. The [historical full audit](docs/SKYNET_FULL_AUDIT_2026-12-08.md) preserves the earlier project timeline and architecture review.
