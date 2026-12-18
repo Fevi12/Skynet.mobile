@@ -170,3 +170,12 @@ The next engineering objective is to turn the existing foundations into a reliab
 ## Acceptance rule
 
 A module is complete only when code, tests, documented permissions, error handling, privacy/security review and runtime evidence all exist. If physical-device evidence is unavailable, label the module `partial` or `foundation`. Never report a plan, prototype, CI build or design document as a working device capability.
+
+
+## Branch follow-up — 2026-12-18
+
+After the baseline review, PR #32 introduced the Android assistant entry points and a local DFIR evidence-integrity helper. CI exposed a concrete Android resource-linking defect: `skynet_voice_interaction.xml` referenced the nonexistent `android:supportsLaunchFromKeyguard` attribute. The attribute was removed in the branch. The same resource error caused CodeQL's Java/Kotlin autobuild to fail; the Python CodeQL analysis completed successfully on the earlier run.
+
+The branch then added `SkynetAiActivity`: user-configured Gemini 2.5 Flash chat over HTTPS, AES/GCM encryption of the API key using Android Keystore, foreground speech recognition through Android's recognizer intent, and Android TextToSpeech. The key is sent in the `x-goog-api-key` header, not in the URL. The activity is exposed from the Android home screen and the `ACTION_ASSIST` route. This is a client-side personal integration, not a production server-side gateway. Google warns that client applications carry API-key exposure risk; restrict the key and monitor its quota. No key is committed.
+
+**Verification boundary:** source changes are committed to `feature/android-agent-integration`; the latest CI run must pass on the final PR head. No APK is yet declared ready until build, lint, package/signature and artifact checks pass. No physical OnePlus test has been performed. Website Pages deploys from `main`, so branch-only changes are not live on the public website until reviewed and merged. Android, browser and Termux memory remain separate; no live cross-device sync is claimed.
