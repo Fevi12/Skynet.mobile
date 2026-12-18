@@ -62,6 +62,10 @@ See the [latest maintenance and release audit](docs/SKYNET_MAINTENANCE_AUDIT_202
 ## Repository health and audit
 The [2026-12-08 repository audit](docs/SKYNET_REPOSITORY_AUDIT_2026-12-08.md) records the inspected branch inventory, open pull request, CI evidence, capability boundaries and remaining release gates. It is a point-in-time audit, not a claim that all historical code or physical devices have been exhaustively tested.
 
+## Public launch and release audit
+
+The [18 December 2026 public launch, software and sustainability audit](docs/SKYNET_PUBLIC_LAUNCH_AUDIT_2026-12-18.md) records the current GitHub/website/Android findings, release blockers, online integration gaps, privacy and security controls, public-relations strategy, Norway-focused funding considerations and ordered completion backlog. It is a point-in-time remote audit; it does not claim physical-device or production-server verification.
+
 ## Public project page
 The [public project presentation](https://fevi12.github.io/Skynet.mobile/press.html) introduces SKYNET to visitors, testers and potential collaborators. A concise [public announcement and outreach brief](docs/PUBLIC_ANNOUNCEMENT.md) is available for sharing. Project capabilities and limitations are documented separately in the status page.
 
