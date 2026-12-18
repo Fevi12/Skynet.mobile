@@ -34,9 +34,7 @@ The website links to:
 
 `https://github.com/Fevi12/Skynet.mobile/releases/latest/download/SKYNET-debug.apk`
 
-GitHub's `releases/latest` endpoint resolves to the latest non-prerelease release. At audit time this was `android-203` from 8 December, not the newest testing prerelease or the latest feature-branch build. The website therefore risks labelling an old debug APK as the latest app.
-
-**Fix:** until a production-signed stable release exists, the primary download action should lead to the Releases page with an explicit “testing build” warning and clear instructions to select the newest verified prerelease. A future release API-backed download page may discover the newest eligible asset dynamically, show its version, commit and SHA-256, and fall back safely to the Releases page. Do not silently present a debug build as a stable release.
+GitHub's `releases/latest` endpoint resolves to the latest non-prerelease release. At audit time this was `android-203` from 8 December, not the newest testing prerelease or the latest feature-branch build. The website therefore risked labelling an old debug APK as the latest app. **This PR corrects the two main-page download actions to open the Releases page**, where the user can select the newest published build rather than receiving an old stable debug asset. The visible wording now directs users to choose a release. A future release API-backed download page may discover the newest eligible asset dynamically, show its version, commit and SHA-256, and fall back safely to the Releases page. Do not silently present a debug build as a stable release.
 
 ### P0 — No shared online runtime
 
