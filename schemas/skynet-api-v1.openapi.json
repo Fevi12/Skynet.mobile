@@ -1,0 +1,154 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SKYNET Shared API",
+    "version": "1.0.0",
+    "description": "Versioned contract for the future shared Android, web and Termux service. This is a specification only; it does not mean an API is deployed."
+  },
+  "servers": [],
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "operationId": "health",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Liveness probe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {"status": {"const": "ok"}},
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ready": {
+      "get": {
+        "operationId": "readiness",
+        "security": [],
+        "responses": {
+          "200": {"description": "Dependencies ready"},
+          "503": {"description": "A required dependency is unavailable"}
+        }
+      }
+    },
+    "/v1/devices": {
+      "get": {
+        "operationId": "listOwnedDevices",
+        "security": [{"apiSession": [], "csrfToken": []}, {"deviceBearer": []}],
+        "responses": {"200": {"description": "Only devices owned by the authenticated user"}, "401": {"description": "Authentication required"}}
+      }
+    },
+    "/v1/devices/enroll": {
+      "post": {
+        "operationId": "createDeviceEnrollmentChallenge",
+        "security": [{"apiSession": [], "csrfToken": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["device_name", "platform", "public_key"],
+                "properties": {
+                  "device_name": {"type": "string", "minLength": 1, "maxLength": 80},
+                  "platform": {"enum": ["android", "web", "termux"]},
+                  "public_key": {"type": "string", "minLength": 32, "maxLength": 4096}
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {"201": {"description": "Single-use, short-lived enrollment challenge"}, "401": {"description": "Authentication required"}}
+      }
+    },
+    "/v1/devices/{device_id}/revoke": {
+      "post": {
+        "operationId": "revokeOwnedDevice",
+        "security": [{"apiSession": [], "csrfToken": []}],
+        "parameters": [{"name": "device_id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}],
+        "responses": {"204": {"description": "Device and refresh credentials revoked"}, "404": {"description": "Device not found"}}
+      }
+    },
+    "/v1/sync/push": {
+      "post": {
+        "operationId": "pushSyncEnvelope",
+        "description": "The server must bind the origin device to the authenticated owner, enforce approved scopes, validate the shared envelope schema, and persist idempotently. Never trust a client-supplied owner ID.",
+        "security": [{"apiSession": [], "csrfToken": []}, {"deviceBearer": []}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "./sync-envelope-v1.schema.json"}}}
+        },
+        "responses": {"200": {"description": "Accepted or idempotent duplicate"}, "400": {"description": "Invalid envelope"}, "401": {"description": "Authentication failed"}, "403": {"description": "Scope or ownership denied"}, "409": {"description": "Revision conflict; no silent overwrite"}, "413": {"description": "Request too large"}, "429": {"description": "Rate or quota limit"}}
+      }
+    },
+    "/v1/sync/pull": {
+      "get": {
+        "operationId": "pullAuthorizedChanges",
+        "security": [{"apiSession": [], "csrfToken": []}, {"deviceBearer": []}],
+        "parameters": [
+          {"name": "cursor", "in": "query", "required": false, "schema": {"type": "string", "maxLength": 2048}},
+          {"name": "limit", "in": "query", "required": false, "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 50}}
+        ],
+        "responses": {"200": {"description": "Authorized changes and next opaque cursor"}, "401": {"description": "Authentication failed"}, "403": {"description": "Scope or ownership denied"}}
+      }
+    },
+    "/v1/conversations": {
+      "get": {
+        "operationId": "listOwnedConversations",
+        "security": [{"apiSession": [], "csrfToken": []}, {"deviceBearer": []}],
+        "responses": {"200": {"description": "Conversations owned by the authenticated user"}}
+      },
+      "post": {
+        "operationId": "createConversation",
+        "security": [{"apiSession": [], "csrfToken": []}, {"deviceBearer": []}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["title"], "properties": {"title": {"type": "string", "minLength": 1, "maxLength": 120}}, "additionalProperties": false}}}},
+        "responses": {"201": {"description": "Conversation created"}, "401": {"description": "Authentication failed"}}
+      }
+    },
+    "/v1/conversations/{conversation_id}/messages": {
+      "parameters": [{"name": "conversation_id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}],
+      "get": {
+        "operationId": "listOwnedMessages",
+        "security": [{"apiSession": [], "csrfToken": []}, {"deviceBearer": []}],
+        "responses": {"200": {"description": "Messages from an owned conversation"}, "404": {"description": "Conversation not found"}}
+      },
+      "post": {
+        "operationId": "appendMessage",
+        "description": "Provider calls require separate explicit provider consent and server-side provider credentials. HIVE/PDF excerpts are excluded unless separately approved.",
+        "security": [{"apiSession": [], "csrfToken": []}, {"deviceBearer": []}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["content", "consent"], "properties": {"content": {"type": "string", "minLength": 1, "maxLength": 20000}, "consent": {"type": "object", "required": ["store_conversation"], "properties": {"store_conversation": {"const": true}, "provider": {"enum": ["none", "gemini", "openai"]}, "send_hive_context": {"type": "boolean", "default": false}}, "additionalProperties": false}}, "additionalProperties": false}}}},
+        "responses": {"201": {"description": "Message accepted"}, "401": {"description": "Authentication failed"}, "403": {"description": "Consent or ownership denied"}, "429": {"description": "Rate or quota limit"}}
+      }
+    },
+    "/v1/me/export": {
+      "post": {
+        "operationId": "requestDataExport",
+        "security": [{"apiSession": [], "csrfToken": []}],
+        "responses": {"202": {"description": "Export queued; delivered through authenticated session"}, "401": {"description": "Authentication required"}}
+      }
+    },
+    "/v1/me/data": {
+      "delete": {
+        "operationId": "requestAccountDataDeletion",
+        "description": "Requires recent re-authentication and explicit confirmation. Revoke sessions/devices and propagate deletion tombstones before reporting completion.",
+        "security": [{"apiSession": [], "csrfToken": []}],
+        "responses": {"202": {"description": "Deletion request accepted"}, "401": {"description": "Authentication required"}, "409": {"description": "Recent re-authentication or confirmation required"}}
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiSession": {"type": "apiKey", "in": "cookie", "name": "skynet_session", "description": "Secure, HttpOnly, SameSite session cookie issued by a configured OIDC-backed identity service."},
+      "csrfToken": {"type": "apiKey", "in": "header", "name": "X-SKYNET-CSRF", "description": "CSRF token bound to the browser session."},
+      "deviceBearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT", "description": "Short-lived, audience-restricted device token issued after enrollment. Never a shared static token."}
+    }
+  }
+}
