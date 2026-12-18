@@ -3,7 +3,7 @@
 SKYNET Android 3.10 (versionCode 13) is the current app baseline, with a SKYNET OS 3.10 preview layered into the repository: a native Android assistant shell, local adaptive-learning consoles, a Linux/Termux CLI, a private-mesh protocol foundation, the SKYNET web dashboard and a local Python knowledge core. The module registry is the source of truth for implementation status; not every roadmap component is complete.
 
 ## Website
-The GitHub Pages site in `docs/` includes a multi-chat interface, browser speech input/output, local conversation history, APK downloads, and optional Google Gemini API integration. A Gemini API key is created by the user and stored only in browser local storage. Google free-tier limits and availability may change. Without a key, the website runs in a limited local mode; it is not a full language model.
+The GitHub Pages site in `docs/` includes a multi-chat interface, browser speech input/output, local conversation history, APK downloads, and optional Google Gemini API integration. A Gemini API key is entered by the user and kept in the current browser tab's session storage; it is sent directly to Google over HTTPS, not to a SKYNET server. Google free-tier limits and availability may change. Without a key, the website runs in a limited local mode; it is not a full language model.
 
 **Project transparency:** see the [public project status](https://fevi12.github.io/Skynet.mobile/status.html) for implemented capabilities, partial foundations, limitations and priorities. The [28-day execution plan](docs/SKYNET_28_DAY_EXECUTION_PLAN.md) defines verifiable work gates; it is a plan, not a claim that future work is already complete.
 
@@ -46,7 +46,7 @@ The Python module registry is validated by automated tests in GitHub Actions. Re
 GitHub Actions builds the SKYNET Android debug APK, verifies its package identity and APK signature, uploads a workflow artifact, and publishes successful builds as clearly labeled **testing-only prereleases**. These APKs are debug builds, not production-signed releases, and are never marked as the latest stable release. Open the [GitHub Releases page](https://github.com/Fevi12/Skynet.mobile/releases) and choose the newest testing prerelease when you want to test the app. Production signing and physical-device install/upgrade validation remain release gates.
 
 ## Privacy
-The static website does not send chat history to a SKYNET backend. If Gemini is configured, the current conversation context is sent directly from the browser to Google's API. Local media indexing is opt-in and bounded; source PDFs and recordings are not uploaded to GitHub or GitHub Pages. HIVE may contain private excerpts and must remain on the user's device; never commit its database. Do not paste secrets into public chats or commit them to Git.
+The static website does not send chat history to a SKYNET backend. If Gemini is configured, the current conversation context is sent directly from the browser to Google's API. The API key is held in tab-scoped session storage (not persistent local storage) and sent in the `x-goog-api-key` request header; this remains a user-managed client credential, not a server-side secret vault. Local media indexing is opt-in and bounded; source PDFs and recordings are not uploaded to GitHub or GitHub Pages. HIVE may contain private excerpts and must remain on the user's device; never commit its database. Do not paste secrets into public chats or commit them to Git.
 
 ## Smart Home and universal environment
 
