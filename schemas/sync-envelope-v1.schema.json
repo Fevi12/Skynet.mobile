@@ -58,7 +58,7 @@
       "type": "string",
       "maxLength": 80,
       "not": {
-        "pattern": "[Pp]assword|[Pp]asswd|[Ss]ecret|[Tt]oken|[Aa][Pp][Ii][_-]?[Kk]ey|[Pp]rivate[_-]?[Kk]ey|[Cc]redential|[Aa]ccount[_-]?[Nn]umber|[Pp]hone[_-]?[Nn]umber|[Gg][Pp][Ss]|[Ll]atitude|[Ll]ongitude|[Cc]oordinates|[Gg]eolocation|[Aa]ndroid[_-]?[Ii][Dd]|[Ii][Mm][Ee][Ii]|[Aa]bsolute[_-]?[Pp]ath|[Ff]ile[_-]?[Pp]ath"
+        "pattern": "[Pp]assword|[Pp]asswd|[Ss]ecret|[Tt]oken|[Aa][Pp][Ii][_-]?[Kk]ey|[Pp]rivate[_-]?[Kk]ey|[Cc]redential|[Aa]ccount[_-]?[Nn]umber|[Pp]hone[_-]?[Nn]umber|[Gg][Pp][Ss]|[Ll]atitude|[Ll]ongitude|[Cc]oordinates|[Gg]eolocation|[Aa]ndroid[_-]?[Ii][Dd]|[Ii][Mm][Ee][Ii]|[Aa]bsolute[_-]?[Pp]ath|[Ff]ile[_-]?[Pp]ath|[Ss]ession[_-]?[Ii][Dd]|[Bb]earer|[Aa]uth[_-]?[Hh]eader|[Ss]et[_-]?[Cc]ookie"
       }
     },
     "jsonValue": {
