@@ -27,8 +27,9 @@ def audit() -> list[str]:
         failures.append("Gemini API key must never be placed in a request URL.")
     if "gemini-3.8-flash" not in index:
         failures.append("The website must use the reviewed current Gemini default.")
-    if "gemini-2.5-flash" in index:
-        failures.append("The retired Gemini 2.5 Flash model must not remain selectable.")
+    for retired_model in ("gemini-2.5-flash", "gemini-2.0-flash"):
+        if retired_model in index:
+            failures.append(f"The retired Gemini model {retired_model} must not remain selectable.")
     if "generationConfig:{temperature" in index or "generationConfig: {temperature" in index:
         failures.append("Do not send unsupported sampling parameters to the selected Gemini 3.x model.")
     if "releases/latest/download" in index:
