@@ -60,6 +60,7 @@ public class MainActivity extends Activity {
     LinearLayout root=column();root.addView(label("SKYNET",30));root.addView(label("PERSONLIG ASSISTENT • SEARCH",13));root.addView(label("Klar • Android "+android.os.Build.VERSION.RELEASE,14));
     root.addView(label("Søk på nettet, apper og lokale data",19));
     input=new EditText(this);input.setSingleLine(true);input.setTextColor(Color.WHITE);input.setHintTextColor(Color.LTGRAY);input.setHint("Søk med SKYNET …");input.setPadding(dp(12),dp(10),dp(12),dp(10));input.setBackgroundColor(PANEL);root.addView(input,new LinearLayout.LayoutParams(-1,dp(54)));
+    root.addView(btn("✦  SKYNET AI-CHAT — online Gemini",()->startActivity(new Intent(this,SkynetAiActivity.class))));
     root.addView(btn("⌕  Søk på nettet (Google)",()->searchWeb()));
     root.addView(btn("▦  Finn installerte apper",()->searchApps()));
     root.addView(btn("▤  Søk i lokal logg",()->searchLocal()));
