@@ -41,6 +41,28 @@ class SharedApiContractTests(unittest.TestCase):
         self.assertIn("Never a shared static token",
                       schemes["deviceBearer"]["description"])
 
+    def test_provider_and_hive_context_require_separate_consent(self):
+        spec = json.loads(
+            (Path(__file__).resolve().parents[1]
+             / "schemas" / "skynet-api-v1.openapi.json").read_text(
+                 encoding="utf-8")
+        )
+        schema = spec["paths"][
+            "/v1/conversations/{conversation_id}/messages"
+        ]["post"]["requestBody"]["content"]["application/json"]["schema"]
+        consent = schema["properties"]["consent"]
+        self.assertEqual(consent["properties"]["provider_consent"]["default"], False)
+        self.assertEqual(consent["properties"]["hive_context_consent"]["default"], False)
+        self.assertEqual(len(consent["allOf"]), 2)
+        self.assertEqual(
+            consent["allOf"][0]["then"]["properties"]["provider_consent"]["const"],
+            True,
+        )
+        self.assertEqual(
+            consent["allOf"][1]["then"]["properties"]["hive_context_consent"]["const"],
+            True,
+        )
+
     def test_user_data_endpoints_require_browser_session_and_csrf(self):
         spec = json.loads(
             (Path(__file__).resolve().parents[1]
