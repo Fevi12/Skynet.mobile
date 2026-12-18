@@ -82,7 +82,7 @@ These changes remain on a pull-request branch until reviewed and merged. They ar
 6. **Protected main:** pull-request-only changes, required checks, no force-push/deletion, resolved review conversations and minimal bypass access.
 7. **Release integrity:** reviewed tags, production signing, SHA-256, SBOM/provenance, exact version/commit metadata, install/upgrade verification and rollback.
 
-Tracked in [Issue #34](https://github.com/Fevi12/Skynet.mobile/issues/34) and [Issue #35](https://github.com/Fevi12/Skynet.mobile/issues/35).
+Tracked in [Issue #34](https://github.com/Fevi12/Skynet.mobile/issues/34), [Issue #35](https://github.com/Fevi12/Skynet.mobile/issues/35) and [Issue #38](https://github.com/Fevi12/Skynet.mobile/issues/38).
 
 ### P1 — Reliability and maintainability
 
