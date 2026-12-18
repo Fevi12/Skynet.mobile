@@ -266,6 +266,9 @@ public final class HiveActivity extends Activity {
             results.setText(R.string.hive_url_invalid);
             return;
         }
+        // Consent is one-shot: the next request requires fresh user confirmation.
+        providerConsent.setChecked(false);
+        if (hiveContextConsent != null) hiveContextConsent.setChecked(false);
         status.setText("Sender forespørsel med uttrykkelig samtykke …");
         new Thread(() -> {
             HttpURLConnection connection = null;
