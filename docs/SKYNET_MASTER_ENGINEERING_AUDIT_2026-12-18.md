@@ -179,3 +179,23 @@ After the baseline review, PR #32 introduced the Android assistant entry points 
 The branch then added `SkynetAiActivity`: user-configured Gemini 2.5 Flash chat over HTTPS, AES/GCM encryption of the API key using Android Keystore, foreground speech recognition through Android's recognizer intent, and Android TextToSpeech. The key is sent in the `x-goog-api-key` header, not in the URL. The activity is exposed from the Android home screen and the `ACTION_ASSIST` route. This is a client-side personal integration, not a production server-side gateway. Google warns that client applications carry API-key exposure risk; restrict the key and monitor its quota. No key is committed.
 
 **Verification boundary:** source changes are committed to `feature/android-agent-integration`; the latest CI run must pass on the final PR head. No APK is yet declared ready until build, lint, package/signature and artifact checks pass. No physical OnePlus test has been performed. Website Pages deploys from `main`, so branch-only changes are not live on the public website until reviewed and merged. Android, browser and Termux memory remain separate; no live cross-device sync is claimed.
+
+
+### E. Why the Android app did not behave like a connected AI assistant
+
+**Observed in source**
+- The original home-screen search action opens Google Search inside a WebView. It is a web-search feature, not an AI chat route.
+- The existing `SkynetAiEngine`, `IntelligenceAi` and `CognitivePsychologyAi` classes perform local, rule-based text analysis. They do not call a hosted language model. Labels that implied remote modules were changed to explicitly say `LOCAL`.
+- The website's main chat uses a limited local fallback when no Gemini key is configured. Advanced answers require the user to configure a Gemini key in that browser.
+- Android had no AI provider chat screen or provider credential setup in the reviewed source.
+
+**Branch changes**
+- Added `SkynetAiActivity` with Gemini 2.5 Flash `generateContent` calls over HTTPS.
+- API key is encrypted at rest using an AES/GCM key generated in Android Keystore; requests send the key in the `x-goog-api-key` header rather than a URL query parameter.
+- Added an explicit home-screen route and an `ACTION_ASSIST` route into the AI chat.
+- Browser Gemini now sends the key in the `x-goog-api-key` header and keeps it in per-tab `sessionStorage`, not persistent `localStorage`.
+
+**Remaining limitations**
+- A user-supplied Gemini API key is still required. No key is bundled. Google warns that direct client-side API-key use carries exposure risk; restrict the key to the Gemini API and set usage limits.
+- This is a personal client integration, not a protected server-side provider gateway. There is no shared backend for Android/web/Termux, no synchronized chat history and no centralized account or billing layer.
+- Gemini requests have not been validated with a real user key in a live app session. Build/lint/CodeQL and physical-device checks remain release gates.
