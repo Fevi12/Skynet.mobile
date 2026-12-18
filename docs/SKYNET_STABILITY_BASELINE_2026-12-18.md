@@ -55,7 +55,7 @@ A green CI build proves only the checks that actually ran. It does not prove liv
 ### 2.5 Public privacy
 
 - The public support page contained personal bank-transfer details. The hardening PR removes those details from the current page and states that no verified public payment provider is configured.
-- Removing a value from the latest page does **not** remove it from earlier Git commits, forks, caches or downloaded archives. A separate, carefully coordinated history-redaction task is needed if the historical copies must be purged. Do not force-push a rewritten public history without a reviewed backup and repository-owner approval.
+- Removing a value from the latest page does **not** remove it from earlier Git commits, forks, caches or downloaded archives. A separate, carefully coordinated [history-redaction task (Issue #37)](https://github.com/Fevi12/Skynet.mobile/issues/37) is needed if the historical copies must be purged. Do not force-push a rewritten public history without a reviewed backup and repository-owner approval.
 
 ## 3. Changes prepared in hardening PR #36
 
