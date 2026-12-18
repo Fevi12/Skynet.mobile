@@ -308,14 +308,22 @@ public final class SkynetAiActivity extends Activity {
         InputStream stream = code >= 200 && code < 300
                 ? connection.getInputStream() : connection.getErrorStream();
         StringBuilder response = new StringBuilder();
-        if (stream != null) {
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-                String line;
-                while ((line = reader.readLine()) != null) response.append(line);
+        try {
+            if (stream != null) {
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        response.append(line);
+                        if (response.length() > 1_000_000) {
+                            throw new IllegalStateException("Gemini-svaret overskrider størrelsesgrensen på 1 MB.");
+                        }
+                    }
+                }
             }
+        } finally {
+            connection.disconnect();
         }
-        connection.disconnect();
 
         JSONObject parsed = new JSONObject(response.toString());
         if (code < 200 || code >= 300) {
