@@ -208,6 +208,12 @@
       "name": "Responsible AI & Biometrics Policy",
       "status": "foundation",
       "scope": "Research notes on agentic systems, neuroevolution, functional self-models and EU AI Act. Emotion inference, covert camera monitoring, face identification and person profiling are explicit non-goals; no biometric model or camera pipeline is implemented."
+    },
+    {
+      "id": "dfir-evidence-lab",
+      "name": "SKYNET Digital Forensics & Evidence Lab",
+      "status": "partial",
+      "scope": "Offline, user-selected regular-file evidence manifests with streaming SHA-256, case/examiner provenance, tamper-evident manifest verification and optional evidence-file rehash. No disk imaging, deleted-file recovery, device extraction, remote collection, surveillance or claim of court certification. Autopsy/Sleuth Kit integration is documented as an optional authorized desktop workflow, not bundled into Android."
     }
   ],
   "notes": [
