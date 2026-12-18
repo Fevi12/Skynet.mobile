@@ -13,7 +13,7 @@ python -m pip install pypdf
 python -m skynet_core.hive_server --init-token
 \`\`\`
 
-The token is generated once under \`~/.skynet_private/hive_api.token\` with owner-only permissions. Do not paste it into GitHub, a chat, a website, or a public issue.
+The token is generated once under \`~/.skynet_private/hive_api.token\` with owner-only permissions. Never paste it into GitHub, chat, source code, issue trackers, or a URL. Enter it only in the official SKYNET client you intentionally use, on a device/browser you control; the Community client keeps it in session storage for that browser tab session.
 
 ## Start locally (safe default)
 
@@ -44,7 +44,7 @@ Do not upload private keys or token files to GitHub.
 ## Important boundaries
 
 - This API retrieves source excerpts. It is not yet a generative LLM and will not invent a prose answer unsupported by source text.
-- The HIVE website now has an optional connection panel. On the same phone as Termux, it can target `http://127.0.0.1:8766`, use the one-time token, import selected PDFs to the Termux database, and query that database. Chrome may ask permission for local-network access. The Android HIVE screen can also query `http://localhost:8766` with the same token; Android's network security config permits cleartext only to `localhost` and denies it everywhere else. The Android app retains a separate offline index for documents imported directly into the app.
+- The HIVE website has an optional connection panel. On the same phone as Termux, it can target `http://127.0.0.1:8766`, import selected PDFs, and query the Termux database. For browser requests from GitHub Pages, the server must allow the exact origin with `--allow-origin https://fevi12.github.io`; without it, browser CORS checks reject the request. Chrome may also ask permission for local-network access. A loopback-only server can be started with `python -m skynet_core.hive_server --allow-origin https://fevi12.github.io`. The Android HIVE screen can query `http://localhost:8766` with the same token; Android's network security config permits cleartext only to `localhost` and denies it elsewhere. The Android app retains a separate offline index for documents imported directly into the app.
 - Do not put PDF files, extracted text, SQLite databases, exports, tokens, certificates, or personal device paths in the public repository.
 - The API must be paired with the website and Android client using a secure HTTPS origin and explicit user-provided server address/token.
 
@@ -71,4 +71,4 @@ The authenticated server also provides a small SQLite-backed community API. It s
 - `{"action":"messages","room":"Generelt"}` — retrieve recent room messages.
 - `{"action":"send_message","author":"...","room":"Generelt","body":"..."}` — send a message.
 
-Community records are stored separately in `~/.skynet_private/hive_knowledge_community.db` (derived from the configured HIVE DB path). The same token protects these routes. The current Community website remains a local-browser prototype; it does not yet call these endpoints, and server-side accounts, permissions, realtime delivery, moderation, and file transfer are not implemented. Do not treat localStorage messages as synced or backed up.
+Community records are stored separately in `~/.skynet_private/hive_knowledge_community.db` (derived from the configured HIVE DB path). The same token protects these routes. The Community website calls these endpoints after the user enters the server address and bearer token; its connection check now verifies an authenticated API request before reporting success. The website stores the server address and token in session storage for the current browser session. The Community client persists only the display-name preference in localStorage; server posts, replies and messages are not written there, and the previous cached community-record key is cleared during migration. The server uses one shared bearer token, not individual accounts: author/profile names are caller-supplied labels and are not authenticated identities. Anyone holding the shared token can read and modify all community records. This is a private single-trust-group prototype, not a public or multi-tenant community. Server-side per-user accounts, roles/permissions, realtime delivery, moderation, abuse controls, and file transfer are not implemented. Back up the community SQLite database separately; browser-local cached state is not a backup.

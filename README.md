@@ -1,19 +1,19 @@
-# SKYNET Mobile
+# SKYNET
 
 SKYNET Android 3.10 (versionCode 13) is the current app baseline, with a SKYNET OS 3.10 preview layered into the repository: a native Android assistant shell, local adaptive-learning consoles, a Linux/Termux CLI, a private-mesh protocol foundation, the SKYNET web dashboard and a local Python knowledge core. The module registry is the source of truth for implementation status; not every roadmap component is complete.
 
 ## Website
 The GitHub Pages site in `docs/` includes a multi-chat interface, browser speech input/output, local conversation history, APK downloads, and optional Google Gemini API integration. A Gemini API key is created by the user and stored only in browser local storage. Google free-tier limits and availability may change. Without a key, the website runs in a limited local mode; it is not a full language model.
 
-**Project transparency:** see the [public project status](https://fevi12.github.io/Skynet.mobile/status.html) for implemented capabilities, partial foundations, limitations and priorities. The [28-day execution plan](docs/SKYNET_28_DAY_EXECUTION_PLAN.md) defines verifiable work gates; it is a plan, not a claim that future work is already complete.
+**Project transparency:** see the [public project status](https://fevi12.github.io/Skynet.mobile/status.html) for implemented capabilities, partial foundations, limitations and priorities. The [14 December repository audit](docs/SKYNET_REPOSITORY_AUDIT_2026-12-14.md) records verified checks, security boundaries and release blockers. The [28-day execution plan](docs/SKYNET_28_DAY_EXECUTION_PLAN.md) defines verifiable work gates; it is a plan, not a claim that future work is already complete.
 
 **God's Eye View:** open [the map and timeline](https://fevi12.github.io/Skynet.mobile/godseye.html). The current implementation provides a MapLibre map, GeoJSON demo events and route, a time filter, and a validated local event-store foundation. The visible map records are synthetic demonstration data. This page does not receive live phone location, sensor feeds, or remote device telemetry. See [the architecture and integration plan](docs/SKYNET_GODSEYE_ARCHITECTURE.md).
 
 The God's Eye self-model panel displays the published module registry snapshot. This is release information, not live phone telemetry. The browser HIVE panel currently imports text/Markdown locally; it does not automatically access Android storage or the Termux HIVE database.
 
 ## Android
-The current Android baseline is version 3.10 (versionCode 13; application ID `no.skynet.mobile`). Cleartext network traffic is disabled; a future Termux companion must use authenticated TLS and explicit device pairing.
-The Android app includes native search, app discovery, manual speech input, text-to-speech, local AI modules, device/network status, optional local audit logs, and Android HIVE for user-selected bounded TXT/Markdown import and source-line search. Android HIVE uses a private app database separate from Termux HIVE. No always-on microphone or hidden device control.
+The current Android baseline is version 3.10 (versionCode 13; application ID `no.skynet.mobile`). Cleartext traffic is disabled except the explicit loopback `localhost` connection used by the optional local Termux HIVE service; LAN access requires TLS, an explicit origin allowlist and the private bearer token.
+The Android app includes native search, app discovery, manual speech input, text-to-speech, local AI modules, device/network status, optional local audit logs, and Android HIVE for user-selected bounded TXT/Markdown and PDF import with source-line/page provenance. Android HIVE uses a private app database separate from Termux HIVE. No always-on microphone or hidden device control.
 
 ## Local core
 The Python core includes:
@@ -31,6 +31,18 @@ python -m skynet_core.hive_cli search "your search terms"
 ```
 
 See `docs/SKYNET_AI_FUTURE_ROADMAP.md` for curated GitHub AI architecture research, `docs/SKYNET_OS_ARCHITECTURE.md` for the private operating-layer design, `docs/SKYNET_OS_CLI.md` for Linux/Termux commands, and `docs/SKYNET_COMPLETION_BLUEPRINT.md` for verified completion gates and remaining work, `docs/SKYNET_HIVE_SEARCH.md` for local search commands, `docs/SKYNET_ANDROID_HIVE.md` for Android import boundaries, `docs/SKYNET_UNIFIED_3_3_MEDIA.md` for media ingestion boundaries, `docs/SKYNET_SELF_MODEL.md` for the functional self-model, and `docs/SKYNET_GODSEYE_ARCHITECTURE.md` for the God's Eye roadmap.
+
+## SKYNET 4.0 — Mobile + Desktop
+
+The next architecture track defines SKYNET OS as a mobile + desktop platform family with a shared, local-first Core. It is a proposal, not a claim that an OS image or live cross-device runtime already exists.
+
+- [SKYNET OS 4.0 architecture and milestone gates](docs/SKYNET_OS_V4_BLUEPRINT.md)
+- [Open-source mobile and desktop OS research catalogue](docs/SKYNET_OS_RESEARCH_CATALOG_2026-12.md)
+- [Automatic CI/CD, release and device-sync plan](docs/SKYNET_AUTOMATION_AND_SYNC_PLAN.md)
+- [Closed-network, offline and trust architecture](docs/SKYNET_CLOSED_NETWORK_AND_TRUST_ARCHITECTURE.md)
+- [SKYNET personality specification](identity/PERSONALITY.md)
+- [Vision, voice, terminal and OS integration](docs/SKYNET_VISION_VOICE_TERMINAL_OS.md)
+- [Public presence and distribution strategy](docs/SKYNET_PUBLIC_PRESENCE.md)
 
 ## SKYNET OS preview
 

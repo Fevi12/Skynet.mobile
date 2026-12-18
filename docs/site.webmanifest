@@ -1,0 +1,13 @@
+{
+  "name": "SKYNET",
+  "short_name": "SKYNET",
+  "description": "SKYNET personlig AI-assistent",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#040a07",
+  "theme_color": "#06100b",
+  "icons": [
+    {"src": "./assets/skynet-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
