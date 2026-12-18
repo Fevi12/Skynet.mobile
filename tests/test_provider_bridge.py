@@ -4,7 +4,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 from skynet_core.provider_bridge import (
-    MAX_PROMPT_CHARS, ProviderError, call_provider, compare_providers,
+    MAX_PROMPT_CHARS, MODELS, ProviderError, call_provider, compare_providers,
 )
 
 
@@ -20,6 +20,9 @@ class FakeResponse:
 
 
 class ProviderBridgeTests(unittest.TestCase):
+    def test_default_gemini_model_uses_supported_current_model(self):
+        self.assertEqual(MODELS["gemini"][2], "gemini-3.8-flash")
+
     def test_missing_key_fails_without_network(self):
         with patch("skynet_core.provider_bridge.urlopen") as mocked:
             with self.assertRaises(ProviderError):
