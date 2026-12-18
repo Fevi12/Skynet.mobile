@@ -114,6 +114,9 @@ jobs:
           print(f"README local links: OK ({checked} local links checked)")
           PY
 
+      - name: Validate public website security contract
+        run: python tools/verify_web_security.py
+
       - name: Validate module registry and run tests
         run: |
           set -euo pipefail
