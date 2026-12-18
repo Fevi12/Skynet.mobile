@@ -15,7 +15,7 @@
       "id": "online-ai-chat",
       "name": "Online AI Chat",
       "status": "partial",
-      "scope": "Android Gemini 2.5 Flash chat over HTTPS with user-supplied API key encrypted at rest using Android Keystore; browser Gemini remains user-key direct API integration with browser-local history; no shared server-side provider gateway, centralized secret vault or cross-device conversation sync."
+      "scope": "Android Gemini 3.8 Flash chat over HTTPS with user-supplied API key encrypted at rest using Android Keystore; browser Gemini remains user-key direct API integration with browser-local history; no shared server-side provider gateway, centralized secret vault or cross-device conversation sync."
     },
     {
       "id": "hive",
