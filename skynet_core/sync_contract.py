@@ -15,6 +15,7 @@ from typing import Any
 MAX_RECORDS = 100
 MAX_ENVELOPE_BYTES = 1_000_000
 MAX_RECORD_BYTES = 64_000
+MAX_PAYLOAD_DEPTH = 8
 ALLOWED_TYPES = {"hive.note", "mind.memory", "status.snapshot"}
 REQUIRED_SCOPES = {
     "hive.note": "hive.records",
@@ -25,7 +26,12 @@ _FORBIDDEN_KEYS = {
     "password", "passwd", "secret", "token", "access_token", "refresh_token",
     "private_key", "seed", "account_number", "phone_number", "imei",
     "android_id", "precise_location", "gps_coordinates", "absolute_path",
+    "api_key", "gemini_api_key", "openai_api_key", "authorization",
+    "cookie", "client_secret", "credentials", "credential", "file_path",
+    "latitude", "longitude", "coordinates", "geolocation", "imei",
+    "session_id", "bearer", "auth_header", "set_cookie",
 }
+_FORBIDDEN_NORMALIZED_KEYS = {key.replace("_", "") for key in _FORBIDDEN_KEYS}
 
 
 def _canonical(value: Any) -> bytes:
@@ -53,13 +59,23 @@ def _uuid(value: Any, field: str) -> str:
 
 
 def _check_payload(value: Any, depth: int = 0) -> None:
-    if depth > 8:
+    if depth > MAX_PAYLOAD_DEPTH:
         raise ValueError("payload nesting exceeds 8 levels")
     if isinstance(value, dict):
         for key, child in value.items():
             if not isinstance(key, str) or len(key) > 80:
                 raise ValueError("payload keys must be bounded strings")
-            if key.lower() in _FORBIDDEN_KEYS:
+            normalized_key = "".join(char for char in key.lower() if char.isalnum())
+            sensitive_name = (
+                normalized_key in _FORBIDDEN_NORMALIZED_KEYS
+                or any(marker in normalized_key for marker in (
+                    "password", "passwd", "secret", "token", "apikey",
+                    "privatekey", "credential", "accountnumber", "phonenumber",
+                    "preciselocation", "gpscoordinates", "geolocation",
+                    "latitude", "longitude", "coordinates", "androidid",
+                ))
+            )
+            if sensitive_name:
                 raise ValueError(f"payload contains prohibited field: {key}")
             _check_payload(child, depth + 1)
     elif isinstance(value, list):
@@ -114,7 +130,7 @@ def validate_sync_envelope(value: Any) -> dict[str, Any]:
             raise ValueError("duplicate record_id in envelope")
         seen.add(record_id)
         kind = record["record_type"]
-        if kind not in ALLOWED_TYPES or REQUIRED_SCOPES[kind] not in scopes:
+        if not isinstance(kind, str) or kind not in ALLOWED_TYPES or REQUIRED_SCOPES[kind] not in scopes:
             raise ValueError("record type is not covered by an approved scope")
         revision = record["revision"]
         if type(revision) is not int or not 1 <= revision <= 2**31 - 1:

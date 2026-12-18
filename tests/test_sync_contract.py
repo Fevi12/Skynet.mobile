@@ -45,6 +45,40 @@ class SyncContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "prohibited"):
             validate_sync_envelope({**self.envelope, "records": [bad_record]})
 
+    def test_credential_and_location_key_variants_are_rejected(self):
+        forbidden_payloads = [
+            {"apiKey": "x"},
+            {"gemini_api_key": "x"},
+            {"x-goog-api-key": "x"},
+            {"refreshToken": "x"},
+            {"client-secret": "x"},
+            {"nested": {"privateKey": "x"}},
+            {"gpsCoordinates": [1, 2]},
+            {"latitude": 59.9, "longitude": 10.7},
+            {"filePath": "/private/example"},
+            {"sessionId": "x"},
+            {"bearer": "x"},
+            {"authHeader": "x"},
+            {"setCookie": "x"},
+            {"imei": "x"},
+        ]
+        for payload in forbidden_payloads:
+            with self.subTest(payload=payload):
+                bad_record = {**self.record, "payload": payload}
+                with self.assertRaisesRegex(ValueError, "prohibited"):
+                    validate_sync_envelope({
+                        **self.envelope, "records": [bad_record],
+                    })
+
+    def test_unhashable_record_type_is_rejected_as_validation_error(self):
+        for invalid_type in ([], {}):
+            with self.subTest(record_type=invalid_type):
+                bad_record = {**self.record, "record_type": invalid_type}
+                with self.assertRaisesRegex(ValueError, "record type"):
+                    validate_sync_envelope({
+                        **self.envelope, "records": [bad_record],
+                    })
+
     def test_duplicate_record_ids_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             validate_sync_envelope({**self.envelope, "records": [self.record, self.record]})
@@ -56,6 +90,16 @@ class SyncContractTests(unittest.TestCase):
         too_many = {**self.envelope, "records": [self.record] * 101}
         with self.assertRaises(ValueError):
             validate_sync_envelope(too_many)
+
+    def test_payload_nesting_depth_is_bounded(self):
+        payload = {"value": "safe"}
+        for _ in range(9):
+            payload = {"nested": payload}
+        bad_record = {**self.record, "payload": payload}
+        with self.assertRaisesRegex(ValueError, "nesting"):
+            validate_sync_envelope({
+                **self.envelope, "records": [bad_record],
+            })
 
     def test_naive_timestamps_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "timezone"):

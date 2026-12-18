@@ -1,3 +1,7 @@
+## Cross-device synchronization
+
+The [cross-device synchronization rollout](docs/SKYNET_CROSS_DEVICE_SYNC_ROLLOUT.md) defines the shared API, identity, consent, offline queue, conflict, deletion and release gates for Android, website and Termux/HIVE. Synchronization is not yet live; the existing peer transport is a foundation, not a production shared account service.
+
 # SKYNET Mobile
 
 SKYNET Android 3.10 (versionCode 13) is the current app baseline, with a SKYNET OS 3.10 preview layered into the repository: a native Android assistant shell, local adaptive-learning consoles, a Linux/Termux CLI, a private-mesh protocol foundation, the SKYNET web dashboard and a local Python knowledge core. The module registry is the source of truth for implementation status; not every roadmap component is complete.
