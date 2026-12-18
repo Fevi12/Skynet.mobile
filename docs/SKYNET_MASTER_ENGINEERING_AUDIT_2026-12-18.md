@@ -176,7 +176,7 @@ A module is complete only when code, tests, documented permissions, error handli
 
 After the baseline review, PR #32 introduced the Android assistant entry points and a local DFIR evidence-integrity helper. CI exposed a concrete Android resource-linking defect: `skynet_voice_interaction.xml` referenced the nonexistent `android:supportsLaunchFromKeyguard` attribute. The attribute was removed in the branch. The same resource error caused CodeQL's Java/Kotlin autobuild to fail; the Python CodeQL analysis completed successfully on the earlier run.
 
-The branch then added `SkynetAiActivity`: user-configured Gemini 2.5 Flash chat over HTTPS, AES/GCM encryption of the API key using Android Keystore, foreground speech recognition through Android's recognizer intent, and Android TextToSpeech. The key is sent in the `x-goog-api-key` header, not in the URL. The activity is exposed from the Android home screen and the `ACTION_ASSIST` route. This is a client-side personal integration, not a production server-side gateway. Google warns that client applications carry API-key exposure risk; restrict the key and monitor its quota. No key is committed.
+The branch then added `SkynetAiActivity`: user-configured Gemini 3.8 Flash chat over HTTPS, AES/GCM encryption of the API key using Android Keystore, foreground speech recognition through Android's recognizer intent, and Android TextToSpeech. The key is sent in the `x-goog-api-key` header, not in the URL. The activity is exposed from the Android home screen and the `ACTION_ASSIST` route. This is a client-side personal integration, not a production server-side gateway. Google warns that client applications carry API-key exposure risk; restrict the key and monitor its quota. No key is committed.
 
 **Verification boundary:** source changes are committed to `feature/android-agent-integration`; the latest CI run must pass on the final PR head. No APK is yet declared ready until build, lint, package/signature and artifact checks pass. No physical OnePlus test has been performed. Website Pages deploys from `main`, so branch-only changes are not live on the public website until reviewed and merged. Android, browser and Termux memory remain separate; no live cross-device sync is claimed.
 
@@ -190,7 +190,7 @@ The branch then added `SkynetAiActivity`: user-configured Gemini 2.5 Flash chat 
 - Android had no AI provider chat screen or provider credential setup in the reviewed source.
 
 **Branch changes**
-- Added `SkynetAiActivity` with Gemini 2.5 Flash `generateContent` calls over HTTPS.
+- Added `SkynetAiActivity` with Gemini 3.8 Flash `generateContent` calls over HTTPS.
 - API key is encrypted at rest using an AES/GCM key generated in Android Keystore; requests send the key in the `x-goog-api-key` header rather than a URL query parameter.
 - Added an explicit home-screen route and an `ACTION_ASSIST` route into the AI chat.
 - Browser Gemini now sends the key in the `x-goog-api-key` header and keeps it in per-tab `sessionStorage`, not persistent `localStorage`.
