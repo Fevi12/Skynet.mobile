@@ -29,6 +29,12 @@ class SyncSchemaDriftTests(unittest.TestCase):
         self.assertEqual(schema["properties"]["records"]["maxItems"],
                          sync_contract.MAX_RECORDS)
         self.assertEqual(schema["properties"]["records"]["minItems"], 1)
+        self.assertEqual(schema["x-skynet-max-envelope-bytes"],
+                         sync_contract.MAX_ENVELOPE_BYTES)
+        self.assertEqual(schema["x-skynet-max-record-bytes"],
+                         sync_contract.MAX_RECORD_BYTES)
+        self.assertEqual(schema["x-skynet-max-payload-depth"],
+                         sync_contract.MAX_PAYLOAD_DEPTH)
 
     def test_schema_is_strict_at_envelope_and_record_boundaries(self):
         path = Path(__file__).resolve().parents[1] / "schemas" / "sync-envelope-v1.schema.json"
