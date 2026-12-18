@@ -56,6 +56,11 @@ class SyncContractTests(unittest.TestCase):
             {"gpsCoordinates": [1, 2]},
             {"latitude": 59.9, "longitude": 10.7},
             {"filePath": "/private/example"},
+            {"sessionId": "x"},
+            {"bearer": "x"},
+            {"authHeader": "x"},
+            {"setCookie": "x"},
+            {"imei": "x"},
         ]
         for payload in forbidden_payloads:
             with self.subTest(payload=payload):
