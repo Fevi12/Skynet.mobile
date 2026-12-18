@@ -53,8 +53,8 @@ public final class SkynetVoiceInteractionSession extends VoiceInteractionSession
         open.setText("Åpne SKYNET");
         open.setAllCaps(false);
         open.setOnClickListener(v -> {
-            Intent launch = getContext().getPackageManager()
-                .getLaunchIntentForPackage(getContext().getPackageName());
+            Intent launch = new Intent(getContext(), MainActivity.class);
+            launch.setAction(Intent.ACTION_ASSIST);
             if (launch != null) {
                 launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 try {
