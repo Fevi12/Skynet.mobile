@@ -55,16 +55,18 @@ public class MainActivity extends Activity {
   @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);personality=new SkynetPersonality(this);
     distributedMemory=new SkynetMemoryStore(this);
     recovery=new SkynetRecovery(this);
-    tts=new TextToSpeech(this,x->{if(x==TextToSpeech.SUCCESS){int r=tts.setLanguage(new Locale("nb","NO"));ttsReady=r!=TextToSpeech.LANG_MISSING_DATA&&r!=TextToSpeech.LANG_NOT_SUPPORTED;}});home();audit("app_started");}
+    tts=new TextToSpeech(this,x->{if(x==TextToSpeech.SUCCESS){int r=tts.setLanguage(new Locale("nb","NO"));ttsReady=r!=TextToSpeech.LANG_MISSING_DATA&&r!=TextToSpeech.LANG_NOT_SUPPORTED;}});if(Intent.ACTION_ASSIST.equals(getIntent().getAction())){startActivity(new Intent(this,SkynetAiActivity.class));finish();return;}home();audit("app_started");}
   void home(){
     LinearLayout root=column();root.addView(label("SKYNET",30));root.addView(label("PERSONLIG ASSISTENT • SEARCH",13));root.addView(label("Klar • Android "+android.os.Build.VERSION.RELEASE,14));
     root.addView(label("Søk på nettet, apper og lokale data",19));
     input=new EditText(this);input.setSingleLine(true);input.setTextColor(Color.WHITE);input.setHintTextColor(Color.LTGRAY);input.setHint("Søk med SKYNET …");input.setPadding(dp(12),dp(10),dp(12),dp(10));input.setBackgroundColor(PANEL);root.addView(input,new LinearLayout.LayoutParams(-1,dp(54)));
+    root.addView(btn("✦  SKYNET AI-CHAT — online Gemini",()->startActivity(new Intent(this,SkynetAiActivity.class))));
     root.addView(btn("⌕  Søk på nettet (Google)",()->searchWeb()));
     root.addView(btn("▦  Finn installerte apper",()->searchApps()));
     root.addView(btn("▤  Søk i lokal logg",()->searchLocal()));
     root.addView(btn("🎙  Stemmesøk",this::listen));
     root.addView(btn("🗣  Åpne systemassistent (Hey Google)",()->{boolean ok=GoogleAssistantBridge.openSystemAssistant(this);audit("assistant_launch:"+ok);if(!ok)reply("Fant ingen tilgjengelig systemassistent.");}));
+    root.addView(btn("⚙  Velg SKYNET som standardassistent",this::requestAssistantRole));
     root.addView(btn("📡  Wi-Fi + Bluetooth-analyse",this::deviceIntel));
     root.addView(btn("⌚  SKYNET klokkehelse — Health Connect",()->startActivity(new Intent(this,WearableHealthActivity.class))));
     root.addView(btn("🔎  SKYNET BLE sikkerhetsskann (10 sek)",()->startActivity(new Intent(this,BluetoothAuditActivity.class))));
@@ -86,6 +88,25 @@ public class MainActivity extends Activity {
     CheckBox cb=new CheckBox(this);cb.setText(R.string.audit_log_toggle);cb.setTextColor(Color.WHITE);cb.setChecked(auditOn);cb.setOnCheckedChangeListener((v,on)->{auditOn=on;if(on)audit("audit_enabled");});root.addView(cb);
     root.addView(label("Ingen bakgrunnslytting. Mikrofonen brukes manuelt. Lokal logg lagres på enheten.",12));
     ScrollView sc=new ScrollView(this);sc.addView(root);setContentView(sc);
+  }
+  void requestAssistantRole(){
+    try{
+      if(android.os.Build.VERSION.SDK_INT>=29){
+        android.app.role.RoleManager roles=getSystemService(android.app.role.RoleManager.class);
+        if(roles!=null&&roles.isRoleAvailable(android.app.role.RoleManager.ROLE_ASSISTANT)){
+          if(roles.isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT)){
+            reply("SKYNET er allerede valgt som standardassistent.");
+          }else{
+            startActivityForResult(roles.createRequestRoleIntent(android.app.role.RoleManager.ROLE_ASSISTANT),5205);
+          }
+          return;
+        }
+      }
+      startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
+    }catch(Exception e){
+      audit("assistant_role_request_failed:"+e.getClass().getSimpleName());
+      reply("Kunne ikke åpne Androids valg for standardassistent. Åpne Innstillinger → Apper → Standardapper → Digital assistent.");
+    }
   }
   void openProjectPage(String page){try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://fevi12.github.io/Skynet.mobile/"+page)));}catch(Exception e){reply("Kunne ikke åpne SKYNET-prosjektsiden.");}}
   String query(){return input==null?"":input.getText().toString().trim();}

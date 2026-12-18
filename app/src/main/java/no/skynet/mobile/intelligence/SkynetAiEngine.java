@@ -10,11 +10,11 @@ public final class SkynetAiEngine {
 
         result.append("SKYNET MIND\n");
         result.append("================================\n");
-        result.append("COGNITIVE CORE: ACTIVE\n");
-        result.append("STRATEGIC MIND: CONNECTED\n");
-        result.append("INTELLIGENCE AI: CONNECTED\n");
-        result.append("PSYCHOLOGY AI: CONNECTED\n");
-        result.append("SENTINEL: CONNECTED\n\n");
+        result.append("COGNITIVE CORE: LOCAL\n");
+        result.append("STRATEGIC ANALYSIS: LOCAL\n");
+        result.append("INTELLIGENCE ANALYSIS: LOCAL\n");
+        result.append("TEXT ANALYSIS: LOCAL\n");
+        result.append("SENTINEL SNAPSHOT: LOCAL\n\n");
 
         result.append(StrategicMind.analyze(prompt));
         result.append("\n\n");
