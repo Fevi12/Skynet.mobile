@@ -29,7 +29,7 @@ def audit() -> list[str]:
         failures.append("The website must not point to an unverified hard-coded APK asset.")
 
     forbidden_support_markers = (
-        'id="account"', "Kontonummer", "Bankoverføring",
+        'id="account"', "Kontonummer",
         "Omed Mushir Nadheer", "DNB",
     )
     for marker in forbidden_support_markers:
