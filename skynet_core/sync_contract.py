@@ -30,6 +30,7 @@ _FORBIDDEN_KEYS = {
     "latitude", "longitude", "coordinates", "geolocation", "imei",
     "session_id", "bearer", "auth_header", "set_cookie",
 }
+_FORBIDDEN_NORMALIZED_KEYS = {key.replace("_", "") for key in _FORBIDDEN_KEYS}
 
 
 def _canonical(value: Any) -> bytes:
@@ -64,9 +65,8 @@ def _check_payload(value: Any, depth: int = 0) -> None:
             if not isinstance(key, str) or len(key) > 80:
                 raise ValueError("payload keys must be bounded strings")
             normalized_key = "".join(char for char in key.lower() if char.isalnum())
-            forbidden_normalized = {item.replace("_", "") for item in _FORBIDDEN_KEYS}
             sensitive_name = (
-                normalized_key in forbidden_normalized
+                normalized_key in _FORBIDDEN_NORMALIZED_KEYS
                 or any(marker in normalized_key for marker in (
                     "password", "passwd", "secret", "token", "apikey",
                     "privatekey", "credential", "accountnumber", "phonenumber",
