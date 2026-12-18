@@ -1,14 +1,22 @@
 # SKYNET – inntekts- og bærekraftsplan
 
-**Status:** Strategisk plan, ikke et løfte om inntekt eller en beskrivelse av tjenester som allerede er tilgjengelige.
+**Status:** planlegging. Ingen verifisert offentlig betalingsleverandør er konfigurert, og den offentlige støttesiden tar ikke imot betaling.  
+**Standard valuta for fremtidig visning/regnskap:** NOK.
 
 ## Mål
 
-SKYNET skal kunne finansiere vedlikehold og gi utvikleren en rimelig mulighet til å få betalt for dokumentert arbeid. Inntekt skal komme fra reell verdi, tydelige vilkår og frivillige eller avtalte betalinger – ikke press eller villedende påstander.
+SKYNET skal kunne finansiere vedlikehold og gi utvikleren en bærekraftig mulighet til å få betalt for dokumentert arbeid. Inntekt skal komme fra reell verdi, tydelige vilkår og frivillige eller avtalte betalinger – ikke press eller villedende påstander.
 
-## Inntektskanaler
+## Nåværende betalingsstatus
 
-1. **Frivillige bidrag:** Den offentlige støttesiden viser mottaker, bankoverføring og formål. Bidrag er frivillige og gir ikke giveren eierskap, avkastning eller garantert særbehandling.
+- Ingen offentlig betalingskanal er aktivert.
+- Ingen personlige bankoverføringsopplysninger eller betalingsidentifikatorer skal publiseres i kildekoden eller på nettsiden.
+- Ikke send penger via uoffisielle meldinger eller lenker.
+- En fremtidig betalingskanal skal først publiseres etter at mottaker, provider, NOK-støtte, gebyrer, vilkår, personvern og refusjonsflyt er kontrollert.
+
+## Mulige inntektskanaler
+
+1. **Frivillige bidrag:** Kan vurderes gjennom en verifisert betalingsleverandør. Bidrag gir ikke giveren eierskap, avkastning eller garantert særbehandling.
 2. **Avgrensede betalte tjenester – mulig senere:** Installasjonshjelp, konfigurasjon, dokumentasjon, integrasjon eller teknisk støtte kan vurderes når leveransen kan beskrives, prises og faktisk gjennomføres. Ingen slik tjeneste skal markedsføres som tilgjengelig før kapasitet, pris, vilkår og kontaktkanal er etablert.
 3. **Sponsing og samarbeid – mulig senere:** Eventuelle sponsorer skal identifiseres tydelig. Sponsing skal ikke gi skjult påvirkning på tekniske anbefalinger eller sikkerhetsvurderinger.
 4. **Åpen kildekode og fellesskap:** Bidrag, feilrapporter og dokumentasjon kan øke prosjektets verdi og synlighet, men skal ikke presenteres som kontantinntekt.
@@ -17,31 +25,45 @@ SKYNET skal kunne finansiere vedlikehold og gi utvikleren en rimelig mulighet ti
 
 - Skill tydelig mellom ferdige funksjoner, arbeid under utvikling og ideer.
 - Ikke bruk falske brukertall, falske anbefalinger, kunstig knapphet eller garanterte resultater.
-- Oppgi hvem som mottar private bankoverføringer, og ikke fremstille privat konto som organisasjonskonto.
 - Ikke lov skattefradrag, investering, avkastning eller eierskap.
-- Før oversikt over faktiske innbetalinger og prosjektkostnader. Publiser bare tall som kan dokumenteres, og ikke avslør giveres personopplysninger uten samtykke.
+- Før privat, tilgangsbegrenset oversikt over faktiske innbetalinger og prosjektkostnader. Publiser bare dokumenterbare, aggregerte tall.
+- Ikke publiser giveres navn, adresser, transaksjonsreferanser eller personlige økonomiske opplysninger uten særskilt grunnlag og samtykke.
 - Avtal pris og leveranse før betaling for en tjeneste. Skill tjenestebetaling fra frivillige bidrag.
-- Sett av midler til nødvendige levekostnader og prosjektkostnader på en måte som er forsvarlig for utvikleren; ikke bruk penger som er nødvendige til mat, bolig eller regninger på spekulative prosjektutgifter.
+- Sikre betalingsleverandørkonto med MFA. Bruk hosted checkout; SKYNET skal ikke håndtere rå kortdata.
+- Oppbevar provider-hemmeligheter i providerens sikre dashboard eller server-side secret storage, aldri i Git.
+
+## Norge – før betaling aktiveres
+
+Før penger tas imot, må riktig mottakerstruktur, bokføring, skatt, merverdiavgift, forbrukerrettigheter, personvern og rapporteringsplikter undersøkes mot oppdatert norsk veiledning eller kvalifisert rådgiver. Kravene avhenger av faktisk aktivitet og mottaker. Dette dokumentet er ikke juridisk, skattefaglig eller finansiell rådgivning.
 
 ## Prioritert gjennomføring
 
 ### Nå
-- Hold den frivillige støttesiden korrekt og lett å finne.
-- Sørg for at formål og mottaker er tydelige.
+- Hold støttesiden informativ og tydelig på at betaling ikke er konfigurert.
 - Del reelle utviklingsoppdateringer fra GitHub.
+- Hold private betalingsopplysninger ute av nettsiden og kildekoden.
 
 ### Neste steg
-- Velg én liten tjeneste som kan leveres pålitelig.
-- Beregn tidsbruk og direkte kostnader før pris fastsettes.
-- Etabler en kontaktmåte og skriftlige vilkår før tjenesten annonseres.
+- Velg én verifisert betalingsleverandør og bekreft mottakerstruktur.
+- Test NOK-betaling, gebyrer, kvitteringer, refusjoner og webhook-signaturer.
+- Etabler kontaktmåte, personverninformasjon og skriftlige vilkår før checkout publiseres.
 - Før enkel inntekts- og kostnadslogg.
 
 ### Senere
-- Vurder sponsing, partnerskap eller en formell virksomhetsstruktur dersom inntektene blir regelmessige. Undersøk norske skatte-, regnskaps- og forbrukerregler før oppstart.
+- Vurder sponsing, partnerskap eller en formell virksomhetsstruktur dersom inntektene blir regelmessige.
+- Publiser en betalingskanal først etter at hele sjekklisten er godkjent.
 
-## Måling
+## Lanseringssjekkliste
 
-Følg månedlig med på faktiske bidrag, faktiske kostnader, timer brukt, leverte tjenester og hvor mye som er igjen etter kostnader. Ikke bruk forventede bidrag som om de allerede var mottatt.
+- [ ] Mottaker og juridisk struktur bekreftet.
+- [ ] Betalingsleverandør verifisert og sikret med MFA.
+- [ ] NOK-checkout konfigurert og testet.
+- [ ] Gebyrer, gjentakende betalinger og refusjonsvilkår dokumentert.
+- [ ] Personverninformasjon og supportkontakt publisert.
+- [ ] Bokføring og avstemming testet.
+- [ ] Webhook-autentisering og duplikathåndtering verifisert.
+- [ ] Offentlige lenker kontrollert på mobil og desktop.
+- [ ] Ingen personlige betalingsopplysninger eller provider-hemmeligheter i kildekode eller Git-historikk.
+- [ ] Prosjekteier har uttrykkelig godkjent lanseringen.
 
----
-Dette dokumentet er en prosjektstrategi, ikke juridisk, skattefaglig eller finansiell rådgivning.
+**Gjeldende beslutning:** støttesiden forblir informativ. Ingen betaling tas imot før alle lanseringspunkter er verifisert.
