@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 MAX_PROMPT_CHARS = 12_000
 MAX_RESPONSE_BYTES = 1_000_000
 MODELS = {
-    "gemini": ("SKYNET_GEMINI_API_KEY", "SKYNET_GEMINI_MODEL", "gemini-2.5-flash"),
+    "gemini": ("SKYNET_GEMINI_API_KEY", "SKYNET_GEMINI_MODEL", "gemini-3.8-flash"),
     "openai": ("SKYNET_OPENAI_API_KEY", "SKYNET_OPENAI_MODEL", "gpt-4.1-mini"),
 }
 _MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$")
