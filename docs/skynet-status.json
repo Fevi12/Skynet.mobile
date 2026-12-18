@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "release": "3.10-private-os-preview",
-  "published_at": "2026-12-09",
+  "published_at": "2026-12-18",
   "source": "SKYNET module registry snapshot",
   "live_device_telemetry": false,
   "modules": [
@@ -10,6 +10,12 @@
       "name": "Assistant Core",
       "status": "present",
       "scope": "Local assistant routing and Android/web entry points"
+    },
+    {
+      "id": "online-ai-chat",
+      "name": "Online AI Chat",
+      "status": "partial",
+      "scope": "Android Gemini 2.5 Flash chat over HTTPS with user-supplied API key encrypted at rest using Android Keystore; browser Gemini remains user-key direct API integration with browser-local history; no shared server-side provider gateway, centralized secret vault or cross-device conversation sync."
     },
     {
       "id": "hive",
