@@ -91,6 +91,16 @@ class SyncContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_sync_envelope(too_many)
 
+    def test_payload_nesting_depth_is_bounded(self):
+        payload = {"value": "safe"}
+        for _ in range(9):
+            payload = {"nested": payload}
+        bad_record = {**self.record, "payload": payload}
+        with self.assertRaisesRegex(ValueError, "nesting"):
+            validate_sync_envelope({
+                **self.envelope, "records": [bad_record],
+            })
+
     def test_naive_timestamps_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "timezone"):
             validate_sync_envelope({**self.envelope, "created_at": "2026-12-08T10:01:00"})
