@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
   @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);personality=new SkynetPersonality(this);
     distributedMemory=new SkynetMemoryStore(this);
     recovery=new SkynetRecovery(this);
-    tts=new TextToSpeech(this,x->{if(x==TextToSpeech.SUCCESS){int r=tts.setLanguage(new Locale("nb","NO"));ttsReady=r!=TextToSpeech.LANG_MISSING_DATA&&r!=TextToSpeech.LANG_NOT_SUPPORTED;}});home();audit("app_started");}
+    tts=new TextToSpeech(this,x->{if(x==TextToSpeech.SUCCESS){int r=tts.setLanguage(new Locale("nb","NO"));ttsReady=r!=TextToSpeech.LANG_MISSING_DATA&&r!=TextToSpeech.LANG_NOT_SUPPORTED;}});if(Intent.ACTION_ASSIST.equals(getIntent().getAction())){startActivity(new Intent(this,SkynetAiActivity.class));finish();return;}home();audit("app_started");}
   void home(){
     LinearLayout root=column();root.addView(label("SKYNET",30));root.addView(label("PERSONLIG ASSISTENT • SEARCH",13));root.addView(label("Klar • Android "+android.os.Build.VERSION.RELEASE,14));
     root.addView(label("Søk på nettet, apper og lokale data",19));
