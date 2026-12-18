@@ -27,7 +27,8 @@ _FORBIDDEN_KEYS = {
     "android_id", "precise_location", "gps_coordinates", "absolute_path",
     "api_key", "gemini_api_key", "openai_api_key", "authorization",
     "cookie", "client_secret", "credentials", "credential", "file_path",
-    "latitude", "longitude", "coordinates", "geolocation",
+    "latitude", "longitude", "coordinates", "geolocation", "imei",
+    "session_id", "bearer", "auth_header", "set_cookie",
 }
 
 
@@ -63,8 +64,9 @@ def _check_payload(value: Any, depth: int = 0) -> None:
             if not isinstance(key, str) or len(key) > 80:
                 raise ValueError("payload keys must be bounded strings")
             normalized_key = "".join(char for char in key.lower() if char.isalnum())
+            forbidden_normalized = {item.replace("_", "") for item in _FORBIDDEN_KEYS}
             sensitive_name = (
-                normalized_key in {item.replace("_", "") for item in _FORBIDDEN_KEYS}
+                normalized_key in forbidden_normalized
                 or any(marker in normalized_key for marker in (
                     "password", "passwd", "secret", "token", "apikey",
                     "privatekey", "credential", "accountnumber", "phonenumber",
@@ -127,7 +129,7 @@ def validate_sync_envelope(value: Any) -> dict[str, Any]:
             raise ValueError("duplicate record_id in envelope")
         seen.add(record_id)
         kind = record["record_type"]
-        if kind not in ALLOWED_TYPES or REQUIRED_SCOPES[kind] not in scopes:
+        if not isinstance(kind, str) or kind not in ALLOWED_TYPES or REQUIRED_SCOPES[kind] not in scopes:
             raise ValueError("record type is not covered by an approved scope")
         revision = record["revision"]
         if type(revision) is not int or not 1 <= revision <= 2**31 - 1:
