@@ -53,7 +53,7 @@ public final class SkynetAiActivity extends Activity {
     private static final String KEY_CIPHER = "gemini_key_ciphertext";
     private static final String KEY_IV = "gemini_key_iv";
     private static final int SPEECH_REQUEST = 4201;
-    private static final String MODEL = "gemini-2.5-flash";
+    private static final String MODEL = "gemini-3.8-flash";
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -113,7 +113,7 @@ public final class SkynetAiActivity extends Activity {
         root.setPadding(dp(14), dp(10), dp(14), dp(12));
         root.setBackgroundColor(Color.rgb(5, 12, 22));
         root.addView(label("SKYNET • ONLINE AI", 23));
-        root.addView(label("Gemini 2.5 Flash · HTTPS · brukerens egen API-nøkkel", 12));
+        root.addView(label("Gemini 3.8 Flash · HTTPS · brukerens egen API-nøkkel", 12));
 
         LinearLayout keyRow = new LinearLayout(this);
         keyRow.setOrientation(LinearLayout.VERTICAL);
