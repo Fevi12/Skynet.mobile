@@ -15,6 +15,10 @@ def audit() -> list[str]:
         failures.append("Gemini API key must be read from tab-scoped sessionStorage.")
     if "sessionStorage.setItem(K" not in index:
         failures.append("Gemini API key must be saved only to tab-scoped sessionStorage.")
+    if "sessionStorage.removeItem(K)" not in index:
+        failures.append("The user must be able to clear the session-scoped Gemini API key.")
+    if "localStorage.removeItem(K)" not in index:
+        failures.append("Legacy persistent Gemini key copies must be removed during migration.")
     if "localStorage.getItem(K)" in index or "localStorage.setItem(K" in index:
         failures.append("Gemini API key must not be read from or written to persistent localStorage.")
     if "'x-goog-api-key'" not in index:
@@ -25,6 +29,8 @@ def audit() -> list[str]:
         failures.append("The website must use the reviewed current Gemini default.")
     if "gemini-2.5-flash" in index:
         failures.append("The retired Gemini 2.5 Flash model must not remain selectable.")
+    if "generationConfig:{temperature" in index or "generationConfig: {temperature" in index:
+        failures.append("Do not send unsupported sampling parameters to the selected Gemini 3.x model.")
     if "releases/latest/download" in index:
         failures.append("The website must not point to an unverified hard-coded APK asset.")
 
