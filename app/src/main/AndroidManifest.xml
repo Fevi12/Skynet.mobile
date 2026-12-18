@@ -60,6 +60,7 @@
   <activity android:name=".SkynetCoreActivity" android:exported="false"/>
   <activity android:name=".SkynetEvolutionActivity" android:exported="false"/>
   <activity android:name=".NetworkNodesActivity" android:exported="false"/>
+  <activity android:name=".SkynetAiActivity" android:exported="false"/>
   <activity android:name=".MainActivity" android:exported="true">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>
