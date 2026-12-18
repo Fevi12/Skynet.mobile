@@ -139,5 +139,8 @@
         }
       }
     }
-  }
+  },
+  "x-skynet-max-envelope-bytes": 1000000,
+  "x-skynet-max-record-bytes": 64000,
+  "x-skynet-max-payload-depth": 8
 }
