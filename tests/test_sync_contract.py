@@ -65,6 +65,15 @@ class SyncContractTests(unittest.TestCase):
                         **self.envelope, "records": [bad_record],
                     })
 
+    def test_unhashable_record_type_is_rejected_as_validation_error(self):
+        for invalid_type in ([], {}):
+            with self.subTest(record_type=invalid_type):
+                bad_record = {**self.record, "record_type": invalid_type}
+                with self.assertRaisesRegex(ValueError, "record type"):
+                    validate_sync_envelope({
+                        **self.envelope, "records": [bad_record],
+                    })
+
     def test_duplicate_record_ids_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             validate_sync_envelope({**self.envelope, "records": [self.record, self.record]})
