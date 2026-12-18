@@ -26,7 +26,6 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.security.KeyStore;
@@ -283,15 +282,15 @@ public final class SkynetAiActivity extends Activity {
     }
 
     private String callGemini(String apiKey, JSONArray contents) throws Exception {
-        String encodedKey = URLEncoder.encode(apiKey, "UTF-8");
         URL url = new URL("https://generativelanguage.googleapis.com/v1beta/models/"
-                + MODEL + ":generateContent?key=" + encodedKey);
+                + MODEL + ":generateContent");
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         connection.setRequestMethod("POST");
         connection.setConnectTimeout(15000);
         connection.setReadTimeout(60000);
         connection.setDoOutput(true);
         connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+        connection.setRequestProperty("x-goog-api-key", apiKey);
         connection.setRequestProperty("Accept", "application/json");
 
         JSONObject body = new JSONObject();
