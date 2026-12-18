@@ -25,6 +25,9 @@ _FORBIDDEN_KEYS = {
     "password", "passwd", "secret", "token", "access_token", "refresh_token",
     "private_key", "seed", "account_number", "phone_number", "imei",
     "android_id", "precise_location", "gps_coordinates", "absolute_path",
+    "api_key", "gemini_api_key", "openai_api_key", "authorization",
+    "cookie", "client_secret", "credentials", "credential", "file_path",
+    "latitude", "longitude", "coordinates", "geolocation",
 }
 
 
@@ -59,7 +62,17 @@ def _check_payload(value: Any, depth: int = 0) -> None:
         for key, child in value.items():
             if not isinstance(key, str) or len(key) > 80:
                 raise ValueError("payload keys must be bounded strings")
-            if key.lower() in _FORBIDDEN_KEYS:
+            normalized_key = "".join(char for char in key.lower() if char.isalnum())
+            sensitive_name = (
+                normalized_key in {item.replace("_", "") for item in _FORBIDDEN_KEYS}
+                or any(marker in normalized_key for marker in (
+                    "password", "passwd", "secret", "token", "apikey",
+                    "privatekey", "credential", "accountnumber", "phonenumber",
+                    "preciselocation", "gpscoordinates", "geolocation",
+                    "latitude", "longitude", "coordinates", "androidid",
+                ))
+            )
+            if sensitive_name:
                 raise ValueError(f"payload contains prohibited field: {key}")
             _check_payload(child, depth + 1)
     elif isinstance(value, list):
