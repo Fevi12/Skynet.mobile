@@ -146,3 +146,10 @@ Still missing:
 - Deployed staging/production service and physical three-client integration tests.
 
 **Release rule:** do not display “Synkronisert” or claim a shared workspace until a real server acknowledgement and a cross-client read-back have both been verified. Local queueing must be labelled “Venter på synkronisering”.
+
+
+## Machine-readable shared API contract
+
+The draft OpenAPI 3.1 contract is published at `schemas/skynet-api-v1.openapi.json`. It defines liveness/readiness, device enrollment and revocation, consent-bound sync push/pull, private conversation endpoints, and user export/deletion requests. It deliberately contains no deployment URL. Browser sessions use secure cookies plus CSRF protection; enrolled devices use short-lived device-scoped bearer tokens. The shared sync envelope is referenced from `schemas/sync-envelope-v1.schema.json`.
+
+This is a design contract, not a running service. Before implementation, select and configure the OIDC identity provider and hosting/database environment, then implement server-side ownership checks, migrations, rate limits, audit-safe monitoring, backup/restore and end-to-end tests against this contract.
