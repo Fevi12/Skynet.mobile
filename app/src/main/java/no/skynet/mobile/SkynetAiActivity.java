@@ -298,8 +298,7 @@ public final class SkynetAiActivity extends Activity {
                 new JSONArray().put(new JSONObject().put("text",
                         "Du er SKYNET, en hjelpsom og presis norsk AI-assistent. Skill fakta fra antakelser. Vær tydelig om usikkerhet. Ikke påstå at du har tilgang til telefonen eller andre systemer uten et faktisk tilkoblet verktøy. Ikke påstå subjektiv bevissthet."))));
         body.put("contents", contents);
-        body.put("generationConfig", new JSONObject().put("temperature", 0.7)
-                .put("maxOutputTokens", 1800));
+        body.put("generationConfig", new JSONObject().put("maxOutputTokens", 1800));
 
         try (OutputStream output = connection.getOutputStream()) {
             output.write(body.toString().getBytes(StandardCharsets.UTF_8));
