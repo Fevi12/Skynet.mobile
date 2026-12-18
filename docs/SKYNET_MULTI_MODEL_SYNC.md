@@ -32,7 +32,7 @@ Set secrets in the server/runtime environment. Do not commit keys, put them in s
 
 ```sh
 export SKYNET_GEMINI_API_KEY='...'
-export SKYNET_GEMINI_MODEL='gemini-2.5-flash'
+export SKYNET_GEMINI_MODEL='gemini-3.8-flash'
 export SKYNET_OPENAI_API_KEY='...'
 export SKYNET_OPENAI_MODEL='gpt-4.1-mini'
 ```
