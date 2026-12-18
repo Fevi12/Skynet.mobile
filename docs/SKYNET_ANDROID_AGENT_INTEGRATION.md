@@ -1,6 +1,6 @@
 # SKYNET Android Agent Integration Plan
 
-Status: implementation blueprint; not a claim that privileged or background capabilities are already implemented.
+Status: partial implementation in branch `feature/android-agent-integration`; all device and release gates remain open.
 
 ## Objective
 Make SKYNET the user's unified assistant across the Android app, SKYNET website and an optional local Termux companion. Use Android-supported APIs and explicit user-granted permissions. Do not attempt root access, hidden control, permission bypasses or persistent covert recording.
@@ -9,12 +9,12 @@ Make SKYNET the user's unified assistant across the Android app, SKYNET website 
 OnePlus CPH2663, Android 16. Keep the existing application ID `no.skynet.mobile`, package identity and release pipeline intact. Do not assume files from an older Samsung device exist on this phone.
 
 ## Architecture
-1. **Android Assistant Shell** — implement an Android `VoiceInteractionService` and `VoiceInteractionSessionService` only after validating Android 16 requirements, service metadata, exported state and user selection flow. Provide a clear setup screen that opens the relevant system settings; never silently replace the default assistant.
+1. **Android Assistant Shell** — Android `VoiceInteractionService`/`VoiceInteractionSessionService` and a user-selected `ACTION_ASSIST` entry point are present in the working branch. The session currently opens SKYNET; it is not yet a full in-session speech assistant. The `ACTION_ASSIST` path opens the online AI chat. Validate RoleManager eligibility, Android 16 invocation, session metadata and lifecycle on the target device before claiming completion.
 2. **Agent Orchestrator** — a permission-aware action registry. Every action declares required permission, risk level, input validation, timeout and audit event. Low-risk local actions may run directly; sensitive actions require a confirmation screen.
 3. **Voice** — foreground, user-initiated speech capture and Android TextToSpeech. No always-on microphone by default. Clearly show microphone state and stop controls.
 4. **Android bridges** — use supported intents, app discovery/package visibility, notification listener only with explicit special access, accessibility service only for a narrowly described user-enabled accessibility use case, and Health Connect only with individual permissions. Do not promise arbitrary app control.
 5. **Local companion** — optional Termux Python service bound to loopback by default. If LAN pairing is later added, require authenticated pairing, TLS, replay protection, scoped capabilities and explicit consent. No unauthenticated open port.
-6. **AI provider gateway** — OpenAI/Gemini keys remain user-supplied and stored using platform-appropriate secure storage; never commit secrets or put server secrets in website JavaScript. Clearly expose provider, cost/usage and offline fallback.
+6. **AI provider gateway** — Android now has a Gemini 2.5 Flash chat adapter with a user-supplied key encrypted at rest through Android Keystore. The website still uses a browser-local Gemini key and local history. There is no shared server-side gateway, centralized secret vault, cross-device memory or guaranteed free API quota. Do not commit secrets.
 7. **HIVE / local knowledge** — retain source provenance and bounded imports. Treat imported documents as data, never executable instructions. Android and Termux databases remain separate until a reviewed, consent-based sync protocol is implemented.
 8. **Website parity** — share API contracts, feature registry and status definitions, not privileged Android capabilities. Browser features must clearly label browser-only functions and require explicit user selection for file access.
 9. **God's Eye** — distinguish real device telemetry from demo/synthetic data. Only display live location/sensors when the user explicitly enables the relevant permission and feed.
@@ -64,7 +64,7 @@ OnePlus CPH2663, Android 16. Keep the existing application ID `no.skynet.mobile`
 - Do not mark a gate complete without test or device evidence.
 
 ## Current known baseline
-The repository README describes Android 3.10 / versionCode 13, app ID `no.skynet.mobile`, a website with browser speech and optional Gemini integration, and local HIVE foundations. It explicitly states that browser, Android and Python states are not synchronized; no always-on microphone or hidden device control exists; and network transport for the private mesh is disabled. The manifest currently declares MainActivity as the launcher and does not yet declare a VoiceInteractionService. The current plan must preserve these accurate limitations until implementation and tests prove otherwise.
+The repository README describes Android 3.10 / versionCode 13, app ID `no.skynet.mobile`, a website with browser speech and optional Gemini integration, and local HIVE foundations. It explicitly states that browser, Android and Python states are not synchronized; no always-on microphone or hidden device control exists; and network transport for the private mesh is disabled. The working branch now declares assistant service/session components, an `ACTION_ASSIST` activity route and an online AI chat activity. The assistant session remains a minimal launch surface; in-session speech recognition, physical-device verification and shared Android/web/Termux state remain incomplete.
 
 ## Definition of done
 SKYNET is selectable as Android's assistant, opens a working session on invocation, supports user-initiated speech, executes only registered permission-scoped actions, provides confirmation for sensitive actions, can optionally communicate with a paired local companion, and reports truthful capability status consistently in Android and the website.
