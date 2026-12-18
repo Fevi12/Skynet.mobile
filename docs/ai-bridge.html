@@ -85,13 +85,19 @@ small{color:var(--muted)}header{display:flex;justify-content:space-between;gap:1
     const question = byId("question").value.trim();
     if (!byId("consent").checked) { status("runStatus","Stoppet: eksplisitt samtykke mangler."); return; }
     if (!question || question.length > 6000) { status("runStatus","Spørsmålet må inneholde 1–6000 tegn."); return; }
+    const token = byId("token").value.trim();
+    if (!token) { status("runStatus","HIVE-token mangler."); return; }
+    const shareHive = byId("hive").checked;
+    // Consent is one-shot: every subsequent request requires fresh confirmation.
+    byId("consent").checked = false;
+    byId("hive").checked = false;
     byId("compare").disabled = true;
     byId("results").replaceChildren();
     status("runStatus","Kjører Gemini og OpenAI parallelt …");
     try {
       const response = await fetch(endpoint()+"/api/ai/compare", {
-        method:"POST",headers:headers(),cache:"no-store",
-        body:JSON.stringify({question,share_with_providers:true,include_hive_evidence:byId("hive").checked})
+        method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},cache:"no-store",
+        body:JSON.stringify({question,share_with_providers:true,include_hive_evidence:shareHive})
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "HTTP "+response.status);
