@@ -3,7 +3,7 @@
 SKYNET Android 3.10 (versionCode 13) is the current app baseline, with a SKYNET OS 3.10 preview layered into the repository: a native Android assistant shell, local adaptive-learning consoles, a Linux/Termux CLI, a private-mesh protocol foundation, the SKYNET web dashboard and a local Python knowledge core. The module registry is the source of truth for implementation status; not every roadmap component is complete.
 
 ## Website
-The GitHub Pages site in `docs/` includes a multi-chat interface, browser speech input/output, local conversation history, APK downloads, and optional Google Gemini API integration. A Gemini API key is created by the user and stored only in per-tab browser session storage. Google free-tier limits and availability may change. Without a key, the website runs in a limited local mode; it is not a full language model.
+The GitHub Pages site in `docs/` includes a multi-chat interface, browser speech input/output, local conversation history, APK downloads, and optional Google Gemini API integration. A Gemini API key is created by the user and stored only in per-tab browser session storage. Google model availability, free-tier eligibility, quotas and pricing may change. Without a key, the website runs in a limited local mode; it is not a full language model.
 
 **Project transparency:** see the [public project status](https://fevi12.github.io/Skynet.mobile/status.html) for implemented capabilities, partial foundations, limitations and priorities. The [28-day execution plan](docs/SKYNET_28_DAY_EXECUTION_PLAN.md) defines verifiable work gates; it is a plan, not a claim that future work is already complete.
 
