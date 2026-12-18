@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
     root.addView(btn("▤  Søk i lokal logg",()->searchLocal()));
     root.addView(btn("🎙  Stemmesøk",this::listen));
     root.addView(btn("🗣  Åpne systemassistent (Hey Google)",()->{boolean ok=GoogleAssistantBridge.openSystemAssistant(this);audit("assistant_launch:"+ok);if(!ok)reply("Fant ingen tilgjengelig systemassistent.");}));
+    root.addView(btn("⚙  Velg SKYNET som standardassistent",this::requestAssistantRole));
     root.addView(btn("📡  Wi-Fi + Bluetooth-analyse",this::deviceIntel));
     root.addView(btn("⌚  SKYNET klokkehelse — Health Connect",()->startActivity(new Intent(this,WearableHealthActivity.class))));
     root.addView(btn("🔎  SKYNET BLE sikkerhetsskann (10 sek)",()->startActivity(new Intent(this,BluetoothAuditActivity.class))));
@@ -86,6 +87,25 @@ public class MainActivity extends Activity {
     CheckBox cb=new CheckBox(this);cb.setText(R.string.audit_log_toggle);cb.setTextColor(Color.WHITE);cb.setChecked(auditOn);cb.setOnCheckedChangeListener((v,on)->{auditOn=on;if(on)audit("audit_enabled");});root.addView(cb);
     root.addView(label("Ingen bakgrunnslytting. Mikrofonen brukes manuelt. Lokal logg lagres på enheten.",12));
     ScrollView sc=new ScrollView(this);sc.addView(root);setContentView(sc);
+  }
+  void requestAssistantRole(){
+    try{
+      if(android.os.Build.VERSION.SDK_INT>=29){
+        android.app.role.RoleManager roles=getSystemService(android.app.role.RoleManager.class);
+        if(roles!=null&&roles.isRoleAvailable(android.app.role.RoleManager.ROLE_ASSISTANT)){
+          if(roles.isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT)){
+            reply("SKYNET er allerede valgt som standardassistent.");
+          }else{
+            startActivityForResult(roles.createRequestRoleIntent(android.app.role.RoleManager.ROLE_ASSISTANT),5205);
+          }
+          return;
+        }
+      }
+      startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
+    }catch(Exception e){
+      audit("assistant_role_request_failed:"+e.getClass().getSimpleName());
+      reply("Kunne ikke åpne Androids valg for standardassistent. Åpne Innstillinger → Apper → Standardapper → Digital assistent.");
+    }
   }
   void openProjectPage(String page){try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://fevi12.github.io/Skynet.mobile/"+page)));}catch(Exception e){reply("Kunne ikke åpne SKYNET-prosjektsiden.");}}
   String query(){return input==null?"":input.getText().toString().trim();}
