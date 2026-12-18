@@ -3,6 +3,7 @@ import json
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -103,6 +104,66 @@ class HiveServerSecurityTests(unittest.TestCase):
                 with self.assertRaises(HTTPError) as caught:
                     urlopen(denied, timeout=3)
                 self.assertEqual(caught.exception.code, 403)
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=3)
+
+    def test_ai_compare_requires_explicit_consent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            server = HiveHTTPServer(
+                ("127.0.0.1", 0), Handler, token="t" * 60,
+                db_path=Path(tmp) / "hive.db", allowed_origins=set(),
+            )
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                base = "http://127.0.0.1:" + str(server.server_address[1])
+                payload = json.dumps({"question": "status"}).encode()
+                request = Request(
+                    base + "/api/ai/compare", data=payload,
+                    headers={"Content-Type": "application/json", "Authorization": "Bearer " + "t" * 60},
+                    method="POST",
+                )
+                with patch("skynet_core.hive_server.compare_providers") as mocked:
+                    with self.assertRaises(HTTPError) as caught:
+                        urlopen(request, timeout=3)
+                    self.assertEqual(caught.exception.code, 403)
+                    mocked.assert_not_called()
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=3)
+
+    def test_ai_compare_returns_independent_provider_results_after_consent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            server = HiveHTTPServer(
+                ("127.0.0.1", 0), Handler, token="t" * 60,
+                db_path=Path(tmp) / "hive.db", allowed_origins=set(),
+            )
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                base = "http://127.0.0.1:" + str(server.server_address[1])
+                payload = json.dumps({
+                    "question": "Gi meg status", "share_with_providers": True,
+                }).encode()
+                request = Request(
+                    base + "/api/ai/compare", data=payload,
+                    headers={"Content-Type": "application/json", "Authorization": "Bearer " + "t" * 60},
+                    method="POST",
+                )
+                expected = {
+                    "gemini": {"provider": "gemini", "text": "Gemini OK"},
+                    "openai": {"provider": "openai", "text": "OpenAI OK"},
+                }
+                with patch("skynet_core.hive_server.compare_providers", return_value=expected) as mocked:
+                    with urlopen(request, timeout=3) as response:
+                        result = json.loads(response.read().decode())
+                self.assertEqual(result["status"], "completed")
+                self.assertEqual(result["providers"], expected)
+                self.assertFalse(result["hive_context_shared"])
+                mocked.assert_called_once()
             finally:
                 server.shutdown()
                 server.server_close()
