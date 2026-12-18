@@ -15,6 +15,7 @@ from typing import Any
 MAX_RECORDS = 100
 MAX_ENVELOPE_BYTES = 1_000_000
 MAX_RECORD_BYTES = 64_000
+MAX_PAYLOAD_DEPTH = 8
 ALLOWED_TYPES = {"hive.note", "mind.memory", "status.snapshot"}
 REQUIRED_SCOPES = {
     "hive.note": "hive.records",
@@ -58,7 +59,7 @@ def _uuid(value: Any, field: str) -> str:
 
 
 def _check_payload(value: Any, depth: int = 0) -> None:
-    if depth > 8:
+    if depth > MAX_PAYLOAD_DEPTH:
         raise ValueError("payload nesting exceeds 8 levels")
     if isinstance(value, dict):
         for key, child in value.items():
