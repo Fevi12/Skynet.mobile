@@ -36,6 +36,9 @@ class SyncSchemaDriftTests(unittest.TestCase):
         self.assertFalse(schema["additionalProperties"])
         self.assertFalse(schema["$defs"]["record"]["additionalProperties"])
         self.assertEqual(schema["properties"]["consent"]["const"], True)
+        safe_key_pattern = schema["$defs"]["safeKey"]["not"]["pattern"]
+        for marker in ("[Bb]earer", "[Ss]ession", "[Aa]uth", "[Ss]et"):
+            self.assertIn(marker, safe_key_pattern)
 
 
 if __name__ == "__main__":
