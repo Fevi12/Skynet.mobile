@@ -45,6 +45,26 @@ class SyncContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "prohibited"):
             validate_sync_envelope({**self.envelope, "records": [bad_record]})
 
+    def test_credential_and_location_key_variants_are_rejected(self):
+        forbidden_payloads = [
+            {"apiKey": "x"},
+            {"gemini_api_key": "x"},
+            {"x-goog-api-key": "x"},
+            {"refreshToken": "x"},
+            {"client-secret": "x"},
+            {"nested": {"privateKey": "x"}},
+            {"gpsCoordinates": [1, 2]},
+            {"latitude": 59.9, "longitude": 10.7},
+            {"filePath": "/private/example"},
+        ]
+        for payload in forbidden_payloads:
+            with self.subTest(payload=payload):
+                bad_record = {**self.record, "payload": payload}
+                with self.assertRaisesRegex(ValueError, "prohibited"):
+                    validate_sync_envelope({
+                        **self.envelope, "records": [bad_record],
+                    })
+
     def test_duplicate_record_ids_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             validate_sync_envelope({**self.envelope, "records": [self.record, self.record]})
