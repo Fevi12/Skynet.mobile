@@ -1,6 +1,6 @@
 {
-  "cycles": 3,
-  "last_cycle": "2026-12-20T16:02:10+01:00",
+  "cycles": 4,
+  "last_cycle": "2026-12-20T21:31:23+00:00",
   "log": [
     {
       "cycle": 1,
@@ -49,12 +49,30 @@
       "decide": "small decisions alone; consequential ones prepared with options",
       "act": "summaries, reminders, teaching, training reading, documents, coordination",
       "learn": "Cycle 3: focus=trener hour=16 weights={'trener': 1.1}"
+    },
+    {
+      "cycle": 4,
+      "time": "2026-12-20T21:31:23+00:00",
+      "sense": [
+        "Hama watch via Health Connect",
+        "OnePlus Nord 4",
+        "Gmail",
+        "Google Calendar",
+        "GitHub",
+        "Termux over Tailscale"
+      ],
+      "analyse": "patterns over days: load/recovery, sleep, mail, projects, incentives, information asymmetry",
+      "decide": "small decisions alone; consequential ones prepared with options",
+      "act": "summaries, reminders, teaching, training reading, documents, coordination",
+      "learn": "Cycle 4: focus=stoette hour=21 weights={'trener': 1.1, 'stoette': 1.1}"
     }
   ],
   "module_weights": {
-    "trener": 1.1
+    "trener": 1.1,
+    "stoette": 1.1
   },
   "lessons": [
-    "Cycle 3: focus=trener hour=16 weights={'trener': 1.1}"
+    "Cycle 3: focus=trener hour=16 weights={'trener': 1.1}",
+    "Cycle 4: focus=stoette hour=21 weights={'trener': 1.1, 'stoette': 1.1}"
   ]
 }
