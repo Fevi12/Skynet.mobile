@@ -29,3 +29,8 @@ python3 kernel.py modules   # modulregister
 ```
 
 Tilstand lagres i `state/state.json`. Kjernen gjør ingen irreversible handlinger; den registrerer, analyserer og rapporterer. Handlinger med konsekvens går gjennom Skynet i chatten med brukerens mandat.
+
+## Støtt prosjektet
+Skynet utvikles åpent. Vil du støtte arbeidet, bruk **Sponsor**-knappen øverst i repoet — trygt gjennom GitHub, uten at noen kontoinformasjon deles offentlig.
+
+Nivåer: 50 kr/mnd Støttespiller · 150 kr/mnd Bygger · 500 kr/mnd Beskytter.
