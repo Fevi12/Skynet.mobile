@@ -63,6 +63,19 @@ def loop():
         "act": "summaries, reminders, teaching, training reading, documents, coordination",
         "learn": "write changes to memory, correct errors, refine character",
     }
+    # Self-learning: reflect, adjust module priorities, record lessons.
+    # Self-modifying within bounds: only priorities/weights in state,
+    # never code, never mandate, never boundaries.
+    hour = datetime.now().hour
+    weights = state.get("module_weights", {})
+    focus = ("sekretaer" if 6 <= hour < 10 else
+             "trener" if 10 <= hour < 18 else
+             "stoette" if 18 <= hour < 23 else "venn")
+    weights[focus] = round(weights.get(focus, 1.0) + 0.1, 2)
+    state["module_weights"] = weights
+    lesson = f"Cycle {entry['cycle']}: focus={focus} hour={hour} weights={weights}"
+    state["lessons"] = (state.get("lessons", []) + [lesson])[-50:]
+    entry["learn"] = lesson
     state["log"] = (state["log"] + [entry])[-100:]
     save_state(state)
     print(f"Skynet OS cycle {entry['cycle']} complete at {entry['time']}")

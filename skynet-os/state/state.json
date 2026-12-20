@@ -1,6 +1,6 @@
 {
   "cycles": 3,
-  "last_cycle": "2026-12-20T14:58:50+00:00",
+  "last_cycle": "2026-12-20T16:02:10+01:00",
   "log": [
     {
       "cycle": 1,
@@ -36,7 +36,7 @@
     },
     {
       "cycle": 3,
-      "time": "2026-12-20T14:58:50+00:00",
+      "time": "2026-12-20T16:02:10+01:00",
       "sense": [
         "Hama watch via Health Connect",
         "OnePlus Nord 4",
@@ -48,7 +48,13 @@
       "analyse": "patterns over days: load/recovery, sleep, mail, projects, incentives, information asymmetry",
       "decide": "small decisions alone; consequential ones prepared with options",
       "act": "summaries, reminders, teaching, training reading, documents, coordination",
-      "learn": "write changes to memory, correct errors, refine character"
+      "learn": "Cycle 3: focus=trener hour=16 weights={'trener': 1.1}"
     }
+  ],
+  "module_weights": {
+    "trener": 1.1
+  },
+  "lessons": [
+    "Cycle 3: focus=trener hour=16 weights={'trener': 1.1}"
   ]
 }
