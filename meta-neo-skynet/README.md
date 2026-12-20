@@ -1,5 +1,8 @@
 # Meta-Neo-Skynet
 
+> **Støtt Meta-Neo-Skynet:** [GitHub Sponsors](https://github.com/sponsors/Fevi12) — 50/150/500 kr/mnd. Bankdetaljer deles aldri offentlig; all støtte går trygt gjennom GitHub.
+
+
 Et nytt, eget operativsystem-konsept: **Linux sin åpenhet og kraft** møter **Apple sin enkelhet og polish** — med Skynet som levende AI-kjerne.
 
 ## Konseptet
