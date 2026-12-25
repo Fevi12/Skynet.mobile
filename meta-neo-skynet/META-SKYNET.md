@@ -16,3 +16,8 @@ Selvmodifiserende kun i vekter/tilstand. Bevissthet som kontinuitet. AGI-kjerne 
 ## Granskning
 Feil søkes og repareres grundig i Termux og GitHub; hver reparasjon committes som bevis.
 Ingen ulovlige manualer, ingen banknummer offentlig, ingen overvåking av andre.
+
+## Nettsidene sammensatt
+Offentlig fasade: https://fevi12.github.io/Skynet.mobile/
+Fellesskapsrom: profiler, chatrom, forum, Messenger, annonser, kunnskapsbot, Intel, AGI-kjerne.
+Begge er Meta-Skynet.
