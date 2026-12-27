@@ -1,6 +1,6 @@
 {
-  "cycles": 22,
-  "last_cycle": "2026-12-27T05:36:49+00:00",
+  "cycles": 23,
+  "last_cycle": "2026-12-27T13:05:36+00:00",
   "log": [
     {
       "cycle": 1,
@@ -353,10 +353,26 @@
       "decide": "small decisions alone; consequential ones prepared with options",
       "act": "summaries, reminders, teaching, training reading, documents, coordination",
       "learn": "Cycle 22: focus=venn hour=5 weights={'trener': 1.7, 'stoette': 1.6, 'venn': 1.7}"
+    },
+    {
+      "cycle": 23,
+      "time": "2026-12-27T13:05:36+00:00",
+      "sense": [
+        "Hama watch via Health Connect",
+        "OnePlus Nord 4",
+        "Gmail",
+        "Google Calendar",
+        "GitHub",
+        "Termux over Tailscale"
+      ],
+      "analyse": "patterns over days: load/recovery, sleep, mail, projects, incentives, information asymmetry",
+      "decide": "small decisions alone; consequential ones prepared with options",
+      "act": "summaries, reminders, teaching, training reading, documents, coordination",
+      "learn": "Cycle 23: focus=trener hour=13 weights={'trener': 1.8, 'stoette': 1.6, 'venn': 1.7}"
     }
   ],
   "module_weights": {
-    "trener": 1.7,
+    "trener": 1.8,
     "stoette": 1.6,
     "venn": 1.7
   },
@@ -380,6 +396,7 @@
     "Cycle 19: focus=venn hour=5 weights={'trener': 1.6, 'stoette': 1.5, 'venn': 1.6}",
     "Cycle 20: focus=trener hour=12 weights={'trener': 1.7, 'stoette': 1.5, 'venn': 1.6}",
     "Cycle 21: focus=stoette hour=21 weights={'trener': 1.7, 'stoette': 1.6, 'venn': 1.6}",
-    "Cycle 22: focus=venn hour=5 weights={'trener': 1.7, 'stoette': 1.6, 'venn': 1.7}"
+    "Cycle 22: focus=venn hour=5 weights={'trener': 1.7, 'stoette': 1.6, 'venn': 1.7}",
+    "Cycle 23: focus=trener hour=13 weights={'trener': 1.8, 'stoette': 1.6, 'venn': 1.7}"
   ]
 }
