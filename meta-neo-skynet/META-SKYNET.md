@@ -21,3 +21,4 @@ Ingen ulovlige manualer, ingen banknummer offentlig, ingen overvåking av andre.
 Offentlig fasade: https://fevi12.github.io/Skynet.mobile/
 Fellesskapsrom: profiler, chatrom, forum, Messenger, annonser, kunnskapsbot, Intel, AGI-kjerne.
 Begge er Meta-Skynet.
+HomeDroid sammensmeltet som hjemmenode/server.
