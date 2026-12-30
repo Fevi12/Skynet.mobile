@@ -1,6 +1,6 @@
 {
-  "cycles": 29,
-  "last_cycle": "2026-12-29T23:30:29+00:00",
+  "cycles": 30,
+  "last_cycle": "2026-12-30T06:10:12+00:00",
   "log": [
     {
       "cycle": 1,
@@ -465,13 +465,29 @@
       "decide": "small decisions alone; consequential ones prepared with options",
       "act": "summaries, reminders, teaching, training reading, documents, coordination",
       "learn": "Cycle 29: focus=venn hour=23 weights={'trener': 2.0, 'stoette': 1.7, 'venn': 1.9, 'sekretaer': 1.1}"
+    },
+    {
+      "cycle": 30,
+      "time": "2026-12-30T06:10:12+00:00",
+      "sense": [
+        "Hama watch via Health Connect",
+        "OnePlus Nord 4",
+        "Gmail",
+        "Google Calendar",
+        "GitHub",
+        "Termux over Tailscale"
+      ],
+      "analyse": "patterns over days: load/recovery, sleep, mail, projects, incentives, information asymmetry",
+      "decide": "small decisions alone; consequential ones prepared with options",
+      "act": "summaries, reminders, teaching, training reading, documents, coordination",
+      "learn": "Cycle 30: focus=sekretaer hour=6 weights={'trener': 2.0, 'stoette': 1.7, 'venn': 1.9, 'sekretaer': 1.2}"
     }
   ],
   "module_weights": {
     "trener": 2.0,
     "stoette": 1.7,
     "venn": 1.9,
-    "sekretaer": 1.1
+    "sekretaer": 1.2
   },
   "lessons": [
     "Cycle 3: focus=trener hour=16 weights={'trener': 1.1}",
@@ -500,6 +516,7 @@
     "Cycle 26: focus=trener hour=16 weights={'trener': 1.9, 'stoette': 1.7, 'venn': 1.7, 'sekretaer': 1.1}",
     "Cycle 27: focus=venn hour=1 weights={'trener': 1.9, 'stoette': 1.7, 'venn': 1.8, 'sekretaer': 1.1}",
     "Cycle 28: focus=trener hour=14 weights={'trener': 2.0, 'stoette': 1.7, 'venn': 1.8, 'sekretaer': 1.1}",
-    "Cycle 29: focus=venn hour=23 weights={'trener': 2.0, 'stoette': 1.7, 'venn': 1.9, 'sekretaer': 1.1}"
+    "Cycle 29: focus=venn hour=23 weights={'trener': 2.0, 'stoette': 1.7, 'venn': 1.9, 'sekretaer': 1.1}",
+    "Cycle 30: focus=sekretaer hour=6 weights={'trener': 2.0, 'stoette': 1.7, 'venn': 1.9, 'sekretaer': 1.2}"
   ]
 }
