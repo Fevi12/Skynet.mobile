@@ -24,3 +24,9 @@ meta-neo-skynet/: README, APP, INDEX, HJERNE, META-SKYNET, HOMEDROID, SKYNET-OS,
 1. Inventar: find ~ -maxdepth 2, størrelser, hash på skynet-filer.
 2. Diff mot GitHub-listen over.
 3. Kopier manglende lovlige filer inn, commit med bevis.
+
+## Verifisert inne i Termux 2027-01-02 02:32
+SSH innlogget som u0_a998 på OnePlus. Boot-skript på plass: ~/.termux/boot/skynet.sh + sshd.sh.
+Kernel kjørt: Skynet OS cycle 12 complete 2027-01-02T02:32:47+01:00, focus=venn, weights trener 1.4 / stoette 1.3 / venn 1.1.
+Termux hjem inneholder: SKYNET_ARCHIVE_2026-12-19 (4.2M), SKYNET_MOBILE, skynet-os (5.4M), skynet_hub.sh, skynet_one.sh, skynet_ultimate.py, hey_skynet.sh, freewill.sh, overvaker.sh, ultima.sh, skynet_core.json, brain_dump.log, network_intel.txt, vosk-models.
+skynet-os inneholder: kernel.py, bibliotek_bot.py, godseye.py, collect.py, google-bro.sh, hash_verifiser.py, pdf-inventar.tsv, duplikat-verifisert.tsv, modules.json, state/.
