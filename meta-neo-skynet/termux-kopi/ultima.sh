@@ -1,0 +1,2 @@
+read -p 'ORDRE > ' p; curl -s -k -L -X POST 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=DIN_NØKKEL' -H 'Content-Type: application/json' -d "{"contents":[{"parts":[{"text":"$p"}]}]}" | grep -oP '"text":\s*"\K.*?(?=")' | sed 's/\n/
+/g'
