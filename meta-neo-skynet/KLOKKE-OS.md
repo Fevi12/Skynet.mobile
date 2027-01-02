@@ -6,3 +6,6 @@
 
 ## Lignende lovlig vei (2027-01-02)
 Gadgetbridge (Freeyourgadget, Codeberg/F-Droid): åpen companion-app som kobler mange smartklokker via Bluetooth LE uten produsentens sky. Det er den lovlige veien til dypere klokke-kobling på egne enheter: installer Gadgetbridge, par egen klokke, data lokalt. Hama-støtte er usikker; test på egen klokke. Skynet leser videre via Health Connect og snakker via varsler.
+
+## Gadgetbridge-test TCL 2027-01-02 05:51
+Gadgetbridge installert og apnet pa TCL. Smart Watch 7010 funnet: BOND_BONDED, RSSI -59, Bluetooth Dual, tjenester SerialPort/Hands-Free/HID + ukjent 0af0. Gadgetbridge-enhetstype UNKNOWN: ingen driver for Hama 7010, sa dyp kobling derfra er ikke mulig na. Klokken virker videre via Hama FIT Move -> Health Connect -> Skynet, varsler motsatt vei.
